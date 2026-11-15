@@ -1,0 +1,326 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Trusted administrator record for portfolio CMS management.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the administrator."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["owner"],
+          "maxLength": 20,
+          "description": "Fixed administrator role."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin record was created."
+        }
+      },
+      "required": ["uid", "role", "createdAt"]
+    },
+    "PortfolioProfile": {
+      "title": "PortfolioProfile",
+      "description": "Public professional profile configuration for Nilo Rosales.",
+      "type": "object",
+      "properties": {
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Full professional name."
+        },
+        "careerTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160,
+          "description": "Degree and engineering specialization."
+        },
+        "roleHeadline": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 200,
+          "description": "Primary hero headline."
+        },
+        "bio": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 2500,
+          "description": "Detailed professional biography and engineering philosophy."
+        },
+        "avatarUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 250000,
+          "description": "Profile picture URL or encoded data URI."
+        },
+        "location": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Geographic location and remote availability."
+        },
+        "availabilityLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Current freelance and full-stack availability text."
+        },
+        "publicEmail": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160,
+          "description": "Public business contact address displayed on portfolio."
+        },
+        "githubUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300,
+          "description": "GitHub profile link."
+        },
+        "linkedinUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300,
+          "description": "LinkedIn profile link."
+        },
+        "whatsappUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300,
+          "description": "Direct WhatsApp contact link."
+        },
+        "cvUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500,
+          "description": "Downloadable CV URL."
+        },
+        "specialties": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 600,
+          "description": "Dot-separated core technical specialties."
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Whether the profile is publicly readable."
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Admin owner UID."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update server timestamp."
+        }
+      },
+      "required": [
+        "fullName",
+        "careerTitle",
+        "roleHeadline",
+        "bio",
+        "avatarUrl",
+        "location",
+        "availabilityLabel",
+        "publicEmail",
+        "githubUrl",
+        "linkedinUrl",
+        "whatsappUrl",
+        "cvUrl",
+        "specialties",
+        "isPublic",
+        "ownerUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PortfolioProject": {
+      "title": "PortfolioProject",
+      "description": "Showcase item for a web application, mobile APK, AI system, or full-stack freelance project.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Project title."
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "URL-safe project identifier."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["social_media", "biometric_ai", "realtime_chat", "streaming_mobile", "fullstack_web"],
+          "maxLength": 40,
+          "description": "Domain classification."
+        },
+        "platformType": {
+          "type": "string",
+          "enum": ["Web + APK Móvil", "Sistema Web + IA", "App Móvil Flutter + Web", "Full-Stack Web"],
+          "maxLength": 60,
+          "description": "Delivery platforms (Web, APK, Flutter, etc.)."
+        },
+        "shortSummary": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 280,
+          "description": "Concise one-paragraph summary for Bento card."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 3500,
+          "description": "Full architectural breakdown and feature description."
+        },
+        "techStack": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 400,
+          "description": "Unboxed dot-separated technologies used."
+        },
+        "featuresList": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1500,
+          "description": "Pipe-separated key engineering deliverables."
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 250000,
+          "description": "Cover showcase image path, URL, or data URI."
+        },
+        "webUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500,
+          "description": "Live deployed web application URL."
+        },
+        "apkDownloadUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500,
+          "description": "Direct APK binary download or release URL."
+        },
+        "apkVersion": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40,
+          "description": "APK release version string (e.g. v2.4.0-release)."
+        },
+        "apkSizeMb": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40,
+          "description": "APK file size label (e.g. 48.2 MB)."
+        },
+        "repoUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500,
+          "description": "Source repository URL."
+        },
+        "releaseYear": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20,
+          "description": "Year or timeframe of delivery."
+        },
+        "clientOrRole": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Role and client context."
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Whether the project spans 2 columns in the Bento grid."
+        },
+        "displayOrder": {
+          "type": "number",
+          "description": "Numeric sort index."
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Whether publicly visible in the portfolio."
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Admin UID who created/owns this project."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Update server timestamp."
+        }
+      },
+      "required": [
+        "title",
+        "slug",
+        "category",
+        "platformType",
+        "shortSummary",
+        "description",
+        "techStack",
+        "featuresList",
+        "imageUrl",
+        "webUrl",
+        "apkDownloadUrl",
+        "apkVersion",
+        "apkSizeMb",
+        "repoUrl",
+        "releaseYear",
+        "clientOrRole",
+        "featured",
+        "displayOrder",
+        "isPublic",
+        "ownerUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Stores verified administrator UIDs for Nilo Rosales's CMS."
+    },
+    "/portfolio_profile/{profileId}": {
+      "schema": { "$ref": "#/entities/PortfolioProfile" },
+      "description": "Stores the singleton public portfolio profile document (main)."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/PortfolioProject" },
+      "description": "Stores portfolio projects, downloadable APKs, and web applications."
+    }
+  }
+}
