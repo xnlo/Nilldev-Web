@@ -91,7 +91,7 @@ function createBlankProject(ownerUid: string, nextOrder: number): PortfolioProje
     description: '',
     techStack: 'Flutter · React · Node.js · TypeScript',
     featuresList: 'Sincronización en tiempo real|Interfaz OLED optimizada',
-    imageUrl: DEFAULT_PORTFOLIO_PROJECTS[0].imageUrl,
+    imageUrl: '',
     screenshots: [],
     webUrl: '',
     apkDownloadUrl: '',
@@ -170,15 +170,29 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
     );
   };
 
+  // Unified helper: sets imageUrl (first photo) and screenshots (remaining photos)
+  const setProjectAllPhotos = (projectId: string, allPhotos: string[]) => {
+    const clean = allPhotos.filter((url) => typeof url === 'string' && url.trim().length > 0);
+    const primaryCover = clean[0] || '';
+    const extraShots = clean.slice(1, 7);
+    setLocalProjects((prev) =>
+      prev.map((p) =>
+        p.id === projectId
+          ? { ...p, imageUrl: primaryCover, screenshots: extraShots }
+          : p
+      )
+    );
+  };
+
   const handleAddScreenshotsFiles = async (
     projectId: string,
     files: FileList | null,
-    currentScreenshots: string[] = []
+    currentAllPhotos: string[] = []
   ) => {
     if (!files || files.length === 0) return;
-    const remainingSlots = Math.max(0, 6 - currentScreenshots.length);
+    const remainingSlots = Math.max(0, 7 - currentAllPhotos.length);
     if (remainingSlots === 0) {
-      showStatus('error', 'Máximo 6 capturas adicionales por proyecto (estilo Play Store).');
+      showStatus('error', 'Máximo 7 fotos en total por proyecto (1 portada + 6 capturas).');
       return;
     }
 
@@ -189,13 +203,10 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
       compressedList.push(dataUri);
     }
 
-    updateLocalProjectField(projectId, 'screenshots', [
-      ...currentScreenshots,
-      ...compressedList,
-    ]);
+    setProjectAllPhotos(projectId, [...currentAllPhotos, ...compressedList]);
     showStatus(
       'success',
-      `${compressedList.length} captura(s) añadida(s). Pulsa "Guardar" en la tarjeta.`
+      `${compressedList.length} foto(s) añadida(s). Pulsa "Guardar" en la tarjeta.`
     );
   };
 
@@ -600,6 +611,10 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                       const isExpanded = expandedProjectId === proj.id;
                       const isSavingThis = savingId === proj.id;
                       const projScreenshots = proj.screenshots || [];
+                      const allPhotos = [
+                        proj.imageUrl,
+                        ...projScreenshots.filter((s) => s !== proj.imageUrl),
+                      ].filter((u) => typeof u === 'string' && u.trim().length > 0);
 
                       return (
                         <div
@@ -611,7 +626,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                             <div className="flex items-center gap-3.5">
                               <div className="w-16 h-11 rounded-lg overflow-hidden bg-neutral-200 dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-800 shrink-0">
                                 <ResilientImage
-                                  src={proj.imageUrl}
+                                  src={allPhotos[0] || ''}
                                   alt={proj.title}
                                   className="w-full h-full object-cover"
                                 />
@@ -621,7 +636,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                                   {proj.title}
                                 </h4>
                                 <p className="text-xs text-neutral-500 font-mono">
-                                  {proj.platformType} · {projScreenshots.length + 1} foto(s)
+                                  {proj.platformType} · {allPhotos.length} foto(s)
                                 </p>
                               </div>
                             </div>
@@ -637,8 +652,8 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                                 <Images className="w-3.5 h-3.5" />
                                 <span>
                                   {isExpanded
-                                    ? 'Ocultar Capturas / Texto'
-                                    : `Capturas Play Store (${projScreenshots.length}) & Texto`}
+                                    ? 'Ocultar Fotos / Texto'
+                                    : `Fotos (${allPhotos.length}/7) & Texto`}
                                 </span>
                                 {isExpanded ? (
                                   <ChevronUp className="w-3.5 h-3.5" />
@@ -762,42 +777,35 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                                     <h5 className="font-display text-xs font-bold text-black dark:text-white flex items-center gap-1.5">
                                       <Images className="w-3.5 h-3.5" />
                                       <span>
-                                        Galería estilo Google Play Store (Portada + hasta 6 capturas)
+                                        Fotos y Capturas del Proyecto ({allPhotos.length}/7)
                                       </span>
                                     </h5>
                                     <p className="text-[11px] text-neutral-500">
-                                      Sube de 3 a 5 capturas verticales (celular) u horizontales (web). Se mostrarán como carrusel deslizable.
+                                      Puedes eliminar cualquier foto con la ✕ (incluida la de por defecto). La primera foto (#1) será la Portada y las demás el carrusel Play Store.
                                     </p>
                                   </div>
 
                                   <div className="flex flex-wrap items-center gap-2 shrink-0">
-                                    <label className="px-3 py-1.5 rounded-lg bg-neutral-100 dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-700 text-xs text-black dark:text-white cursor-pointer inline-flex items-center gap-1.5 font-medium">
-                                      <Upload className="w-3.5 h-3.5" />
-                                      <span>Cambiar Portada</span>
-                                      <input
-                                        type="file"
-                                        accept="image/*"
-                                        onChange={async (e) => {
-                                          const file = e.target.files?.[0];
-                                          if (!file) return;
-                                          const dataUri = await compressImageFileToDataUri(
-                                            file,
-                                            960,
-                                            0.78
-                                          );
-                                          updateLocalProjectField(proj.id, 'imageUrl', dataUri);
+                                    {allPhotos.length > 0 && (
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setProjectAllPhotos(proj.id, []);
                                           showStatus(
                                             'success',
-                                            'Portada actualizada. Pulsa "Guardar".'
+                                            'Se quitaron todas las fotos. Sube las tuyas o pulsa "Guardar".'
                                           );
                                         }}
-                                        className="hidden"
-                                      />
-                                    </label>
+                                        className="px-3 py-1.5 rounded-lg border border-neutral-300 dark:border-neutral-700 text-xs text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white inline-flex items-center gap-1.5 font-medium"
+                                      >
+                                        <Trash2 className="w-3.5 h-3.5" />
+                                        <span>Quitar Todas</span>
+                                      </button>
+                                    )}
 
                                     <label className="px-3 py-1.5 rounded-lg bg-black text-white dark:bg-white dark:text-black text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5">
                                       <Plus className="w-3.5 h-3.5" />
-                                      <span>Subir Capturas ({projScreenshots.length}/6)</span>
+                                      <span>Subir Fotos / Capturas ({allPhotos.length}/7)</span>
                                       <input
                                         type="file"
                                         accept="image/*"
@@ -806,7 +814,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                                           handleAddScreenshotsFiles(
                                             proj.id,
                                             e.target.files,
-                                            projScreenshots
+                                            allPhotos
                                           )
                                         }
                                         className="hidden"
@@ -826,7 +834,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                                         [proj.id]: e.target.value,
                                       }))
                                     }
-                                    placeholder="O pega el link directo de una captura (https://...)"
+                                    placeholder="O pega el link directo de una foto o captura (https://...)"
                                     className="flex-1 px-3 py-1.5 rounded-lg bg-neutral-50 dark:bg-[#000000] border border-neutral-300 dark:border-neutral-800 text-xs text-black dark:text-white font-mono"
                                   />
                                   <button
@@ -834,14 +842,11 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                                     onClick={() => {
                                       const raw = (screenshotUrlInput[proj.id] || '').trim();
                                       if (!raw) return;
-                                      if (projScreenshots.length >= 6) {
-                                        showStatus('error', 'Máximo 6 capturas adicionales.');
+                                      if (allPhotos.length >= 7) {
+                                        showStatus('error', 'Máximo 7 fotos por proyecto.');
                                         return;
                                       }
-                                      updateLocalProjectField(proj.id, 'screenshots', [
-                                        ...projScreenshots,
-                                        raw,
-                                      ]);
+                                      setProjectAllPhotos(proj.id, [...allPhotos, raw]);
                                       setScreenshotUrlInput((prev) => ({
                                         ...prev,
                                         [proj.id]: '',
@@ -853,50 +858,80 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                                   </button>
                                 </div>
 
-                                {/* Horizontal Preview Strip of Cover + Screenshots */}
-                                <div className="flex items-center gap-3 overflow-x-auto pt-1 pb-2">
-                                  {/* Main Cover */}
-                                  <div className="relative h-28 w-44 shrink-0 rounded-lg overflow-hidden border-2 border-black dark:border-white bg-neutral-900">
-                                    <ResilientImage
-                                      src={proj.imageUrl}
-                                      alt="Portada"
-                                      className="w-full h-full object-cover"
-                                    />
-                                    <span className="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded bg-black/80 text-white text-[10px] font-mono">
-                                      Portada Principal
-                                    </span>
+                                {/* Horizontal Preview Strip of ALL Photos (all removable & reorderable) */}
+                                {allPhotos.length === 0 ? (
+                                  <div className="py-6 px-4 rounded-xl border border-dashed border-neutral-300 dark:border-neutral-800 text-center text-xs text-neutral-500">
+                                    Sin fotos asignadas. Pulsa &ldquo;+ Subir Fotos / Capturas&rdquo; para subir tus propias capturas.
                                   </div>
-
-                                  {/* Extra Play Store Screenshots */}
-                                  {projScreenshots.map((shot, idx) => (
-                                    <div
-                                      key={idx}
-                                      className="relative h-28 min-w-[90px] max-w-[160px] shrink-0 rounded-lg overflow-hidden border border-neutral-300 dark:border-neutral-700 bg-neutral-900 group"
-                                    >
-                                      <ResilientImage
-                                        src={shot}
-                                        alt={`Captura ${idx + 1}`}
-                                        className="h-full w-auto object-cover"
-                                      />
-                                      <button
-                                        type="button"
-                                        onClick={() => {
-                                          const next = projScreenshots.filter(
-                                            (_, i) => i !== idx
-                                          );
-                                          updateLocalProjectField(proj.id, 'screenshots', next);
-                                        }}
-                                        className="absolute top-1 right-1 w-6 h-6 rounded-full bg-black/85 text-white hover:bg-white hover:text-black flex items-center justify-center text-xs"
-                                        title="Eliminar captura"
+                                ) : (
+                                  <div className="flex items-center gap-3 overflow-x-auto pt-1 pb-2">
+                                    {allPhotos.map((shot, idx) => (
+                                      <div
+                                        key={idx}
+                                        className={`relative h-28 min-w-[110px] max-w-[180px] shrink-0 rounded-lg overflow-hidden bg-neutral-900 group ${
+                                          idx === 0
+                                            ? 'border-2 border-black dark:border-white'
+                                            : 'border border-neutral-300 dark:border-neutral-700'
+                                        }`}
                                       >
-                                        ✕
-                                      </button>
-                                      <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-black/75 text-white text-[10px] font-mono">
-                                        #{idx + 1}
-                                      </span>
-                                    </div>
-                                  ))}
-                                </div>
+                                        <ResilientImage
+                                          src={shot}
+                                          alt={`Foto ${idx + 1}`}
+                                          className="h-full w-auto object-cover"
+                                        />
+                                        {/* Delete Button on EVERY photo (including default cover) */}
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            const next = allPhotos.filter((_, i) => i !== idx);
+                                            setProjectAllPhotos(proj.id, next);
+                                            showStatus(
+                                              'success',
+                                              'Foto eliminada. Pulsa "Guardar" para aplicar.'
+                                            );
+                                          }}
+                                          className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/90 text-white hover:bg-white hover:text-black flex items-center justify-center text-xs shadow"
+                                          title="Eliminar esta foto"
+                                        >
+                                          ✕
+                                        </button>
+
+                                        {/* Badge or Promote to Cover Button */}
+                                        {idx === 0 ? (
+                                          <span className="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded bg-black/85 text-white text-[10px] font-mono">
+                                            #1 Portada
+                                          </span>
+                                        ) : (
+                                          <div className="absolute bottom-1.5 inset-x-1.5 flex items-center justify-between gap-1">
+                                            <span className="px-1.5 py-0.5 rounded bg-black/80 text-white text-[10px] font-mono">
+                                              #{idx + 1}
+                                            </span>
+                                            <button
+                                              type="button"
+                                              onClick={() => {
+                                                const remaining = allPhotos.filter(
+                                                  (_, i) => i !== idx
+                                                );
+                                                setProjectAllPhotos(proj.id, [
+                                                  shot,
+                                                  ...remaining,
+                                                ]);
+                                                showStatus(
+                                                  'success',
+                                                  'Establecida como Portada Principal (#1).'
+                                                );
+                                              }}
+                                              className="px-1.5 py-0.5 rounded bg-white text-black hover:bg-neutral-200 text-[10px] font-semibold"
+                                              title="Establecer como Portada Principal"
+                                            >
+                                              Usar Portada
+                                            </button>
+                                          </div>
+                                        )}
+                                      </div>
+                                    ))}
+                                  </div>
+                                )}
                               </div>
 
                               {/* Text Fields */}

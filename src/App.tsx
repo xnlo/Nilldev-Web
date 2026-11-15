@@ -246,7 +246,16 @@ export default function App() {
     return () => unsubscribe();
   }, [authReady, hasLoadedCloudProjects]);
 
-  const seedDefaultProjectsToFirestore = async (uid: string) => {
+  const seedDefaultProjectsToFirestore = async (uid: string, forceOverwrite = false) => {
+    if (!forceOverwrite) {
+      // Check if any project already exists in Firestore; if so, never overwrite user changes
+      const firstRef = doc(db, 'projects', DEFAULT_PORTFOLIO_PROJECTS[0].id);
+      const firstSnap = await getDoc(firstRef);
+      if (firstSnap.exists()) {
+        return;
+      }
+    }
+
     for (const proj of DEFAULT_PORTFOLIO_PROJECTS) {
       const projRef = doc(db, 'projects', proj.id);
       const existingSnap = await getDoc(projRef);
@@ -255,6 +264,7 @@ export default function App() {
         try {
           await setDoc(projRef, {
             ...projectPayload,
+            screenshots: [],
             ownerUid: uid,
             createdAt: serverTimestamp(),
             updatedAt: serverTimestamp(),
@@ -262,10 +272,11 @@ export default function App() {
         } catch (error) {
           handleFirestoreError(error, OperationType.CREATE, `projects/${proj.id}`);
         }
-      } else {
+      } else if (forceOverwrite) {
         try {
           await updateDoc(projRef, {
             ...projectPayload,
+            screenshots: [],
             ownerUid: uid,
             updatedAt: serverTimestamp(),
           });
@@ -435,7 +446,7 @@ export default function App() {
 
   const handleRestoreDefaults = async () => {
     if (!currentUser) return;
-    await seedDefaultProjectsToFirestore(currentUser.uid);
+    await seedDefaultProjectsToFirestore(currentUser.uid, true);
   };
 
   const filteredProjects = useMemo(() => {
