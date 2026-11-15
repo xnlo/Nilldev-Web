@@ -21,6 +21,7 @@ import {
   ProjectCategory,
   PlatformType,
   ValidationLimits,
+  DEFAULT_PORTFOLIO_PROJECTS,
 } from '../data/defaultPortfolioData';
 import { BOOTSTRAPPED_ADMIN_EMAIL } from '../firebase';
 import { ResilientImage } from './ResilientImage';
@@ -94,7 +95,7 @@ function createBlankProject(ownerUid: string, nextOrder: number): PortfolioProje
     description: '',
     techStack: 'React · Node.js · TypeScript · Tailwind CSS',
     featuresList: 'Arquitectura escalable en tiempo real|Interfaz responsiva de alto rendimiento',
-    imageUrl: '/src/assets/images/project_zynlo_social_1794186904777.jpg',
+    imageUrl: DEFAULT_PORTFOLIO_PROJECTS[0].imageUrl,
     webUrl: '',
     apkDownloadUrl: '',
     apkVersion: 'v1.0.0-release',
