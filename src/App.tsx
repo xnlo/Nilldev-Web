@@ -34,6 +34,10 @@ import {
   Plus,
   Link2,
   LogOut,
+  Smartphone,
+  Globe,
+  Cpu,
+  Code2,
 } from 'lucide-react';
 import {
   auth,
@@ -53,7 +57,6 @@ import {
 import { ResilientImage } from './components/ResilientImage';
 import { ProjectLightboxModal } from './components/ProjectLightboxModal';
 import { AdminDashboardModal } from './components/AdminDashboardModal';
-import { NilViewCaseStudySection } from './components/NilViewCaseStudySection';
 
 export default function App() {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
@@ -75,25 +78,30 @@ export default function App() {
       isAuthorizedAdminEmail(currentUser.email)
   );
 
-  // Secret Admin Trigger: URL hash (#admin) or Keyboard Shortcut (Ctrl+Shift+A / Alt+A)
+  // Support both /#admin and /admin URLs + keyboard shortcut (Alt+A or Ctrl+Shift+A)
   useEffect(() => {
-    const checkHash = () => {
+    const checkAdminUrl = () => {
+      const hash = window.location.hash.toLowerCase();
+      const pathname = window.location.pathname.toLowerCase();
       if (
-        window.location.hash === '#admin' ||
-        window.location.hash === '#panel' ||
-        window.location.pathname === '/admin'
+        hash === '#admin' ||
+        hash === '#panel' ||
+        pathname === '/admin' ||
+        pathname === '/panel'
       ) {
         setIsAdminModalOpen(true);
-        if (window.location.hash) {
-          window.history.replaceState(null, '', window.location.pathname);
-        }
+        window.history.replaceState(null, '', '/');
       }
     };
-    checkHash();
-    window.addEventListener('hashchange', checkHash);
+    checkAdminUrl();
+    window.addEventListener('hashchange', checkAdminUrl);
+    window.addEventListener('popstate', checkAdminUrl);
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'a') || (e.altKey && e.key.toLowerCase() === 'a')) {
+      if (
+        (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'a') ||
+        (e.altKey && e.key.toLowerCase() === 'a')
+      ) {
         e.preventDefault();
         setIsAdminModalOpen((prev) => !prev);
       }
@@ -101,7 +109,8 @@ export default function App() {
     window.addEventListener('keydown', handleKeyDown);
 
     return () => {
-      window.removeEventListener('hashchange', checkHash);
+      window.removeEventListener('hashchange', checkAdminUrl);
+      window.removeEventListener('popstate', checkAdminUrl);
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, []);
@@ -380,7 +389,6 @@ export default function App() {
     });
   }, [projects, selectedCategory]);
 
-  // Secret triple-click handler on copyright text in footer
   const handleSecretFooterClick = () => {
     const next = footerClickCount + 1;
     if (next >= 3) {
@@ -393,9 +401,15 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#000000] text-slate-100">
-      {/* 1. STRICT 3-ZONE TOP BAR (NO ADMIN BUTTON VISIBLE TO PUBLIC VISITORS) */}
-      <header className="sticky top-0 z-40 bg-[#000000]/85 backdrop-blur-md border-b border-white/[0.07]">
+    <div className="min-h-screen bg-[#000000] text-slate-100 selection:bg-[#06B6D4]/30 selection:text-[#06B6D4]">
+      {/* Subtle Ambient Top Glow */}
+      <div
+        className="pointer-events-none fixed inset-x-0 top-0 h-64 bg-gradient-to-b from-[#06B6D4]/[0.05] to-transparent"
+        aria-hidden="true"
+      />
+
+      {/* 1. STRICT 3-ZONE TOP BAR */}
+      <header className="sticky top-0 z-40 bg-[#000000]/80 backdrop-blur-xl border-b border-white/[0.06]">
         <div className="max-w-5xl mx-auto flex items-center justify-between gap-8 px-6 py-4">
           {/* Zone 1: Brand Wordmark */}
           <a
@@ -405,25 +419,19 @@ export default function App() {
             {profile.fullName}
           </a>
 
-          {/* Zone 2: Minimalist Nav Links */}
-          <nav className="hidden md:flex items-center gap-7 text-xs font-medium text-slate-400">
+          {/* Zone 2: Concise Navigation Links */}
+          <nav className="hidden sm:flex items-center gap-7 text-xs font-medium text-slate-400">
             <a
               href="#proyectos"
               className="hover:text-white transition-colors whitespace-nowrap shrink-0"
             >
-              Proyectos
+              Proyectos &amp; APKs
             </a>
             <a
-              href="#caso-estudio-nilview"
+              href="#especialidad"
               className="hover:text-white transition-colors whitespace-nowrap shrink-0"
             >
-              NilView
-            </a>
-            <a
-              href="#descargas"
-              className="hover:text-white transition-colors whitespace-nowrap shrink-0"
-            >
-              APKs
+              Stack &amp; IA
             </a>
             <a
               href="#contacto"
@@ -433,7 +441,7 @@ export default function App() {
             </a>
           </nav>
 
-          {/* Zone 3: Primary Action (Contactar for visitors, or Gestionar Web only when Nilo is logged in) */}
+          {/* Zone 3: 1 Primary Action */}
           <div className="flex items-center shrink-0">
             {isAdmin ? (
               <button
@@ -444,7 +452,7 @@ export default function App() {
                 }}
                 className="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-[#06B6D4] text-slate-950 hover:bg-[#06B6D4]/90 transition-colors whitespace-nowrap shrink-0"
               >
-                Gestionar Web &amp; APKs
+                Panel Propietario
               </button>
             ) : (
               <a
@@ -458,48 +466,72 @@ export default function App() {
         </div>
       </header>
 
-      <main id="inicio" className="max-w-5xl mx-auto px-6 py-16 sm:py-24 space-y-24">
-        {/* 2. MINIMALIST EDITORIAL HERO */}
-        <section className="grid grid-cols-1 md:grid-cols-12 gap-10 items-center">
-          <div className="md:col-span-8 space-y-5">
-            <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-[#06B6D4]">
-              <span>Ingeniería de Software con IA</span>
-              <span aria-hidden="true">·</span>
-              <span className="text-slate-400">Full-Stack &amp; Flutter Developer</span>
+      <main id="inicio" className="relative max-w-5xl mx-auto px-6 py-12 sm:py-16 space-y-20">
+        {/* 2. DEVELOPER IDENTITY HEADER CARD */}
+        <section className="p-6 sm:p-8 rounded-2xl bg-[#080B14] border border-white/[0.08] space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-5">
+              {/* Avatar */}
+              <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border border-[#06B6D4]/40 bg-[#000000] shrink-0">
+                <ResilientImage
+                  src={profile.avatarUrl}
+                  alt={profile.fullName}
+                  fallbackTitle={profile.fullName}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+
+              {/* Name & Headline */}
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-[#06B6D4]">
+                  <span>@nilxrl7</span>
+                  <span aria-hidden="true">·</span>
+                  <span className="text-slate-400">{profile.location}</span>
+                </div>
+                <h1 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">
+                  {profile.fullName}
+                </h1>
+                <p className="text-xs sm:text-sm font-medium text-slate-300">
+                  Ingeniería de Software con Inteligencia Artificial · Full-Stack &amp; Flutter Developer
+                </p>
+              </div>
             </div>
 
-            <h1
-              className="font-display font-bold text-white tracking-tight leading-[1.1]"
-              style={{
-                fontSize: 'clamp(2.25rem, 4vw, 3.25rem)',
-                textWrap: 'balance',
-              }}
-            >
-              {profile.fullName}
-            </h1>
+            {/* Social & Direct Contact Buttons */}
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {profile.githubUrl && (
+                <a
+                  href={profile.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-xs font-medium text-slate-200 transition-colors whitespace-nowrap shrink-0"
+                >
+                  <Github className="w-3.5 h-3.5 text-[#06B6D4]" />
+                  <span>GitHub</span>
+                </a>
+              )}
 
-            <p className="text-sm sm:text-base text-slate-400 leading-relaxed max-w-[60ch]">
-              {profile.bio}
-            </p>
+              {profile.whatsappUrl && (
+                <a
+                  href={profile.whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-xs font-medium text-slate-200 transition-colors whitespace-nowrap shrink-0"
+                >
+                  <MessageSquare className="w-3.5 h-3.5 text-[#F59E0B]" />
+                  <span>WhatsApp</span>
+                </a>
+              )}
 
-            <p className="text-xs font-mono text-slate-500 leading-relaxed">
-              {profile.specialties}
-            </p>
-
-            <div className="pt-2 flex flex-wrap items-center gap-3">
-              <a
-                href="#proyectos"
-                className="px-5 py-2.5 rounded-lg bg-[#06B6D4] text-slate-950 font-semibold text-xs hover:bg-[#06B6D4]/90 transition-colors whitespace-nowrap shrink-0"
-              >
-                Explorar Proyectos
-              </a>
-
-              <a
-                href="#descargas"
-                className="px-4 py-2.5 rounded-lg border border-white/10 bg-[#080B14] text-slate-200 hover:border-[#F59E0B] hover:text-[#F59E0B] font-medium text-xs transition-colors whitespace-nowrap shrink-0"
-              >
-                Descargar APKs
-              </a>
+              {profile.publicEmail && (
+                <a
+                  href={`mailto:${profile.publicEmail}`}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#06B6D4] text-slate-950 font-semibold text-xs hover:bg-[#06B6D4]/90 transition-colors whitespace-nowrap shrink-0"
+                >
+                  <Mail className="w-3.5 h-3.5" />
+                  <span>Correo</span>
+                </a>
+              )}
 
               {isAdmin && (
                 <button
@@ -508,35 +540,40 @@ export default function App() {
                     setProjectToEditInAdmin(null);
                     setIsAdminModalOpen(true);
                   }}
-                  className="px-3.5 py-2.5 rounded-lg border border-[#06B6D4]/40 text-[#06B6D4] hover:bg-[#06B6D4]/10 text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#06B6D4]/50 text-[#06B6D4] hover:bg-[#06B6D4]/10 text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
                 >
                   <Edit3 className="w-3.5 h-3.5" />
-                  <span>Editar Foto / Perfil</span>
+                  <span>Editar Perfil</span>
                 </button>
               )}
             </div>
           </div>
 
-          <div className="md:col-span-4 flex md:justify-end">
-            <div className="relative w-44 h-44 sm:w-52 sm:h-52 rounded-2xl overflow-hidden border border-white/10 bg-[#080B14] shrink-0">
-              <ResilientImage
-                src={profile.avatarUrl}
-                alt={profile.fullName}
-                fallbackTitle={profile.fullName}
-                className="w-full h-full object-cover"
-              />
-            </div>
+          {/* Bio & Unboxed Tech Stack */}
+          <div className="pt-5 border-t border-white/[0.06] space-y-3">
+            <p className="text-sm text-slate-300 leading-relaxed max-w-[75ch]">
+              {profile.bio}
+            </p>
+            <p className="text-xs font-mono text-slate-400 leading-relaxed">
+              <span className="text-[#06B6D4]">Stack:</span> {profile.specialties}
+            </p>
           </div>
         </section>
 
-        {/* 3. MINIMALIST PROJECTS SHOWCASE */}
-        <section id="proyectos" className="space-y-10 scroll-mt-24">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/[0.08] pb-5">
-            <h2 className="font-display text-xl sm:text-2xl font-bold text-white tracking-tight">
-              Proyectos &amp; Aplicaciones
-            </h2>
+        {/* 3. UNIFIED PROJECTS, APKS & WEB APPS HUB */}
+        <section id="proyectos" className="space-y-8 scroll-mt-24">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 className="font-display text-xl sm:text-2xl font-bold text-white tracking-tight">
+                Mis Proyectos, Webs y Descargas APK
+              </h2>
+              <p className="text-xs text-slate-400 mt-1">
+                Haz clic en cualquier proyecto para ver su arquitectura, abrir la web en vivo o descargar el instalador APK.
+              </p>
+            </div>
 
-            <div className="flex flex-wrap items-center gap-1.5">
+            {/* Filter Tabs */}
+            <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[#080B14] border border-white/[0.08]">
               {[
                 { id: 'all', label: 'Todos' },
                 { id: 'apk_only', label: 'Con APK' },
@@ -552,7 +589,7 @@ export default function App() {
                   }
                   className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 ${
                     selectedCategory === tab.id
-                      ? 'bg-white text-slate-950 font-semibold'
+                      ? 'bg-[#06B6D4] text-slate-950 font-semibold'
                       : 'text-slate-400 hover:text-white'
                   }`}
                 >
@@ -567,227 +604,199 @@ export default function App() {
                     setProjectToEditInAdmin(null);
                     setIsAdminModalOpen(true);
                   }}
-                  className="ml-2 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#06B6D4] text-slate-950 text-xs font-semibold whitespace-nowrap shrink-0"
+                  className="ml-1 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white/10 text-white hover:bg-white/20 text-xs font-semibold whitespace-nowrap shrink-0"
                 >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>Agregar / Links APK</span>
+                  <Plus className="w-3.5 h-3.5 text-[#06B6D4]" />
+                  <span>Nuevo</span>
                 </button>
               )}
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {filteredProjects.map((project, index) => (
-              <article
-                key={project.id}
-                onClick={() => setActiveLightboxProject(project)}
-                className="group cursor-pointer rounded-2xl bg-[#080B14] border border-white/[0.08] hover:border-[#06B6D4]/50 transition-colors overflow-hidden flex flex-col justify-between"
-              >
-                <div>
-                  <div className="aspect-video w-full overflow-hidden bg-[#000000] border-b border-white/[0.06]">
-                    <ResilientImage
-                      src={project.imageUrl}
-                      alt={project.title}
-                      fallbackTitle={project.title}
-                      className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-200"
-                    />
-                  </div>
+          {/* Clean 2-Column App Showcase Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {filteredProjects.map((project) => {
+              const hasApk = Boolean(
+                project.apkDownloadUrl && project.apkDownloadUrl.trim().length > 0
+              );
+              const hasWeb = Boolean(project.webUrl && project.webUrl.trim().length > 0);
 
-                  <div className="p-6 space-y-2.5">
-                    <div className="flex items-center gap-2 text-xs font-mono text-slate-400 tabular-nums">
-                      <span className="text-[#06B6D4]">0{index + 1}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>{project.platformType}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>{project.releaseYear}</span>
+              return (
+                <article
+                  key={project.id}
+                  onClick={() => setActiveLightboxProject(project)}
+                  className="group cursor-pointer rounded-2xl bg-[#080B14] border border-white/[0.08] hover:border-[#06B6D4]/50 transition-colors overflow-hidden flex flex-col justify-between"
+                >
+                  <div>
+                    {/* Preview Banner */}
+                    <div className="relative aspect-video w-full overflow-hidden bg-[#000000] border-b border-white/[0.06]">
+                      <ResilientImage
+                        src={project.imageUrl}
+                        alt={project.title}
+                        fallbackTitle={project.title}
+                        className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-200"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#080B14] via-transparent to-transparent opacity-80" />
                     </div>
 
-                    <h3 className="font-display text-lg font-bold text-white group-hover:text-[#06B6D4] transition-colors">
-                      {project.title}
-                    </h3>
+                    {/* Text Content */}
+                    <div className="p-6 space-y-3">
+                      <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-[#06B6D4] tabular-nums">
+                        <span>{project.platformType}</span>
+                        {project.apkVersion && (
+                          <>
+                            <span className="text-slate-600" aria-hidden="true">
+                              ·
+                            </span>
+                            <span className="text-[#F59E0B]">{project.apkVersion}</span>
+                          </>
+                        )}
+                        {project.apkSizeMb && (
+                          <>
+                            <span className="text-slate-600" aria-hidden="true">
+                              ·
+                            </span>
+                            <span className="text-slate-400">{project.apkSizeMb}</span>
+                          </>
+                        )}
+                      </div>
 
-                    <p className="text-xs sm:text-sm text-slate-400 leading-relaxed line-clamp-2">
-                      {project.shortSummary}
-                    </p>
+                      <h3 className="font-display text-lg sm:text-xl font-bold text-white group-hover:text-[#06B6D4] transition-colors leading-snug">
+                        {project.title}
+                      </h3>
+
+                      <p className="text-xs sm:text-sm text-slate-400 leading-relaxed line-clamp-3">
+                        {project.shortSummary}
+                      </p>
+                    </div>
                   </div>
-                </div>
 
-                <div className="px-6 pb-6 pt-2 space-y-4">
-                  <p className="text-xs font-mono text-slate-500 truncate">
-                    {project.techStack}
-                  </p>
+                  {/* Card Footer: Stack + Direct Download APK & Web Buttons */}
+                  <div className="px-6 pb-6 pt-2 space-y-4">
+                    <p className="text-xs font-mono text-slate-500 line-clamp-1">
+                      {project.techStack}
+                    </p>
 
-                  <div
-                    className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-white/[0.06]"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    {project.apkDownloadUrl && (
-                      <a
-                        href={project.apkDownloadUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#F59E0B] text-slate-950 font-semibold text-xs hover:bg-[#F59E0B]/90 transition-colors whitespace-nowrap shrink-0"
-                      >
-                        <Download className="w-3.5 h-3.5" />
-                        <span>Descargar APK</span>
-                      </a>
-                    )}
-
-                    {project.webUrl && (
-                      <a
-                        href={project.webUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-white font-medium text-xs transition-colors whitespace-nowrap shrink-0"
-                      >
-                        <span>Abrir Web</span>
-                        <ExternalLink className="w-3.5 h-3.5" />
-                      </a>
-                    )}
-
-                    <button
-                      type="button"
-                      onClick={() => setActiveLightboxProject(project)}
-                      className="inline-flex items-center gap-1 px-3 py-2 text-xs font-medium text-slate-400 hover:text-white transition-colors whitespace-nowrap shrink-0"
+                    <div
+                      className="flex flex-wrap items-center gap-2.5 pt-3 border-t border-white/[0.06]"
+                      onClick={(e) => e.stopPropagation()}
                     >
-                      <span>Detalles</span>
-                      <ArrowUpRight className="w-3.5 h-3.5" />
-                    </button>
+                      {hasApk && (
+                        <a
+                          href={project.apkDownloadUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#F59E0B] text-slate-950 font-semibold text-xs hover:bg-[#F59E0B]/90 transition-colors whitespace-nowrap shrink-0"
+                        >
+                          <Download className="w-3.5 h-3.5" />
+                          <span>Descargar APK</span>
+                        </a>
+                      )}
 
-                    {isAdmin && (
+                      {hasWeb && (
+                        <a
+                          href={project.webUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#06B6D4]/15 border border-[#06B6D4]/40 text-[#06B6D4] hover:bg-[#06B6D4] hover:text-slate-950 font-semibold text-xs transition-colors whitespace-nowrap shrink-0"
+                        >
+                          <Globe className="w-3.5 h-3.5" />
+                          <span>Abrir Web</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
+                      )}
+
                       <button
                         type="button"
-                        onClick={() => {
-                          setProjectToEditInAdmin(project);
-                          setIsAdminModalOpen(true);
-                        }}
-                        className="ml-auto inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#06B6D4]/40 text-[#06B6D4] hover:bg-[#06B6D4]/10 text-xs font-medium whitespace-nowrap shrink-0"
+                        onClick={() => setActiveLightboxProject(project)}
+                        className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] text-xs font-medium text-slate-300 hover:text-white transition-colors whitespace-nowrap shrink-0"
                       >
-                        <Link2 className="w-3.5 h-3.5" />
-                        <span>Cambiar Link APK</span>
+                        <span>Detalles</span>
+                        <ArrowUpRight className="w-3.5 h-3.5" />
                       </button>
-                    )}
+
+                      {isAdmin && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setProjectToEditInAdmin(project);
+                            setIsAdminModalOpen(true);
+                          }}
+                          className="ml-auto inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-[#06B6D4]/40 text-[#06B6D4] hover:bg-[#06B6D4]/10 text-xs font-semibold whitespace-nowrap shrink-0"
+                        >
+                          <Link2 className="w-3.5 h-3.5" />
+                          <span>Link APK / Editar</span>
+                        </button>
+                      )}
+                    </div>
                   </div>
-                </div>
-              </article>
-            ))}
+                </article>
+              );
+            })}
           </div>
         </section>
 
-        {/* 4. COLLAPSIBLE CASE STUDY: NILVIEW */}
-        <NilViewCaseStudySection
-          nilviewProject={projects.find(
-            (p) =>
-              p.id === 'nilview-streaming-flutter' ||
-              p.slug === 'nilview-streaming-flutter' ||
-              p.title.toLowerCase().includes('nilview')
-          )}
-          onOpenFullModal={(proj) => setActiveLightboxProject(proj)}
-        />
+        {/* 4. COMPACT 3-PILLAR SPECIALTIES */}
+        <section id="especialidad" className="space-y-6 scroll-mt-24">
+          <h2 className="font-display text-xl font-bold text-white tracking-tight">
+            Áreas de Desarrollo
+          </h2>
 
-        {/* 5. DIRECT APK & WEB DOWNLOAD LIST */}
-        <section id="descargas" className="space-y-6 scroll-mt-24">
-          <div className="flex items-center justify-between gap-4">
-            <div className="space-y-1">
-              <h2 className="font-display text-xl font-bold text-white tracking-tight">
-                Descargas Directas (APKs &amp; Webs)
-              </h2>
-              <p className="text-xs text-slate-400">
-                Instaladores móviles Android y aplicaciones web en producción.
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div className="p-5 rounded-2xl bg-[#080B14] border border-white/[0.07] space-y-2.5">
+              <Smartphone className="w-5 h-5 text-[#F59E0B]" />
+              <h3 className="font-display text-base font-bold text-white">
+                Apps Móviles Nativas (Flutter &amp; APK)
+              </h3>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                Desarrollo 100% nativo en Flutter 3 (Dart 3) para Android e iOS con interfaces OLED
+                a 60/120 FPS, notificaciones push (FCM HTTP v1) y reproductores multimedia.
               </p>
             </div>
 
-            {isAdmin && (
-              <button
-                type="button"
-                onClick={() => {
-                  setProjectToEditInAdmin(null);
-                  setIsAdminModalOpen(true);
-                }}
-                className="text-xs font-mono text-[#06B6D4] hover:underline"
-              >
-                + Configurar links de descarga
-              </button>
-            )}
-          </div>
+            <div className="p-5 rounded-2xl bg-[#080B14] border border-white/[0.07] space-y-2.5">
+              <Code2 className="w-5 h-5 text-[#06B6D4]" />
+              <h3 className="font-display text-base font-bold text-white">
+                Full-Stack &amp; Sistemas en Tiempo Real
+              </h3>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                Aplicaciones web modernas con Next.js 15, React 19, Node.js, TypeScript, Supabase y
+                Laravel 12. Salas sincronizadas con WebSockets y videollamadas WebRTC (LiveKit).
+              </p>
+            </div>
 
-          <div className="divide-y divide-white/[0.08] border-t border-b border-white/[0.08]">
-            {projects.map((proj) => (
-              <div
-                key={proj.id}
-                className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-              >
-                <div className="space-y-0.5">
-                  <button
-                    type="button"
-                    onClick={() => setActiveLightboxProject(proj)}
-                    className="font-display text-sm font-semibold text-white hover:text-[#06B6D4] text-left transition-colors"
-                  >
-                    {proj.title}
-                  </button>
-                  <div className="flex flex-wrap items-center gap-2 text-xs font-mono tabular-nums text-slate-500">
-                    <span>{proj.platformType}</span>
-                    {proj.apkVersion && (
-                      <>
-                        <span aria-hidden="true">·</span>
-                        <span>{proj.apkVersion}</span>
-                      </>
-                    )}
-                    {proj.apkSizeMb && (
-                      <>
-                        <span aria-hidden="true">·</span>
-                        <span>{proj.apkSizeMb}</span>
-                      </>
-                    )}
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-3 shrink-0">
-                  {proj.apkDownloadUrl && (
-                    <a
-                      href={proj.apkDownloadUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#F59E0B] text-slate-950 font-semibold text-xs hover:bg-[#F59E0B]/90 transition-colors whitespace-nowrap shrink-0"
-                    >
-                      <Download className="w-3.5 h-3.5" />
-                      <span>Descargar APK</span>
-                    </a>
-                  )}
-                  {proj.webUrl && (
-                    <a
-                      href={proj.webUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-white/10 text-slate-300 hover:border-[#06B6D4] hover:text-[#06B6D4] font-medium text-xs transition-colors whitespace-nowrap shrink-0"
-                    >
-                      <span>Abrir Web</span>
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
-                  )}
-                </div>
-              </div>
-            ))}
+            <div className="p-5 rounded-2xl bg-[#080B14] border border-white/[0.07] space-y-2.5">
+              <Cpu className="w-5 h-5 text-[#06B6D4]" />
+              <h3 className="font-display text-base font-bold text-white">
+                Inteligencia Artificial Integrada
+              </h3>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                Integración de agentes conversacionales con Google Gemini API, motores de
+                recomendación semántica (Nil-AI) y biometría de reconocimiento facial con Face API.
+              </p>
+            </div>
           </div>
         </section>
 
-        {/* 6. CONTACT */}
-        <section id="contacto" className="pt-4 space-y-6 scroll-mt-24">
-          <div className="space-y-2">
-            <h2 className="font-display text-xl sm:text-2xl font-bold text-white tracking-tight">
-              Contacto
+        {/* 5. CLEAN DIRECT CONTACT BANNER */}
+        <section
+          id="contacto"
+          className="p-6 sm:p-8 rounded-2xl bg-[#080B14] border border-white/[0.08] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 scroll-mt-24"
+        >
+          <div className="space-y-1.5">
+            <h2 className="font-display text-lg sm:text-xl font-bold text-white">
+              ¿Tienes un proyecto web, app móvil o sistema con IA?
             </h2>
-            <p className="text-sm text-slate-400 max-w-lg">
-              Disponible para desarrollo de aplicaciones móviles en Flutter, sistemas web full-stack
-              e integraciones de Inteligencia Artificial.
+            <p className="text-xs sm:text-sm text-slate-400">
+              Escríbeme directamente por correo o WhatsApp para conversar.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
             {profile.publicEmail && (
               <a
                 href={`mailto:${profile.publicEmail}`}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#06B6D4] text-slate-950 font-semibold text-xs hover:bg-[#06B6D4]/90 transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#06B6D4] text-slate-950 font-semibold text-xs hover:bg-[#06B6D4]/90 transition-colors whitespace-nowrap shrink-0"
               >
                 <Mail className="w-3.5 h-3.5" />
                 <span>{profile.publicEmail}</span>
@@ -799,22 +808,10 @@ export default function App() {
                 href={profile.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-white/10 bg-[#080B14] text-slate-200 hover:border-[#F59E0B] hover:text-[#F59E0B] font-medium text-xs transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#F59E0B] text-slate-950 font-semibold text-xs hover:bg-[#F59E0B]/90 transition-colors whitespace-nowrap shrink-0"
               >
                 <MessageSquare className="w-3.5 h-3.5" />
                 <span>WhatsApp</span>
-              </a>
-            )}
-
-            {profile.githubUrl && (
-              <a
-                href={profile.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-white/10 bg-[#080B14] text-slate-200 hover:border-[#06B6D4] font-medium text-xs transition-colors whitespace-nowrap shrink-0"
-              >
-                <Github className="w-3.5 h-3.5" />
-                <span>GitHub (nilxrl7)</span>
               </a>
             )}
 
@@ -823,7 +820,7 @@ export default function App() {
                 href={profile.linkedinUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-white/10 bg-[#080B14] text-slate-200 hover:border-[#06B6D4] font-medium text-xs transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-white/10 text-slate-300 hover:border-[#06B6D4] text-xs font-medium transition-colors whitespace-nowrap shrink-0"
               >
                 <Linkedin className="w-3.5 h-3.5" />
                 <span>LinkedIn</span>
@@ -833,22 +830,22 @@ export default function App() {
         </section>
       </main>
 
-      {/* QUIET FOOTER (Triple-click copyright or #admin to open owner panel) */}
-      <footer className="border-t border-white/[0.07] py-8 px-6">
+      {/* QUIET FOOTER */}
+      <footer className="border-t border-white/[0.06] py-8 px-6">
         <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <p
             onClick={handleSecretFooterClick}
             className="select-none cursor-default"
           >
-            © {new Date().getFullYear()} {profile.fullName} · nilxrl7
+            © {new Date().getFullYear()} {profile.fullName} · @nilxrl7
           </p>
 
           <div className="flex items-center gap-6">
             <a href="#proyectos" className="hover:text-slate-300 transition-colors">
               Proyectos
             </a>
-            <a href="#descargas" className="hover:text-slate-300 transition-colors">
-              APKs
+            <a href="#especialidad" className="hover:text-slate-300 transition-colors">
+              Stack
             </a>
             <a href="#contacto" className="hover:text-slate-300 transition-colors">
               Contacto
@@ -860,7 +857,7 @@ export default function App() {
       {/* FLOATING BAR ONLY VISIBLE WHEN LOGGED IN AS NILO */}
       {isAdmin && (
         <div className="fixed bottom-4 right-4 z-40 flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#080B14]/95 border border-[#06B6D4]/50 shadow-2xl backdrop-blur-md">
-          <span className="text-xs font-mono text-[#06B6D4]">Modo Propietario</span>
+          <span className="text-xs font-mono text-[#06B6D4]">Admin Activo</span>
           <button
             type="button"
             onClick={() => {
@@ -869,13 +866,13 @@ export default function App() {
             }}
             className="px-3 py-1 rounded-lg bg-[#06B6D4] text-slate-950 font-semibold text-xs hover:bg-[#06B6D4]/90 transition-colors"
           >
-            Editar Links APK / Web
+            Gestionar Links APK / Proyectos
           </button>
           <button
             type="button"
             onClick={handleSignOut}
             className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 transition-colors"
-            title="Cerrar sesión de administrador"
+            title="Cerrar sesión"
           >
             <LogOut className="w-3.5 h-3.5" />
           </button>
