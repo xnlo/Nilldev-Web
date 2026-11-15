@@ -1,11 +1,28 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
-    plugins: [react(), tailwindcss()],
+    plugins: [
+      react(),
+      tailwindcss(),
+      {
+        name: 'generate-admin-and-404-routes',
+        closeBundle() {
+          const distDir = path.resolve(import.meta.dirname, 'dist');
+          const indexHtml = path.join(distDir, 'index.html');
+          if (fs.existsSync(indexHtml)) {
+            const adminDir = path.join(distDir, 'admin');
+            fs.mkdirSync(adminDir, {recursive: true});
+            fs.copyFileSync(indexHtml, path.join(adminDir, 'index.html'));
+            fs.copyFileSync(indexHtml, path.join(distDir, '404.html'));
+          }
+        },
+      },
+    ],
     resolve: {
       alias: {
         '@': path.resolve(import.meta.dirname, '.'),

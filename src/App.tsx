@@ -40,6 +40,7 @@ import {
   Code2,
   Sun,
   Moon,
+  Lock as LockIcon,
 } from 'lucide-react';
 import {
   auth,
@@ -869,12 +870,26 @@ export default function App() {
       {/* QUIET FOOTER */}
       <footer className="border-t border-neutral-200 dark:border-neutral-900 py-8 px-6">
         <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-neutral-500">
-          <p
-            onClick={handleSecretFooterClick}
-            className="select-none cursor-default"
-          >
-            © {new Date().getFullYear()} {profile.fullName} · @nilxrl7
-          </p>
+          <div className="flex items-center gap-2">
+            <p
+              onClick={handleSecretFooterClick}
+              className="select-none cursor-default"
+            >
+              © {new Date().getFullYear()} {profile.fullName} · @nilxrl7
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setProjectToEditInAdmin(null);
+                setIsAdminModalOpen(true);
+              }}
+              className="p-1 rounded text-neutral-400 dark:text-neutral-700 hover:text-black dark:hover:text-white transition-colors"
+              aria-label="Acceso propietario"
+              title="Acceso propietario"
+            >
+              <LockIcon className="w-3 h-3" />
+            </button>
+          </div>
 
           <div className="flex items-center gap-6">
             <a
