@@ -16,6 +16,7 @@ import {
   Globe,
   ChevronDown,
   ChevronUp,
+  Images,
 } from 'lucide-react';
 import { User } from 'firebase/auth';
 import {
@@ -45,8 +46,8 @@ interface AdminDashboardModalProps {
 
 async function compressImageFileToDataUri(
   file: File,
-  maxWidth = 960,
-  quality = 0.78
+  maxWidth = 860,
+  quality = 0.74
 ): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -91,6 +92,7 @@ function createBlankProject(ownerUid: string, nextOrder: number): PortfolioProje
     techStack: 'Flutter · React · Node.js · TypeScript',
     featuresList: 'Sincronización en tiempo real|Interfaz OLED optimizada',
     imageUrl: DEFAULT_PORTFOLIO_PROJECTS[0].imageUrl,
+    screenshots: [],
     webUrl: '',
     apkDownloadUrl: '',
     apkVersion: 'v1.0.0',
@@ -126,6 +128,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
   const [expandedProjectId, setExpandedProjectId] = useState<string | null>(null);
   const [newProjectDraft, setNewProjectDraft] = useState<PortfolioProjectData | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [screenshotUrlInput, setScreenshotUrlInput] = useState<Record<string, string>>({});
   const [statusMessage, setStatusMessage] = useState<{
     type: 'success' | 'error';
     text: string;
@@ -160,10 +163,39 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
   const updateLocalProjectField = (
     projectId: string,
     field: keyof PortfolioProjectData,
-    value: string | number | boolean
+    value: string | number | boolean | string[]
   ) => {
     setLocalProjects((prev) =>
       prev.map((p) => (p.id === projectId ? { ...p, [field]: value } : p))
+    );
+  };
+
+  const handleAddScreenshotsFiles = async (
+    projectId: string,
+    files: FileList | null,
+    currentScreenshots: string[] = []
+  ) => {
+    if (!files || files.length === 0) return;
+    const remainingSlots = Math.max(0, 6 - currentScreenshots.length);
+    if (remainingSlots === 0) {
+      showStatus('error', 'Máximo 6 capturas adicionales por proyecto (estilo Play Store).');
+      return;
+    }
+
+    const filesToProcess = Array.from(files).slice(0, remainingSlots);
+    const compressedList: string[] = [];
+    for (const file of filesToProcess) {
+      const dataUri = await compressImageFileToDataUri(file, 840, 0.72);
+      compressedList.push(dataUri);
+    }
+
+    updateLocalProjectField(projectId, 'screenshots', [
+      ...currentScreenshots,
+      ...compressedList,
+    ]);
+    showStatus(
+      'success',
+      `${compressedList.length} captura(s) añadida(s). Pulsa "Guardar" en la tarjeta.`
     );
   };
 
@@ -192,6 +224,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
           proj.description.trim() || proj.shortSummary.trim() || proj.title.trim(),
         techStack: proj.techStack.trim() || 'Full-Stack',
         featuresList: proj.featuresList.trim() || 'Producción activa',
+        screenshots: (proj.screenshots || []).slice(0, 6),
         webUrl: proj.webUrl.trim(),
         apkDownloadUrl: proj.apkDownloadUrl.trim(),
         apkVersion: proj.apkVersion.trim(),
@@ -300,7 +333,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                   <span className="text-black dark:text-white font-mono font-semibold">
                     {BOOTSTRAPPED_ADMIN_EMAIL}
                   </span>{' '}
-                  para gestionar tus links de descarga APK, proyectos y foto de perfil.
+                  para gestionar tus links de descarga APK, capturas estilo Play Store y foto de perfil.
                 </p>
               </div>
               {statusMessage && (
@@ -360,7 +393,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                     }`}
                   >
                     <FolderGit2 className="w-4 h-4" />
-                    <span>Mis Proyectos &amp; Links APK ({localProjects.length})</span>
+                    <span>Mis Proyectos, Links APK &amp; Capturas ({localProjects.length})</span>
                   </button>
                   <button
                     type="button"
@@ -540,7 +573,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                             onChange={async (e) => {
                               const file = e.target.files?.[0];
                               if (!file) return;
-                              const dataUri = await compressImageFileToDataUri(file, 1000, 0.8);
+                              const dataUri = await compressImageFileToDataUri(file, 960, 0.78);
                               setNewProjectDraft({ ...newProjectDraft, imageUrl: dataUri });
                             }}
                             className="hidden"
@@ -561,11 +594,12 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                     </div>
                   )}
 
-                  {/* Direct Project Cards with Inline APK Link & Web Link Inputs */}
+                  {/* Direct Project Cards with Inline APK Link & Play Store Screenshots */}
                   <div className="space-y-3">
                     {localProjects.map((proj) => {
                       const isExpanded = expandedProjectId === proj.id;
                       const isSavingThis = savingId === proj.id;
+                      const projScreenshots = proj.screenshots || [];
 
                       return (
                         <div
@@ -587,7 +621,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                                   {proj.title}
                                 </h4>
                                 <p className="text-xs text-neutral-500 font-mono">
-                                  {proj.platformType}
+                                  {proj.platformType} · {projScreenshots.length + 1} foto(s)
                                 </p>
                               </div>
                             </div>
@@ -598,9 +632,14 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                                 onClick={() =>
                                   setExpandedProjectId(isExpanded ? null : proj.id)
                                 }
-                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-neutral-300 dark:border-neutral-800 text-xs text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white hover:border-neutral-400 dark:hover:border-neutral-600 transition-colors"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-neutral-300 dark:border-neutral-800 text-xs text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white hover:border-neutral-400 dark:hover:border-neutral-600 transition-colors"
                               >
-                                <span>{isExpanded ? 'Menos campos' : 'Editar texto / foto'}</span>
+                                <Images className="w-3.5 h-3.5" />
+                                <span>
+                                  {isExpanded
+                                    ? 'Ocultar Capturas / Texto'
+                                    : `Capturas Play Store (${projScreenshots.length}) & Texto`}
+                                </span>
                                 {isExpanded ? (
                                   <ChevronUp className="w-3.5 h-3.5" />
                                 ) : (
@@ -713,105 +752,228 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                             </div>
                           </div>
 
-                          {/* EXPANDABLE DETAILS: Title, Summary, Description, Tech Stack, Image */}
+                          {/* EXPANDABLE DETAILS: Play Store Screenshots Gallery + Text */}
                           {isExpanded && (
-                            <div className="pt-4 border-t border-neutral-200 dark:border-neutral-800 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                              <div>
-                                <label className="block text-xs text-neutral-500 mb-1">
-                                  Título del Proyecto
-                                </label>
-                                <input
-                                  type="text"
-                                  value={proj.title}
-                                  onChange={(e) =>
-                                    updateLocalProjectField(proj.id, 'title', e.target.value)
-                                  }
-                                  className="w-full px-3 py-2 rounded-lg bg-white dark:bg-[#0A0A0A] border border-neutral-300 dark:border-neutral-800 text-xs text-black dark:text-white"
-                                />
-                              </div>
+                            <div className="pt-4 border-t border-neutral-200 dark:border-neutral-800 space-y-5">
+                              {/* PLAY STORE SCREENSHOTS MANAGER */}
+                              <div className="p-4 rounded-xl bg-white dark:bg-[#0A0A0A] border border-neutral-200 dark:border-neutral-800 space-y-3">
+                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                  <div>
+                                    <h5 className="font-display text-xs font-bold text-black dark:text-white flex items-center gap-1.5">
+                                      <Images className="w-3.5 h-3.5" />
+                                      <span>
+                                        Galería estilo Google Play Store (Portada + hasta 6 capturas)
+                                      </span>
+                                    </h5>
+                                    <p className="text-[11px] text-neutral-500">
+                                      Sube de 3 a 5 capturas verticales (celular) u horizontales (web). Se mostrarán como carrusel deslizable.
+                                    </p>
+                                  </div>
 
-                              <div>
-                                <label className="block text-xs text-neutral-500 mb-1">
-                                  Tecnologías (separadas por ·)
-                                </label>
-                                <input
-                                  type="text"
-                                  value={proj.techStack}
-                                  onChange={(e) =>
-                                    updateLocalProjectField(proj.id, 'techStack', e.target.value)
-                                  }
-                                  className="w-full px-3 py-2 rounded-lg bg-white dark:bg-[#0A0A0A] border border-neutral-300 dark:border-neutral-800 text-xs text-black dark:text-white font-mono"
-                                />
-                              </div>
+                                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                                    <label className="px-3 py-1.5 rounded-lg bg-neutral-100 dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-700 text-xs text-black dark:text-white cursor-pointer inline-flex items-center gap-1.5 font-medium">
+                                      <Upload className="w-3.5 h-3.5" />
+                                      <span>Cambiar Portada</span>
+                                      <input
+                                        type="file"
+                                        accept="image/*"
+                                        onChange={async (e) => {
+                                          const file = e.target.files?.[0];
+                                          if (!file) return;
+                                          const dataUri = await compressImageFileToDataUri(
+                                            file,
+                                            960,
+                                            0.78
+                                          );
+                                          updateLocalProjectField(proj.id, 'imageUrl', dataUri);
+                                          showStatus(
+                                            'success',
+                                            'Portada actualizada. Pulsa "Guardar".'
+                                          );
+                                        }}
+                                        className="hidden"
+                                      />
+                                    </label>
 
-                              <div className="sm:col-span-2">
-                                <label className="block text-xs text-neutral-500 mb-1">
-                                  Resumen Corto (visible en la tarjeta)
-                                </label>
-                                <input
-                                  type="text"
-                                  value={proj.shortSummary}
-                                  onChange={(e) =>
-                                    updateLocalProjectField(
-                                      proj.id,
-                                      'shortSummary',
-                                      e.target.value
-                                    )
-                                  }
-                                  className="w-full px-3 py-2 rounded-lg bg-white dark:bg-[#0A0A0A] border border-neutral-300 dark:border-neutral-800 text-xs text-black dark:text-white"
-                                />
-                              </div>
+                                    <label className="px-3 py-1.5 rounded-lg bg-black text-white dark:bg-white dark:text-black text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5">
+                                      <Plus className="w-3.5 h-3.5" />
+                                      <span>Subir Capturas ({projScreenshots.length}/6)</span>
+                                      <input
+                                        type="file"
+                                        accept="image/*"
+                                        multiple
+                                        onChange={(e) =>
+                                          handleAddScreenshotsFiles(
+                                            proj.id,
+                                            e.target.files,
+                                            projScreenshots
+                                          )
+                                        }
+                                        className="hidden"
+                                      />
+                                    </label>
+                                  </div>
+                                </div>
 
-                              <div className="sm:col-span-2">
-                                <label className="block text-xs text-neutral-500 mb-1">
-                                  Descripción Completa
-                                </label>
-                                <textarea
-                                  rows={3}
-                                  value={proj.description}
-                                  onChange={(e) =>
-                                    updateLocalProjectField(
-                                      proj.id,
-                                      'description',
-                                      e.target.value
-                                    )
-                                  }
-                                  className="w-full px-3 py-2 rounded-lg bg-white dark:bg-[#0A0A0A] border border-neutral-300 dark:border-neutral-800 text-xs text-black dark:text-white"
-                                />
-                              </div>
-
-                              <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-3 pt-1">
-                                <label className="px-3.5 py-2 rounded-lg bg-neutral-100 dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-800 text-xs text-neutral-700 dark:text-neutral-300 hover:border-black dark:hover:border-white cursor-pointer inline-flex items-center gap-2">
-                                  <Upload className="w-3.5 h-3.5" />
-                                  <span>Cambiar Imagen de Portada</span>
+                                {/* Optional URL Paste for Screenshots */}
+                                <div className="flex items-center gap-2">
                                   <input
-                                    type="file"
-                                    accept="image/*"
-                                    onChange={async (e) => {
-                                      const file = e.target.files?.[0];
-                                      if (!file) return;
-                                      const dataUri = await compressImageFileToDataUri(
-                                        file,
-                                        1000,
-                                        0.8
-                                      );
-                                      updateLocalProjectField(proj.id, 'imageUrl', dataUri);
-                                      showStatus(
-                                        'success',
-                                        'Imagen cargada. Pulsa "Guardar" en la tarjeta.'
-                                      );
-                                    }}
-                                    className="hidden"
+                                    type="text"
+                                    value={screenshotUrlInput[proj.id] || ''}
+                                    onChange={(e) =>
+                                      setScreenshotUrlInput((prev) => ({
+                                        ...prev,
+                                        [proj.id]: e.target.value,
+                                      }))
+                                    }
+                                    placeholder="O pega el link directo de una captura (https://...)"
+                                    className="flex-1 px-3 py-1.5 rounded-lg bg-neutral-50 dark:bg-[#000000] border border-neutral-300 dark:border-neutral-800 text-xs text-black dark:text-white font-mono"
                                   />
-                                </label>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const raw = (screenshotUrlInput[proj.id] || '').trim();
+                                      if (!raw) return;
+                                      if (projScreenshots.length >= 6) {
+                                        showStatus('error', 'Máximo 6 capturas adicionales.');
+                                        return;
+                                      }
+                                      updateLocalProjectField(proj.id, 'screenshots', [
+                                        ...projScreenshots,
+                                        raw,
+                                      ]);
+                                      setScreenshotUrlInput((prev) => ({
+                                        ...prev,
+                                        [proj.id]: '',
+                                      }));
+                                    }}
+                                    className="px-3 py-1.5 rounded-lg border border-neutral-300 dark:border-neutral-700 text-xs font-semibold text-black dark:text-white hover:bg-neutral-100 dark:hover:bg-neutral-900"
+                                  >
+                                    Añadir Link
+                                  </button>
+                                </div>
 
-                                <button
-                                  type="button"
-                                  onClick={() => handleSaveSingleProject(proj, false)}
-                                  className="px-5 py-2 rounded-lg bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 font-semibold text-xs"
-                                >
-                                  Guardar Cambios del Proyecto
-                                </button>
+                                {/* Horizontal Preview Strip of Cover + Screenshots */}
+                                <div className="flex items-center gap-3 overflow-x-auto pt-1 pb-2">
+                                  {/* Main Cover */}
+                                  <div className="relative h-28 w-44 shrink-0 rounded-lg overflow-hidden border-2 border-black dark:border-white bg-neutral-900">
+                                    <ResilientImage
+                                      src={proj.imageUrl}
+                                      alt="Portada"
+                                      className="w-full h-full object-cover"
+                                    />
+                                    <span className="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded bg-black/80 text-white text-[10px] font-mono">
+                                      Portada Principal
+                                    </span>
+                                  </div>
+
+                                  {/* Extra Play Store Screenshots */}
+                                  {projScreenshots.map((shot, idx) => (
+                                    <div
+                                      key={idx}
+                                      className="relative h-28 min-w-[90px] max-w-[160px] shrink-0 rounded-lg overflow-hidden border border-neutral-300 dark:border-neutral-700 bg-neutral-900 group"
+                                    >
+                                      <ResilientImage
+                                        src={shot}
+                                        alt={`Captura ${idx + 1}`}
+                                        className="h-full w-auto object-cover"
+                                      />
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          const next = projScreenshots.filter(
+                                            (_, i) => i !== idx
+                                          );
+                                          updateLocalProjectField(proj.id, 'screenshots', next);
+                                        }}
+                                        className="absolute top-1 right-1 w-6 h-6 rounded-full bg-black/85 text-white hover:bg-white hover:text-black flex items-center justify-center text-xs"
+                                        title="Eliminar captura"
+                                      >
+                                        ✕
+                                      </button>
+                                      <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-black/75 text-white text-[10px] font-mono">
+                                        #{idx + 1}
+                                      </span>
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+
+                              {/* Text Fields */}
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                  <label className="block text-xs text-neutral-500 mb-1">
+                                    Título del Proyecto
+                                  </label>
+                                  <input
+                                    type="text"
+                                    value={proj.title}
+                                    onChange={(e) =>
+                                      updateLocalProjectField(proj.id, 'title', e.target.value)
+                                    }
+                                    className="w-full px-3 py-2 rounded-lg bg-white dark:bg-[#0A0A0A] border border-neutral-300 dark:border-neutral-800 text-xs text-black dark:text-white"
+                                  />
+                                </div>
+
+                                <div>
+                                  <label className="block text-xs text-neutral-500 mb-1">
+                                    Tecnologías (separadas por ·)
+                                  </label>
+                                  <input
+                                    type="text"
+                                    value={proj.techStack}
+                                    onChange={(e) =>
+                                      updateLocalProjectField(proj.id, 'techStack', e.target.value)
+                                    }
+                                    className="w-full px-3 py-2 rounded-lg bg-white dark:bg-[#0A0A0A] border border-neutral-300 dark:border-neutral-800 text-xs text-black dark:text-white font-mono"
+                                  />
+                                </div>
+
+                                <div className="sm:col-span-2">
+                                  <label className="block text-xs text-neutral-500 mb-1">
+                                    Resumen Corto (visible en la tarjeta)
+                                  </label>
+                                  <input
+                                    type="text"
+                                    value={proj.shortSummary}
+                                    onChange={(e) =>
+                                      updateLocalProjectField(
+                                        proj.id,
+                                        'shortSummary',
+                                        e.target.value
+                                      )
+                                    }
+                                    className="w-full px-3 py-2 rounded-lg bg-white dark:bg-[#0A0A0A] border border-neutral-300 dark:border-neutral-800 text-xs text-black dark:text-white"
+                                  />
+                                </div>
+
+                                <div className="sm:col-span-2">
+                                  <label className="block text-xs text-neutral-500 mb-1">
+                                    Descripción Completa
+                                  </label>
+                                  <textarea
+                                    rows={3}
+                                    value={proj.description}
+                                    onChange={(e) =>
+                                      updateLocalProjectField(
+                                        proj.id,
+                                        'description',
+                                        e.target.value
+                                      )
+                                    }
+                                    className="w-full px-3 py-2 rounded-lg bg-white dark:bg-[#0A0A0A] border border-neutral-300 dark:border-neutral-800 text-xs text-black dark:text-white"
+                                  />
+                                </div>
+
+                                <div className="sm:col-span-2 flex justify-end pt-1">
+                                  <button
+                                    type="button"
+                                    onClick={() => handleSaveSingleProject(proj, false)}
+                                    className="px-5 py-2 rounded-lg bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 font-semibold text-xs"
+                                  >
+                                    Guardar Cambios del Proyecto
+                                  </button>
+                                </div>
                               </div>
                             </div>
                           )}

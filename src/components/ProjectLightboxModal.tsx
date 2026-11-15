@@ -9,6 +9,9 @@ import {
   Globe,
   Cpu,
   Layers,
+  ChevronLeft,
+  ChevronRight,
+  Images,
 } from 'lucide-react';
 import { PortfolioProjectData, NILVIEW_CASE_STUDY } from '../data/defaultPortfolioData';
 import { ResilientImage } from './ResilientImage';
@@ -27,17 +30,25 @@ export const ProjectLightboxModal: React.FC<ProjectLightboxModalProps> = ({
   onEditProject,
 }) => {
   const [apkNotice, setApkNotice] = useState<string | null>(null);
+  const [activeScreenshotIndex, setActiveScreenshotIndex] = useState<number | null>(null);
 
   useEffect(() => {
     setApkNotice(null);
+    setActiveScreenshotIndex(null);
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        if (activeScreenshotIndex !== null) {
+          setActiveScreenshotIndex(null);
+        } else {
+          onClose();
+        }
+      }
     };
     if (project) {
       window.addEventListener('keydown', handleKeyDown);
     }
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [project, onClose]);
+  }, [project, onClose, activeScreenshotIndex]);
 
   if (!project) return null;
 
@@ -45,6 +56,16 @@ export const ProjectLightboxModal: React.FC<ProjectLightboxModalProps> = ({
     project.id === 'nilview-streaming-flutter' ||
     project.slug === 'nilview-streaming-flutter' ||
     project.title.toLowerCase().includes('nilview');
+
+  const extraScreenshots = Array.isArray(project.screenshots)
+    ? project.screenshots.filter((s) => typeof s === 'string' && s.trim().length > 0)
+    : [];
+
+  // Combine cover + extra screenshots for the Google Play Store style gallery
+  const galleryImages = [
+    project.imageUrl,
+    ...extraScreenshots.filter((s) => s !== project.imageUrl),
+  ].filter(Boolean);
 
   const features = project.featuresList
     .split('|')
@@ -82,7 +103,10 @@ export const ProjectLightboxModal: React.FC<ProjectLightboxModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Media Header */}
-        <div className="relative aspect-video w-full bg-neutral-900 dark:bg-[#000000] overflow-hidden">
+        <div
+          className="relative aspect-video w-full bg-neutral-900 dark:bg-[#000000] overflow-hidden cursor-pointer"
+          onClick={() => setActiveScreenshotIndex(0)}
+        >
           <ResilientImage
             src={project.imageUrl}
             alt={project.title}
@@ -93,7 +117,10 @@ export const ProjectLightboxModal: React.FC<ProjectLightboxModalProps> = ({
 
           <button
             type="button"
-            onClick={onClose}
+            onClick={(e) => {
+              e.stopPropagation();
+              onClose();
+            }}
             className="absolute top-4 right-4 w-10 h-10 rounded-lg bg-white text-black hover:bg-neutral-200 transition-colors flex items-center justify-center"
             aria-label="Cerrar vista detallada"
           >
@@ -175,7 +202,7 @@ export const ProjectLightboxModal: React.FC<ProjectLightboxModalProps> = ({
                 }}
                 className="px-4 py-2 rounded-xl border border-neutral-300 dark:border-neutral-700 text-black dark:text-white hover:bg-neutral-100 dark:hover:bg-neutral-900 text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
               >
-                Editar este Proyecto
+                Subir Capturas / Editar Proyecto
               </button>
             )}
           </div>
@@ -193,6 +220,43 @@ export const ProjectLightboxModal: React.FC<ProjectLightboxModalProps> = ({
               >
                 Cerrar
               </button>
+            </div>
+          )}
+
+          {/* GOOGLE PLAY STORE STYLE SCREENSHOT GALLERY */}
+          {galleryImages.length > 0 && (
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Images className="w-4 h-4 text-black dark:text-white" />
+                  <h3 className="font-display text-base font-semibold text-black dark:text-white">
+                    Capturas de Pantalla &amp; Vista Previa ({galleryImages.length})
+                  </h3>
+                </div>
+                <span className="text-xs text-neutral-500 font-mono">
+                  Toca una captura para ampliar
+                </span>
+              </div>
+
+              <div className="flex items-center gap-3 overflow-x-auto pb-2 snap-x snap-mandatory">
+                {galleryImages.map((imgSrc, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => setActiveScreenshotIndex(idx)}
+                    className="group relative h-44 sm:h-52 min-w-[140px] sm:min-w-[180px] max-w-[300px] shrink-0 snap-start rounded-xl overflow-hidden bg-neutral-100 dark:bg-[#000000] border border-neutral-200 dark:border-neutral-800 hover:border-black dark:hover:border-white transition-all"
+                  >
+                    <ResilientImage
+                      src={imgSrc}
+                      alt={`${project.title} - Captura ${idx + 1}`}
+                      className="h-full w-auto object-cover group-hover:scale-[1.03] transition-transform duration-200"
+                    />
+                    <span className="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-black/75 text-white text-[10px] font-mono">
+                      {idx + 1}/{galleryImages.length}
+                    </span>
+                  </button>
+                ))}
+              </div>
             </div>
           )}
 
@@ -336,6 +400,73 @@ export const ProjectLightboxModal: React.FC<ProjectLightboxModalProps> = ({
           </div>
         </div>
       </div>
+
+      {/* FULLSCREEN PLAY STORE SCREENSHOT VIEWER */}
+      {activeScreenshotIndex !== null && galleryImages[activeScreenshotIndex] && (
+        <div
+          className="fixed inset-0 z-[60] bg-black/95 backdrop-blur-xl flex flex-col items-center justify-center p-4"
+          onClick={(e) => {
+            e.stopPropagation();
+            setActiveScreenshotIndex(null);
+          }}
+        >
+          <div className="absolute top-4 right-4 flex items-center gap-3">
+            <span className="px-3 py-1.5 rounded-lg bg-neutral-900 border border-neutral-800 text-xs font-mono text-white">
+              Captura {activeScreenshotIndex + 1} de {galleryImages.length}
+            </span>
+            <button
+              type="button"
+              onClick={() => setActiveScreenshotIndex(null)}
+              className="w-10 h-10 rounded-lg bg-white text-black hover:bg-neutral-200 flex items-center justify-center"
+              aria-label="Cerrar captura"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          <div
+            className="relative max-w-4xl max-h-[82vh] flex items-center justify-center"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {galleryImages.length > 1 && (
+              <button
+                type="button"
+                onClick={() =>
+                  setActiveScreenshotIndex(
+                    (activeScreenshotIndex - 1 + galleryImages.length) %
+                      galleryImages.length
+                  )
+                }
+                className="mr-3 w-10 h-10 rounded-full bg-white text-black hover:bg-neutral-200 flex items-center justify-center shrink-0"
+                aria-label="Captura anterior"
+              >
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+            )}
+
+            <img
+              src={galleryImages[activeScreenshotIndex]}
+              alt={`${project.title} captura ${activeScreenshotIndex + 1}`}
+              className="max-h-[80vh] max-w-full w-auto h-auto rounded-xl border border-neutral-800 object-contain shadow-2xl"
+            />
+
+            {galleryImages.length > 1 && (
+              <button
+                type="button"
+                onClick={() =>
+                  setActiveScreenshotIndex(
+                    (activeScreenshotIndex + 1) % galleryImages.length
+                  )
+                }
+                className="ml-3 w-10 h-10 rounded-full bg-white text-black hover:bg-neutral-200 flex items-center justify-center shrink-0"
+                aria-label="Siguiente captura"
+              >
+                <ChevronRight className="w-5 h-5" />
+              </button>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 };

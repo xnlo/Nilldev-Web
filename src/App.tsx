@@ -733,6 +733,28 @@ export default function App() {
                       <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed line-clamp-3">
                         {project.shortSummary}
                       </p>
+
+                      {project.screenshots && project.screenshots.length > 0 && (
+                        <div className="flex items-center gap-2 overflow-x-auto pt-1">
+                          {project.screenshots.slice(0, 4).map((shot, sIdx) => (
+                            <div
+                              key={sIdx}
+                              className="h-14 w-24 shrink-0 rounded-lg overflow-hidden border border-neutral-300 dark:border-neutral-800 bg-neutral-900"
+                            >
+                              <ResilientImage
+                                src={shot}
+                                alt={`${project.title} captura ${sIdx + 1}`}
+                                className="w-full h-full object-cover"
+                              />
+                            </div>
+                          ))}
+                          {project.screenshots.length > 4 && (
+                            <span className="text-[11px] font-mono text-neutral-500 px-2 shrink-0">
+                              +{project.screenshots.length - 4} más
+                            </span>
+                          )}
+                        </div>
+                      )}
                     </div>
                   </div>
 

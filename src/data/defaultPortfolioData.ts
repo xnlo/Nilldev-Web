@@ -77,6 +77,7 @@ export interface PortfolioProjectData {
   techStack: string;
   featuresList: string;
   imageUrl: string;
+  screenshots?: string[];
   webUrl: string;
   apkDownloadUrl: string;
   apkVersion: string;
