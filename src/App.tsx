@@ -38,6 +38,8 @@ import {
   Globe,
   Cpu,
   Code2,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import {
   auth,
@@ -62,6 +64,16 @@ export default function App() {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
 
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    try {
+      const saved = localStorage.getItem('nilo_portfolio_theme');
+      if (saved === 'light' || saved === 'dark') return saved;
+    } catch {
+      // ignore storage errors
+    }
+    return 'dark';
+  });
+
   const [profile, setProfile] = useState<PortfolioProfileData>(DEFAULT_PORTFOLIO_PROFILE);
   const [projects, setProjects] = useState<PortfolioProjectData[]>(DEFAULT_PORTFOLIO_PROJECTS);
   const [hasLoadedCloudProjects, setHasLoadedCloudProjects] = useState(false);
@@ -77,6 +89,24 @@ export default function App() {
       currentUser.emailVerified &&
       isAuthorizedAdminEmail(currentUser.email)
   );
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'dark') {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+    try {
+      localStorage.setItem('nilo_portfolio_theme', theme);
+    } catch {
+      // ignore storage errors
+    }
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  };
 
   // Support both /#admin and /admin URLs + keyboard shortcut (Alt+A or Ctrl+Shift+A)
   useEffect(() => {
@@ -113,10 +143,6 @@ export default function App() {
       window.removeEventListener('popstate', checkAdminUrl);
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, []);
-
-  useEffect(() => {
-    document.documentElement.classList.add('dark');
   }, []);
 
   useEffect(() => {
@@ -401,48 +427,56 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#000000] text-slate-100 selection:bg-[#06B6D4]/30 selection:text-[#06B6D4]">
-      {/* Subtle Ambient Top Glow */}
-      <div
-        className="pointer-events-none fixed inset-x-0 top-0 h-64 bg-gradient-to-b from-[#06B6D4]/[0.05] to-transparent"
-        aria-hidden="true"
-      />
-
+    <div className="min-h-screen bg-white dark:bg-[#000000] text-black dark:text-white transition-colors duration-200">
       {/* 1. STRICT 3-ZONE TOP BAR */}
-      <header className="sticky top-0 z-40 bg-[#000000]/80 backdrop-blur-xl border-b border-white/[0.06]">
+      <header className="sticky top-0 z-40 bg-white/85 dark:bg-[#000000]/85 backdrop-blur-xl border-b border-neutral-200 dark:border-neutral-900">
         <div className="max-w-5xl mx-auto flex items-center justify-between gap-8 px-6 py-4">
           {/* Zone 1: Brand Wordmark */}
           <a
             href="#inicio"
-            className="font-display text-base font-bold tracking-tight text-white whitespace-nowrap shrink-0"
+            className="font-display text-base font-bold tracking-tight text-black dark:text-white whitespace-nowrap shrink-0"
           >
             {profile.fullName}
           </a>
 
           {/* Zone 2: Concise Navigation Links */}
-          <nav className="hidden sm:flex items-center gap-7 text-xs font-medium text-slate-400">
+          <nav className="hidden sm:flex items-center gap-7 text-xs font-medium text-neutral-500 dark:text-neutral-400">
             <a
               href="#proyectos"
-              className="hover:text-white transition-colors whitespace-nowrap shrink-0"
+              className="hover:text-black dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
             >
               Proyectos &amp; APKs
             </a>
             <a
               href="#especialidad"
-              className="hover:text-white transition-colors whitespace-nowrap shrink-0"
+              className="hover:text-black dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
             >
               Stack &amp; IA
             </a>
             <a
               href="#contacto"
-              className="hover:text-white transition-colors whitespace-nowrap shrink-0"
+              className="hover:text-black dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
             >
               Contacto
             </a>
           </nav>
 
-          {/* Zone 3: 1 Primary Action */}
-          <div className="flex items-center shrink-0">
+          {/* Zone 3: Theme Toggle + Primary Action */}
+          <div className="flex items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="p-2 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-900 text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white transition-colors"
+              aria-label={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+              title={theme === 'dark' ? 'Modo Claro' : 'Modo Oscuro OLED'}
+            >
+              {theme === 'dark' ? (
+                <Sun className="w-3.5 h-3.5" />
+              ) : (
+                <Moon className="w-3.5 h-3.5" />
+              )}
+            </button>
+
             {isAdmin ? (
               <button
                 type="button"
@@ -450,14 +484,14 @@ export default function App() {
                   setProjectToEditInAdmin(null);
                   setIsAdminModalOpen(true);
                 }}
-                className="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-[#06B6D4] text-slate-950 hover:bg-[#06B6D4]/90 transition-colors whitespace-nowrap shrink-0"
+                className="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 transition-colors whitespace-nowrap shrink-0"
               >
                 Panel Propietario
               </button>
             ) : (
               <a
                 href="#contacto"
-                className="px-4 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-950 hover:bg-slate-200 transition-colors whitespace-nowrap shrink-0"
+                className="px-4 py-1.5 text-xs font-semibold rounded-lg bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 transition-colors whitespace-nowrap shrink-0"
               >
                 Contactar
               </a>
@@ -468,11 +502,11 @@ export default function App() {
 
       <main id="inicio" className="relative max-w-5xl mx-auto px-6 py-12 sm:py-16 space-y-20">
         {/* 2. DEVELOPER IDENTITY HEADER CARD */}
-        <section className="p-6 sm:p-8 rounded-2xl bg-[#080B14] border border-white/[0.08] space-y-6">
+        <section className="p-6 sm:p-8 rounded-2xl bg-neutral-50 dark:bg-[#0A0A0A] border border-neutral-200 dark:border-neutral-800 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
             <div className="flex flex-col sm:flex-row sm:items-center gap-5">
               {/* Avatar */}
-              <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border border-[#06B6D4]/40 bg-[#000000] shrink-0">
+              <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border border-neutral-300 dark:border-neutral-700 bg-neutral-200 dark:bg-[#000000] shrink-0">
                 <ResilientImage
                   src={profile.avatarUrl}
                   alt={profile.fullName}
@@ -483,15 +517,15 @@ export default function App() {
 
               {/* Name & Headline */}
               <div className="space-y-1.5">
-                <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-[#06B6D4]">
-                  <span>@nilxrl7</span>
+                <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-neutral-500 dark:text-neutral-400">
+                  <span className="text-black dark:text-white font-semibold">@nilxrl7</span>
                   <span aria-hidden="true">·</span>
-                  <span className="text-slate-400">{profile.location}</span>
+                  <span>{profile.location}</span>
                 </div>
-                <h1 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">
+                <h1 className="font-display text-2xl sm:text-3xl font-bold text-black dark:text-white tracking-tight">
                   {profile.fullName}
                 </h1>
-                <p className="text-xs sm:text-sm font-medium text-slate-300">
+                <p className="text-xs sm:text-sm font-medium text-neutral-600 dark:text-neutral-400">
                   Ingeniería de Software con Inteligencia Artificial · Full-Stack &amp; Flutter Developer
                 </p>
               </div>
@@ -504,9 +538,9 @@ export default function App() {
                   href={profile.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-xs font-medium text-slate-200 transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-neutral-200/70 hover:bg-neutral-200 dark:bg-neutral-900 dark:hover:bg-neutral-800 border border-neutral-300 dark:border-neutral-800 text-xs font-medium text-black dark:text-neutral-200 transition-colors whitespace-nowrap shrink-0"
                 >
-                  <Github className="w-3.5 h-3.5 text-[#06B6D4]" />
+                  <Github className="w-3.5 h-3.5" />
                   <span>GitHub</span>
                 </a>
               )}
@@ -516,9 +550,9 @@ export default function App() {
                   href={profile.whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-xs font-medium text-slate-200 transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-neutral-200/70 hover:bg-neutral-200 dark:bg-neutral-900 dark:hover:bg-neutral-800 border border-neutral-300 dark:border-neutral-800 text-xs font-medium text-black dark:text-neutral-200 transition-colors whitespace-nowrap shrink-0"
                 >
-                  <MessageSquare className="w-3.5 h-3.5 text-[#F59E0B]" />
+                  <MessageSquare className="w-3.5 h-3.5" />
                   <span>WhatsApp</span>
                 </a>
               )}
@@ -526,7 +560,7 @@ export default function App() {
               {profile.publicEmail && (
                 <a
                   href={`mailto:${profile.publicEmail}`}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#06B6D4] text-slate-950 font-semibold text-xs hover:bg-[#06B6D4]/90 transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 font-semibold text-xs transition-colors whitespace-nowrap shrink-0"
                 >
                   <Mail className="w-3.5 h-3.5" />
                   <span>Correo</span>
@@ -540,7 +574,7 @@ export default function App() {
                     setProjectToEditInAdmin(null);
                     setIsAdminModalOpen(true);
                   }}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#06B6D4]/50 text-[#06B6D4] hover:bg-[#06B6D4]/10 text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-neutral-400 dark:border-neutral-700 text-black dark:text-white hover:bg-neutral-200 dark:hover:bg-neutral-900 text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
                 >
                   <Edit3 className="w-3.5 h-3.5" />
                   <span>Editar Perfil</span>
@@ -550,12 +584,13 @@ export default function App() {
           </div>
 
           {/* Bio & Unboxed Tech Stack */}
-          <div className="pt-5 border-t border-white/[0.06] space-y-3">
-            <p className="text-sm text-slate-300 leading-relaxed max-w-[75ch]">
+          <div className="pt-5 border-t border-neutral-200 dark:border-neutral-800 space-y-3">
+            <p className="text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed max-w-[75ch]">
               {profile.bio}
             </p>
-            <p className="text-xs font-mono text-slate-400 leading-relaxed">
-              <span className="text-[#06B6D4]">Stack:</span> {profile.specialties}
+            <p className="text-xs font-mono text-neutral-500 dark:text-neutral-400 leading-relaxed">
+              <span className="text-black dark:text-white font-semibold">Stack:</span>{' '}
+              {profile.specialties}
             </p>
           </div>
         </section>
@@ -564,16 +599,16 @@ export default function App() {
         <section id="proyectos" className="space-y-8 scroll-mt-24">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h2 className="font-display text-xl sm:text-2xl font-bold text-white tracking-tight">
+              <h2 className="font-display text-xl sm:text-2xl font-bold text-black dark:text-white tracking-tight">
                 Mis Proyectos, Webs y Descargas APK
               </h2>
-              <p className="text-xs text-slate-400 mt-1">
+              <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
                 Haz clic en cualquier proyecto para ver su arquitectura, abrir la web en vivo o descargar el instalador APK.
               </p>
             </div>
 
             {/* Filter Tabs */}
-            <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[#080B14] border border-white/[0.08]">
+            <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-neutral-100 dark:bg-[#0A0A0A] border border-neutral-200 dark:border-neutral-800">
               {[
                 { id: 'all', label: 'Todos' },
                 { id: 'apk_only', label: 'Con APK' },
@@ -589,8 +624,8 @@ export default function App() {
                   }
                   className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 ${
                     selectedCategory === tab.id
-                      ? 'bg-[#06B6D4] text-slate-950 font-semibold'
-                      : 'text-slate-400 hover:text-white'
+                      ? 'bg-black text-white dark:bg-white dark:text-black font-semibold'
+                      : 'text-neutral-500 dark:text-neutral-400 hover:text-black dark:hover:text-white'
                   }`}
                 >
                   {tab.label}
@@ -604,9 +639,9 @@ export default function App() {
                     setProjectToEditInAdmin(null);
                     setIsAdminModalOpen(true);
                   }}
-                  className="ml-1 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white/10 text-white hover:bg-white/20 text-xs font-semibold whitespace-nowrap shrink-0"
+                  className="ml-1 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-neutral-200 dark:bg-neutral-800 text-black dark:text-white hover:bg-neutral-300 dark:hover:bg-neutral-700 text-xs font-semibold whitespace-nowrap shrink-0"
                 >
-                  <Plus className="w-3.5 h-3.5 text-[#06B6D4]" />
+                  <Plus className="w-3.5 h-3.5" />
                   <span>Nuevo</span>
                 </button>
               )}
@@ -625,47 +660,44 @@ export default function App() {
                 <article
                   key={project.id}
                   onClick={() => setActiveLightboxProject(project)}
-                  className="group cursor-pointer rounded-2xl bg-[#080B14] border border-white/[0.08] hover:border-[#06B6D4]/50 transition-colors overflow-hidden flex flex-col justify-between"
+                  className="group cursor-pointer rounded-2xl bg-neutral-50 dark:bg-[#0A0A0A] border border-neutral-200 dark:border-neutral-800 hover:border-black dark:hover:border-white transition-colors overflow-hidden flex flex-col justify-between"
                 >
                   <div>
                     {/* Preview Banner */}
-                    <div className="relative aspect-video w-full overflow-hidden bg-[#000000] border-b border-white/[0.06]">
+                    <div className="relative aspect-video w-full overflow-hidden bg-neutral-900 dark:bg-[#000000] border-b border-neutral-200 dark:border-neutral-800">
                       <ResilientImage
                         src={project.imageUrl}
                         alt={project.title}
                         fallbackTitle={project.title}
                         className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-200"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#080B14] via-transparent to-transparent opacity-80" />
                     </div>
 
                     {/* Text Content */}
                     <div className="p-6 space-y-3">
-                      <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-[#06B6D4] tabular-nums">
-                        <span>{project.platformType}</span>
+                      <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-neutral-500 dark:text-neutral-400 tabular-nums">
+                        <span className="text-black dark:text-white font-semibold">
+                          {project.platformType}
+                        </span>
                         {project.apkVersion && (
                           <>
-                            <span className="text-slate-600" aria-hidden="true">
-                              ·
-                            </span>
-                            <span className="text-[#F59E0B]">{project.apkVersion}</span>
+                            <span aria-hidden="true">·</span>
+                            <span>{project.apkVersion}</span>
                           </>
                         )}
                         {project.apkSizeMb && (
                           <>
-                            <span className="text-slate-600" aria-hidden="true">
-                              ·
-                            </span>
-                            <span className="text-slate-400">{project.apkSizeMb}</span>
+                            <span aria-hidden="true">·</span>
+                            <span>{project.apkSizeMb}</span>
                           </>
                         )}
                       </div>
 
-                      <h3 className="font-display text-lg sm:text-xl font-bold text-white group-hover:text-[#06B6D4] transition-colors leading-snug">
+                      <h3 className="font-display text-lg sm:text-xl font-bold text-black dark:text-white leading-snug">
                         {project.title}
                       </h3>
 
-                      <p className="text-xs sm:text-sm text-slate-400 leading-relaxed line-clamp-3">
+                      <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed line-clamp-3">
                         {project.shortSummary}
                       </p>
                     </div>
@@ -673,12 +705,12 @@ export default function App() {
 
                   {/* Card Footer: Stack + Direct Download APK & Web Buttons */}
                   <div className="px-6 pb-6 pt-2 space-y-4">
-                    <p className="text-xs font-mono text-slate-500 line-clamp-1">
+                    <p className="text-xs font-mono text-neutral-500 line-clamp-1">
                       {project.techStack}
                     </p>
 
                     <div
-                      className="flex flex-wrap items-center gap-2.5 pt-3 border-t border-white/[0.06]"
+                      className="flex flex-wrap items-center gap-2.5 pt-3 border-t border-neutral-200 dark:border-neutral-800"
                       onClick={(e) => e.stopPropagation()}
                     >
                       {hasApk && (
@@ -686,7 +718,7 @@ export default function App() {
                           href={project.apkDownloadUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#F59E0B] text-slate-950 font-semibold text-xs hover:bg-[#F59E0B]/90 transition-colors whitespace-nowrap shrink-0"
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 font-semibold text-xs transition-colors whitespace-nowrap shrink-0"
                         >
                           <Download className="w-3.5 h-3.5" />
                           <span>Descargar APK</span>
@@ -698,7 +730,11 @@ export default function App() {
                           href={project.webUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#06B6D4]/15 border border-[#06B6D4]/40 text-[#06B6D4] hover:bg-[#06B6D4] hover:text-slate-950 font-semibold text-xs transition-colors whitespace-nowrap shrink-0"
+                          className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl font-semibold text-xs transition-colors whitespace-nowrap shrink-0 ${
+                            hasApk
+                              ? 'bg-neutral-200/80 text-black hover:bg-neutral-300 dark:bg-neutral-900 dark:text-white dark:hover:bg-neutral-800 border border-neutral-300 dark:border-neutral-800'
+                              : 'bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200'
+                          }`}
                         >
                           <Globe className="w-3.5 h-3.5" />
                           <span>Abrir Web</span>
@@ -709,7 +745,7 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => setActiveLightboxProject(project)}
-                        className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] text-xs font-medium text-slate-300 hover:text-white transition-colors whitespace-nowrap shrink-0"
+                        className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-neutral-200/60 hover:bg-neutral-200 dark:bg-neutral-900 dark:hover:bg-neutral-800 text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
                       >
                         <span>Detalles</span>
                         <ArrowUpRight className="w-3.5 h-3.5" />
@@ -722,7 +758,7 @@ export default function App() {
                             setProjectToEditInAdmin(project);
                             setIsAdminModalOpen(true);
                           }}
-                          className="ml-auto inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-[#06B6D4]/40 text-[#06B6D4] hover:bg-[#06B6D4]/10 text-xs font-semibold whitespace-nowrap shrink-0"
+                          className="ml-auto inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-neutral-400 dark:border-neutral-700 text-black dark:text-white hover:bg-neutral-200 dark:hover:bg-neutral-900 text-xs font-semibold whitespace-nowrap shrink-0"
                         >
                           <Link2 className="w-3.5 h-3.5" />
                           <span>Link APK / Editar</span>
@@ -738,39 +774,39 @@ export default function App() {
 
         {/* 4. COMPACT 3-PILLAR SPECIALTIES */}
         <section id="especialidad" className="space-y-6 scroll-mt-24">
-          <h2 className="font-display text-xl font-bold text-white tracking-tight">
+          <h2 className="font-display text-xl font-bold text-black dark:text-white tracking-tight">
             Áreas de Desarrollo
           </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            <div className="p-5 rounded-2xl bg-[#080B14] border border-white/[0.07] space-y-2.5">
-              <Smartphone className="w-5 h-5 text-[#F59E0B]" />
-              <h3 className="font-display text-base font-bold text-white">
+            <div className="p-5 rounded-2xl bg-neutral-50 dark:bg-[#0A0A0A] border border-neutral-200 dark:border-neutral-800 space-y-2.5">
+              <Smartphone className="w-5 h-5 text-black dark:text-white" />
+              <h3 className="font-display text-base font-bold text-black dark:text-white">
                 Apps Móviles Nativas (Flutter &amp; APK)
               </h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
                 Desarrollo 100% nativo en Flutter 3 (Dart 3) para Android e iOS con interfaces OLED
                 a 60/120 FPS, notificaciones push (FCM HTTP v1) y reproductores multimedia.
               </p>
             </div>
 
-            <div className="p-5 rounded-2xl bg-[#080B14] border border-white/[0.07] space-y-2.5">
-              <Code2 className="w-5 h-5 text-[#06B6D4]" />
-              <h3 className="font-display text-base font-bold text-white">
+            <div className="p-5 rounded-2xl bg-neutral-50 dark:bg-[#0A0A0A] border border-neutral-200 dark:border-neutral-800 space-y-2.5">
+              <Code2 className="w-5 h-5 text-black dark:text-white" />
+              <h3 className="font-display text-base font-bold text-black dark:text-white">
                 Full-Stack &amp; Sistemas en Tiempo Real
               </h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
                 Aplicaciones web modernas con Next.js 15, React 19, Node.js, TypeScript, Supabase y
                 Laravel 12. Salas sincronizadas con WebSockets y videollamadas WebRTC (LiveKit).
               </p>
             </div>
 
-            <div className="p-5 rounded-2xl bg-[#080B14] border border-white/[0.07] space-y-2.5">
-              <Cpu className="w-5 h-5 text-[#06B6D4]" />
-              <h3 className="font-display text-base font-bold text-white">
+            <div className="p-5 rounded-2xl bg-neutral-50 dark:bg-[#0A0A0A] border border-neutral-200 dark:border-neutral-800 space-y-2.5">
+              <Cpu className="w-5 h-5 text-black dark:text-white" />
+              <h3 className="font-display text-base font-bold text-black dark:text-white">
                 Inteligencia Artificial Integrada
               </h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
                 Integración de agentes conversacionales con Google Gemini API, motores de
                 recomendación semántica (Nil-AI) y biometría de reconocimiento facial con Face API.
               </p>
@@ -781,13 +817,13 @@ export default function App() {
         {/* 5. CLEAN DIRECT CONTACT BANNER */}
         <section
           id="contacto"
-          className="p-6 sm:p-8 rounded-2xl bg-[#080B14] border border-white/[0.08] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 scroll-mt-24"
+          className="p-6 sm:p-8 rounded-2xl bg-neutral-50 dark:bg-[#0A0A0A] border border-neutral-200 dark:border-neutral-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 scroll-mt-24"
         >
           <div className="space-y-1.5">
-            <h2 className="font-display text-lg sm:text-xl font-bold text-white">
+            <h2 className="font-display text-lg sm:text-xl font-bold text-black dark:text-white">
               ¿Tienes un proyecto web, app móvil o sistema con IA?
             </h2>
-            <p className="text-xs sm:text-sm text-slate-400">
+            <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400">
               Escríbeme directamente por correo o WhatsApp para conversar.
             </p>
           </div>
@@ -796,7 +832,7 @@ export default function App() {
             {profile.publicEmail && (
               <a
                 href={`mailto:${profile.publicEmail}`}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#06B6D4] text-slate-950 font-semibold text-xs hover:bg-[#06B6D4]/90 transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 font-semibold text-xs transition-colors whitespace-nowrap shrink-0"
               >
                 <Mail className="w-3.5 h-3.5" />
                 <span>{profile.publicEmail}</span>
@@ -808,7 +844,7 @@ export default function App() {
                 href={profile.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#F59E0B] text-slate-950 font-semibold text-xs hover:bg-[#F59E0B]/90 transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-neutral-200 text-black hover:bg-neutral-300 dark:bg-neutral-900 dark:text-white dark:hover:bg-neutral-800 border border-neutral-300 dark:border-neutral-800 font-semibold text-xs transition-colors whitespace-nowrap shrink-0"
               >
                 <MessageSquare className="w-3.5 h-3.5" />
                 <span>WhatsApp</span>
@@ -820,7 +856,7 @@ export default function App() {
                 href={profile.linkedinUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-white/10 text-slate-300 hover:border-[#06B6D4] text-xs font-medium transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 hover:border-black dark:hover:border-white text-xs font-medium transition-colors whitespace-nowrap shrink-0"
               >
                 <Linkedin className="w-3.5 h-3.5" />
                 <span>LinkedIn</span>
@@ -831,8 +867,8 @@ export default function App() {
       </main>
 
       {/* QUIET FOOTER */}
-      <footer className="border-t border-white/[0.06] py-8 px-6">
-        <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+      <footer className="border-t border-neutral-200 dark:border-neutral-900 py-8 px-6">
+        <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-neutral-500">
           <p
             onClick={handleSecretFooterClick}
             className="select-none cursor-default"
@@ -841,13 +877,22 @@ export default function App() {
           </p>
 
           <div className="flex items-center gap-6">
-            <a href="#proyectos" className="hover:text-slate-300 transition-colors">
+            <a
+              href="#proyectos"
+              className="hover:text-black dark:hover:text-white transition-colors"
+            >
               Proyectos
             </a>
-            <a href="#especialidad" className="hover:text-slate-300 transition-colors">
+            <a
+              href="#especialidad"
+              className="hover:text-black dark:hover:text-white transition-colors"
+            >
               Stack
             </a>
-            <a href="#contacto" className="hover:text-slate-300 transition-colors">
+            <a
+              href="#contacto"
+              className="hover:text-black dark:hover:text-white transition-colors"
+            >
               Contacto
             </a>
           </div>
@@ -856,22 +901,22 @@ export default function App() {
 
       {/* FLOATING BAR ONLY VISIBLE WHEN LOGGED IN AS NILO */}
       {isAdmin && (
-        <div className="fixed bottom-4 right-4 z-40 flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#080B14]/95 border border-[#06B6D4]/50 shadow-2xl backdrop-blur-md">
-          <span className="text-xs font-mono text-[#06B6D4]">Admin Activo</span>
+        <div className="fixed bottom-4 right-4 z-40 flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/95 dark:bg-[#0A0A0A]/95 border border-neutral-300 dark:border-neutral-700 shadow-2xl backdrop-blur-md">
+          <span className="text-xs font-mono text-black dark:text-white">Admin Activo</span>
           <button
             type="button"
             onClick={() => {
               setProjectToEditInAdmin(null);
               setIsAdminModalOpen(true);
             }}
-            className="px-3 py-1 rounded-lg bg-[#06B6D4] text-slate-950 font-semibold text-xs hover:bg-[#06B6D4]/90 transition-colors"
+            className="px-3 py-1 rounded-lg bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 font-semibold text-xs transition-colors"
           >
             Gestionar Links APK / Proyectos
           </button>
           <button
             type="button"
             onClick={handleSignOut}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 transition-colors"
+            className="p-1.5 rounded-lg text-neutral-500 hover:text-black dark:hover:text-white transition-colors"
             title="Cerrar sesión"
           >
             <LogOut className="w-3.5 h-3.5" />

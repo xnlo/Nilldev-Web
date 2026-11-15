@@ -248,16 +248,16 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/90 backdrop-blur-md overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 dark:bg-black/90 backdrop-blur-md overflow-y-auto"
       role="dialog"
       aria-modal="true"
     >
-      <div className="relative w-full max-w-4xl bg-[#080B14] border border-white/10 rounded-2xl overflow-hidden my-auto shadow-2xl text-slate-100">
+      <div className="relative w-full max-w-4xl bg-white dark:bg-[#0A0A0A] border border-neutral-200 dark:border-neutral-800 rounded-2xl overflow-hidden my-auto shadow-2xl text-black dark:text-white">
         {/* Clean Minimalist Header */}
-        <div className="flex items-center justify-between gap-4 px-6 py-4 border-b border-white/10 bg-[#000000]">
+        <div className="flex items-center justify-between gap-4 px-6 py-4 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-[#000000]">
           <div className="flex items-center gap-2.5">
-            <ShieldCheck className="w-5 h-5 text-[#06B6D4]" />
-            <span className="font-display text-base font-bold text-white tracking-tight">
+            <ShieldCheck className="w-5 h-5 text-black dark:text-white" />
+            <span className="font-display text-base font-bold text-black dark:text-white tracking-tight">
               Administrador de Portafolio
             </span>
           </div>
@@ -267,7 +267,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
               <button
                 type="button"
                 onClick={onSignOut}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/10 text-xs text-slate-400 hover:text-rose-400 hover:border-rose-500/40 transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-neutral-300 dark:border-neutral-800 text-xs text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white hover:border-neutral-400 dark:hover:border-neutral-600 transition-colors"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 <span>Salir</span>
@@ -276,7 +276,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="w-8 h-8 rounded-lg border border-white/10 flex items-center justify-center text-slate-400 hover:text-white transition-colors"
+              className="w-8 h-8 rounded-lg border border-neutral-300 dark:border-neutral-800 flex items-center justify-center text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white transition-colors"
               aria-label="Cerrar"
             >
               <X className="w-4 h-4" />
@@ -288,21 +288,25 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
           {!currentUser ? (
             /* Login Screen */
             <div className="max-w-sm mx-auto py-12 text-center space-y-6">
-              <div className="w-12 h-12 rounded-xl bg-[#06B6D4]/10 border border-[#06B6D4]/30 flex items-center justify-center mx-auto">
-                <ShieldCheck className="w-6 h-6 text-[#06B6D4]" />
+              <div className="w-12 h-12 rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-800 flex items-center justify-center mx-auto">
+                <ShieldCheck className="w-6 h-6 text-black dark:text-white" />
               </div>
               <div className="space-y-2">
-                <h3 className="font-display text-xl font-bold text-white">
+                <h3 className="font-display text-xl font-bold text-black dark:text-white">
                   Acceso Propietario
                 </h3>
-                <p className="text-xs text-slate-400 leading-relaxed">
-                  Conéctate con <span className="text-[#06B6D4] font-mono">{BOOTSTRAPPED_ADMIN_EMAIL}</span> para gestionar tus links de descarga APK, proyectos y foto de perfil.
+                <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
+                  Conéctate con{' '}
+                  <span className="text-black dark:text-white font-mono font-semibold">
+                    {BOOTSTRAPPED_ADMIN_EMAIL}
+                  </span>{' '}
+                  para gestionar tus links de descarga APK, proyectos y foto de perfil.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={onSignInGoogle}
-                className="w-full py-2.5 px-5 rounded-xl bg-[#06B6D4] text-slate-950 font-semibold text-xs hover:bg-[#06B6D4]/90 transition-colors flex items-center justify-center gap-2"
+                className="w-full py-2.5 px-5 rounded-xl bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 font-semibold text-xs transition-colors flex items-center justify-center gap-2"
               >
                 <UserCheck className="w-4 h-4" />
                 <span>Continuar con Google</span>
@@ -310,40 +314,42 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
             </div>
           ) : !isAdmin ? (
             <div className="max-w-sm mx-auto py-12 text-center space-y-3">
-              <AlertCircle className="w-10 h-10 text-rose-500 mx-auto" />
-              <h3 className="font-display text-lg font-bold text-white">Acceso Restringido</h3>
-              <p className="text-xs text-slate-400">
+              <AlertCircle className="w-10 h-10 text-neutral-500 mx-auto" />
+              <h3 className="font-display text-lg font-bold text-black dark:text-white">
+                Acceso Restringido
+              </h3>
+              <p className="text-xs text-neutral-600 dark:text-neutral-400">
                 La cuenta <span className="font-mono">{currentUser.email}</span> no tiene permisos de propietario.
               </p>
             </div>
           ) : (
             <div className="space-y-6">
               {/* Simple 2-Tab Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
-                <div className="flex items-center gap-1 p-1 bg-[#000000] rounded-xl border border-white/10">
+              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-neutral-200 dark:border-neutral-800 pb-4">
+                <div className="flex items-center gap-1 p-1 bg-neutral-100 dark:bg-[#000000] rounded-xl border border-neutral-200 dark:border-neutral-800">
                   <button
                     type="button"
                     onClick={() => setActiveTab('projects')}
                     className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors flex items-center gap-2 ${
                       activeTab === 'projects'
-                        ? 'bg-[#06B6D4] text-slate-950'
-                        : 'text-slate-400 hover:text-white'
+                        ? 'bg-black text-white dark:bg-white dark:text-black'
+                        : 'text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white'
                     }`}
                   >
                     <FolderGit2 className="w-4 h-4" />
-                    <span>Mis Proyectos & Links APK ({localProjects.length})</span>
+                    <span>Mis Proyectos &amp; Links APK ({localProjects.length})</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setActiveTab('profile')}
                     className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors flex items-center gap-2 ${
                       activeTab === 'profile'
-                        ? 'bg-[#06B6D4] text-slate-950'
-                        : 'text-slate-400 hover:text-white'
+                        ? 'bg-black text-white dark:bg-white dark:text-black'
+                        : 'text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white'
                     }`}
                   >
                     <UserCheck className="w-4 h-4" />
-                    <span>Mi Foto & Perfil</span>
+                    <span>Mi Foto &amp; Perfil</span>
                   </button>
                 </div>
 
@@ -362,7 +368,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                           setSavingId(null);
                         }
                       }}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-white/10 text-xs text-slate-300 hover:border-[#06B6D4] transition-colors"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-neutral-300 dark:border-neutral-800 text-xs text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-900 transition-colors"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
                       <span>Restaurar Base</span>
@@ -375,7 +381,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                           createBlankProject(currentUser.uid, localProjects.length + 1)
                         )
                       }
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#06B6D4] text-slate-950 text-xs font-semibold hover:bg-[#06B6D4]/90 transition-colors"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 text-xs font-semibold transition-colors"
                     >
                       <Plus className="w-4 h-4" />
                       <span>Agregar Proyecto</span>
@@ -389,15 +395,15 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                 <div
                   className={`p-3.5 rounded-xl border text-xs font-medium flex items-center justify-between gap-3 ${
                     statusMessage.type === 'success'
-                      ? 'bg-emerald-950/50 border-emerald-500/40 text-emerald-300'
-                      : 'bg-rose-950/50 border-rose-500/40 text-rose-300'
+                      ? 'bg-neutral-100 dark:bg-neutral-900 border-neutral-300 dark:border-neutral-700 text-black dark:text-white'
+                      : 'bg-neutral-200 dark:bg-neutral-900 border-neutral-400 dark:border-neutral-700 text-black dark:text-white'
                   }`}
                 >
                   <div className="flex items-center gap-2">
                     {statusMessage.type === 'success' ? (
-                      <Check className="w-4 h-4 text-emerald-400 shrink-0" />
+                      <Check className="w-4 h-4 shrink-0" />
                     ) : (
-                      <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
+                      <AlertCircle className="w-4 h-4 shrink-0" />
                     )}
                     <span>{statusMessage.text}</span>
                   </div>
@@ -415,15 +421,15 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                 <div className="space-y-4">
                   {/* New Project Form (if active) */}
                   {newProjectDraft && (
-                    <div className="p-5 rounded-xl bg-[#000000] border border-[#06B6D4]/50 space-y-4">
+                    <div className="p-5 rounded-xl bg-neutral-50 dark:bg-[#000000] border border-neutral-300 dark:border-neutral-700 space-y-4">
                       <div className="flex items-center justify-between">
-                        <h3 className="font-display text-sm font-bold text-[#06B6D4]">
+                        <h3 className="font-display text-sm font-bold text-black dark:text-white">
                           Nuevo Proyecto / APK / Web
                         </h3>
                         <button
                           type="button"
                           onClick={() => setNewProjectDraft(null)}
-                          className="text-xs text-slate-400 hover:text-white"
+                          className="text-xs text-neutral-500 hover:text-black dark:hover:text-white"
                         >
                           Cancelar
                         </button>
@@ -437,7 +443,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                           onChange={(e) =>
                             setNewProjectDraft({ ...newProjectDraft, title: e.target.value })
                           }
-                          className="px-3.5 py-2 rounded-lg bg-[#080B14] border border-white/10 text-xs text-white"
+                          className="px-3.5 py-2 rounded-lg bg-white dark:bg-[#0A0A0A] border border-neutral-300 dark:border-neutral-800 text-xs text-black dark:text-white"
                         />
                         <select
                           value={newProjectDraft.platformType}
@@ -447,7 +453,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                               platformType: e.target.value as PlatformType,
                             })
                           }
-                          className="px-3.5 py-2 rounded-lg bg-[#080B14] border border-white/10 text-xs text-white"
+                          className="px-3.5 py-2 rounded-lg bg-white dark:bg-[#0A0A0A] border border-neutral-300 dark:border-neutral-800 text-xs text-black dark:text-white"
                         >
                           <option value="Web + APK Móvil">Web + APK Móvil</option>
                           <option value="App Móvil Flutter + Web">App Móvil Flutter + Web</option>
@@ -457,7 +463,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
 
                         <input
                           type="text"
-                          placeholder="🔗 Link de descarga APK (ej. GitHub Releases .apk)"
+                          placeholder="Link de descarga APK (ej. GitHub Releases .apk)"
                           value={newProjectDraft.apkDownloadUrl}
                           onChange={(e) =>
                             setNewProjectDraft({
@@ -465,17 +471,17 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                               apkDownloadUrl: e.target.value,
                             })
                           }
-                          className="px-3.5 py-2 rounded-lg bg-[#080B14] border border-[#F59E0B]/40 text-xs text-white"
+                          className="px-3.5 py-2 rounded-lg bg-white dark:bg-[#0A0A0A] border border-neutral-300 dark:border-neutral-800 text-xs text-black dark:text-white"
                         />
 
                         <input
                           type="text"
-                          placeholder="🌐 Link de la Web desplegada (https://...)"
+                          placeholder="Link de la Web desplegada (https://...)"
                           value={newProjectDraft.webUrl}
                           onChange={(e) =>
                             setNewProjectDraft({ ...newProjectDraft, webUrl: e.target.value })
                           }
-                          className="px-3.5 py-2 rounded-lg bg-[#080B14] border border-[#06B6D4]/40 text-xs text-white"
+                          className="px-3.5 py-2 rounded-lg bg-white dark:bg-[#0A0A0A] border border-neutral-300 dark:border-neutral-800 text-xs text-black dark:text-white"
                         />
 
                         <textarea
@@ -489,7 +495,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                               description: e.target.value,
                             })
                           }
-                          className="sm:col-span-2 px-3.5 py-2 rounded-lg bg-[#080B14] border border-white/10 text-xs text-white"
+                          className="sm:col-span-2 px-3.5 py-2 rounded-lg bg-white dark:bg-[#0A0A0A] border border-neutral-300 dark:border-neutral-800 text-xs text-black dark:text-white"
                         />
 
                         <input
@@ -499,11 +505,11 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                           onChange={(e) =>
                             setNewProjectDraft({ ...newProjectDraft, techStack: e.target.value })
                           }
-                          className="px-3.5 py-2 rounded-lg bg-[#080B14] border border-white/10 text-xs text-white font-mono"
+                          className="px-3.5 py-2 rounded-lg bg-white dark:bg-[#0A0A0A] border border-neutral-300 dark:border-neutral-800 text-xs text-black dark:text-white font-mono"
                         />
 
-                        <label className="px-3.5 py-2 rounded-lg bg-white/5 border border-white/10 text-xs text-slate-300 hover:border-[#06B6D4] cursor-pointer flex items-center justify-center gap-2">
-                          <Upload className="w-3.5 h-3.5 text-[#06B6D4]" />
+                        <label className="px-3.5 py-2 rounded-lg bg-neutral-100 dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-800 text-xs text-neutral-700 dark:text-neutral-300 hover:border-black dark:hover:border-white cursor-pointer flex items-center justify-center gap-2">
+                          <Upload className="w-3.5 h-3.5" />
                           <span>Subir Imagen de Portada</span>
                           <input
                             type="file"
@@ -524,7 +530,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                           type="button"
                           disabled={savingId === newProjectDraft.id}
                           onClick={() => handleSaveSingleProject(newProjectDraft, true)}
-                          className="px-5 py-2 rounded-lg bg-[#06B6D4] text-slate-950 font-semibold text-xs hover:bg-[#06B6D4]/90"
+                          className="px-5 py-2 rounded-lg bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 font-semibold text-xs"
                         >
                           {savingId === newProjectDraft.id ? 'Guardando...' : 'Publicar Proyecto'}
                         </button>
@@ -541,12 +547,12 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                       return (
                         <div
                           key={proj.id}
-                          className="p-4 sm:p-5 rounded-xl bg-[#000000] border border-white/10 space-y-4"
+                          className="p-4 sm:p-5 rounded-xl bg-neutral-50 dark:bg-[#000000] border border-neutral-200 dark:border-neutral-800 space-y-4"
                         >
                           {/* Top Row: Thumbnail + Title + Quick Save */}
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                             <div className="flex items-center gap-3.5">
-                              <div className="w-16 h-11 rounded-lg overflow-hidden bg-slate-900 border border-white/10 shrink-0">
+                              <div className="w-16 h-11 rounded-lg overflow-hidden bg-neutral-200 dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-800 shrink-0">
                                 <ResilientImage
                                   src={proj.imageUrl}
                                   alt={proj.title}
@@ -554,10 +560,10 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                                 />
                               </div>
                               <div>
-                                <h4 className="font-display font-bold text-sm text-white">
+                                <h4 className="font-display font-bold text-sm text-black dark:text-white">
                                   {proj.title}
                                 </h4>
-                                <p className="text-xs text-slate-400 font-mono">
+                                <p className="text-xs text-neutral-500 font-mono">
                                   {proj.platformType}
                                 </p>
                               </div>
@@ -569,7 +575,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                                 onClick={() =>
                                   setExpandedProjectId(isExpanded ? null : proj.id)
                                 }
-                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-white/10 text-xs text-slate-300 hover:text-white hover:border-white/30 transition-colors"
+                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-neutral-300 dark:border-neutral-800 text-xs text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white hover:border-neutral-400 dark:hover:border-neutral-600 transition-colors"
                               >
                                 <span>{isExpanded ? 'Menos campos' : 'Editar texto / foto'}</span>
                                 {isExpanded ? (
@@ -583,7 +589,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                                 type="button"
                                 disabled={isSavingThis}
                                 onClick={() => handleSaveSingleProject(proj, false)}
-                                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-[#06B6D4] text-slate-950 font-semibold text-xs hover:bg-[#06B6D4]/90 transition-colors disabled:opacity-50"
+                                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 font-semibold text-xs transition-colors disabled:opacity-50"
                               >
                                 <Save className="w-3.5 h-3.5" />
                                 <span>{isSavingThis ? 'Guardando...' : 'Guardar'}</span>
@@ -597,7 +603,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                                     setConfirmDeleteId(null);
                                     showStatus('success', 'Proyecto eliminado.');
                                   }}
-                                  className="px-2.5 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold"
+                                  className="px-2.5 py-1.5 rounded-lg bg-black text-white dark:bg-white dark:text-black text-xs font-semibold"
                                 >
                                   Confirmar
                                 </button>
@@ -605,7 +611,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => setConfirmDeleteId(proj.id)}
-                                  className="p-1.5 rounded-lg border border-white/10 text-slate-500 hover:text-rose-400 hover:border-rose-500/40 transition-colors"
+                                  className="p-1.5 rounded-lg border border-neutral-300 dark:border-neutral-800 text-neutral-500 hover:text-black dark:hover:text-white transition-colors"
                                   title="Eliminar proyecto"
                                 >
                                   <Trash2 className="w-4 h-4" />
@@ -615,9 +621,9 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                           </div>
 
                           {/* ALWAYS VISIBLE: Direct APK Download Link & Web Link Inputs */}
-                          <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 pt-2 border-t border-white/5">
+                          <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 pt-2 border-t border-neutral-200 dark:border-neutral-900">
                             <div className="sm:col-span-5">
-                              <label className="flex items-center gap-1.5 text-[11px] font-mono text-[#F59E0B] mb-1">
+                              <label className="flex items-center gap-1.5 text-[11px] font-mono text-neutral-600 dark:text-neutral-300 mb-1">
                                 <Download className="w-3 h-3" />
                                 <span>Link de Descarga APK (GitHub / Directo)</span>
                               </label>
@@ -632,12 +638,12 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                                   )
                                 }
                                 placeholder="https://github.com/.../releases/download/.../app.apk"
-                                className="w-full px-3 py-2 rounded-lg bg-[#080B14] border border-white/10 focus:border-[#F59E0B] focus:outline-none text-xs text-white font-mono"
+                                className="w-full px-3 py-2 rounded-lg bg-white dark:bg-[#0A0A0A] border border-neutral-300 dark:border-neutral-800 focus:border-black dark:focus:border-white focus:outline-none text-xs text-black dark:text-white font-mono"
                               />
                             </div>
 
                             <div className="sm:col-span-4">
-                              <label className="flex items-center gap-1.5 text-[11px] font-mono text-[#06B6D4] mb-1">
+                              <label className="flex items-center gap-1.5 text-[11px] font-mono text-neutral-600 dark:text-neutral-300 mb-1">
                                 <Globe className="w-3 h-3" />
                                 <span>Link de la Web / Demo</span>
                               </label>
@@ -648,13 +654,13 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                                   updateLocalProjectField(proj.id, 'webUrl', e.target.value)
                                 }
                                 placeholder="https://..."
-                                className="w-full px-3 py-2 rounded-lg bg-[#080B14] border border-white/10 focus:border-[#06B6D4] focus:outline-none text-xs text-white font-mono"
+                                className="w-full px-3 py-2 rounded-lg bg-white dark:bg-[#0A0A0A] border border-neutral-300 dark:border-neutral-800 focus:border-black dark:focus:border-white focus:outline-none text-xs text-black dark:text-white font-mono"
                               />
                             </div>
 
                             <div className="sm:col-span-3 grid grid-cols-2 gap-2">
                               <div>
-                                <label className="block text-[11px] font-mono text-slate-400 mb-1">
+                                <label className="block text-[11px] font-mono text-neutral-500 mb-1">
                                   Versión APK
                                 </label>
                                 <input
@@ -664,11 +670,11 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                                     updateLocalProjectField(proj.id, 'apkVersion', e.target.value)
                                   }
                                   placeholder="v1.0"
-                                  className="w-full px-2.5 py-2 rounded-lg bg-[#080B14] border border-white/10 text-xs text-white font-mono"
+                                  className="w-full px-2.5 py-2 rounded-lg bg-white dark:bg-[#0A0A0A] border border-neutral-300 dark:border-neutral-800 text-xs text-black dark:text-white font-mono"
                                 />
                               </div>
                               <div>
-                                <label className="block text-[11px] font-mono text-slate-400 mb-1">
+                                <label className="block text-[11px] font-mono text-neutral-500 mb-1">
                                   Peso MB
                                 </label>
                                 <input
@@ -678,7 +684,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                                     updateLocalProjectField(proj.id, 'apkSizeMb', e.target.value)
                                   }
                                   placeholder="50 MB"
-                                  className="w-full px-2.5 py-2 rounded-lg bg-[#080B14] border border-white/10 text-xs text-white font-mono"
+                                  className="w-full px-2.5 py-2 rounded-lg bg-white dark:bg-[#0A0A0A] border border-neutral-300 dark:border-neutral-800 text-xs text-black dark:text-white font-mono"
                                 />
                               </div>
                             </div>
@@ -686,9 +692,9 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
 
                           {/* EXPANDABLE DETAILS: Title, Summary, Description, Tech Stack, Image */}
                           {isExpanded && (
-                            <div className="pt-4 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div className="pt-4 border-t border-neutral-200 dark:border-neutral-800 grid grid-cols-1 sm:grid-cols-2 gap-3">
                               <div>
-                                <label className="block text-xs text-slate-400 mb-1">
+                                <label className="block text-xs text-neutral-500 mb-1">
                                   Título del Proyecto
                                 </label>
                                 <input
@@ -697,12 +703,12 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                                   onChange={(e) =>
                                     updateLocalProjectField(proj.id, 'title', e.target.value)
                                   }
-                                  className="w-full px-3 py-2 rounded-lg bg-[#080B14] border border-white/10 text-xs text-white"
+                                  className="w-full px-3 py-2 rounded-lg bg-white dark:bg-[#0A0A0A] border border-neutral-300 dark:border-neutral-800 text-xs text-black dark:text-white"
                                 />
                               </div>
 
                               <div>
-                                <label className="block text-xs text-slate-400 mb-1">
+                                <label className="block text-xs text-neutral-500 mb-1">
                                   Tecnologías (separadas por ·)
                                 </label>
                                 <input
@@ -711,12 +717,12 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                                   onChange={(e) =>
                                     updateLocalProjectField(proj.id, 'techStack', e.target.value)
                                   }
-                                  className="w-full px-3 py-2 rounded-lg bg-[#080B14] border border-white/10 text-xs text-white font-mono"
+                                  className="w-full px-3 py-2 rounded-lg bg-white dark:bg-[#0A0A0A] border border-neutral-300 dark:border-neutral-800 text-xs text-black dark:text-white font-mono"
                                 />
                               </div>
 
                               <div className="sm:col-span-2">
-                                <label className="block text-xs text-slate-400 mb-1">
+                                <label className="block text-xs text-neutral-500 mb-1">
                                   Resumen Corto (visible en la tarjeta)
                                 </label>
                                 <input
@@ -729,12 +735,12 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                                       e.target.value
                                     )
                                   }
-                                  className="w-full px-3 py-2 rounded-lg bg-[#080B14] border border-white/10 text-xs text-white"
+                                  className="w-full px-3 py-2 rounded-lg bg-white dark:bg-[#0A0A0A] border border-neutral-300 dark:border-neutral-800 text-xs text-black dark:text-white"
                                 />
                               </div>
 
                               <div className="sm:col-span-2">
-                                <label className="block text-xs text-slate-400 mb-1">
+                                <label className="block text-xs text-neutral-500 mb-1">
                                   Descripción Completa
                                 </label>
                                 <textarea
@@ -747,13 +753,13 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                                       e.target.value
                                     )
                                   }
-                                  className="w-full px-3 py-2 rounded-lg bg-[#080B14] border border-white/10 text-xs text-white"
+                                  className="w-full px-3 py-2 rounded-lg bg-white dark:bg-[#0A0A0A] border border-neutral-300 dark:border-neutral-800 text-xs text-black dark:text-white"
                                 />
                               </div>
 
                               <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-3 pt-1">
-                                <label className="px-3.5 py-2 rounded-lg bg-white/5 border border-white/10 text-xs text-slate-300 hover:border-[#06B6D4] cursor-pointer inline-flex items-center gap-2">
-                                  <Upload className="w-3.5 h-3.5 text-[#06B6D4]" />
+                                <label className="px-3.5 py-2 rounded-lg bg-neutral-100 dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-800 text-xs text-neutral-700 dark:text-neutral-300 hover:border-black dark:hover:border-white cursor-pointer inline-flex items-center gap-2">
+                                  <Upload className="w-3.5 h-3.5" />
                                   <span>Cambiar Imagen de Portada</span>
                                   <input
                                     type="file"
@@ -779,7 +785,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => handleSaveSingleProject(proj, false)}
-                                  className="px-5 py-2 rounded-lg bg-[#06B6D4] text-slate-950 font-semibold text-xs"
+                                  className="px-5 py-2 rounded-lg bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 font-semibold text-xs"
                                 >
                                   Guardar Cambios del Proyecto
                                 </button>
@@ -795,15 +801,15 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                 /* CLEAN PROFILE EDITOR */
                 <form onSubmit={handleProfileSubmit} className="space-y-6">
                   <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
-                    <div className="md:col-span-4 p-4 rounded-xl bg-[#000000] border border-white/10 space-y-3 text-center">
-                      <div className="w-32 h-32 mx-auto rounded-2xl overflow-hidden border border-white/10 bg-slate-900">
+                    <div className="md:col-span-4 p-4 rounded-xl bg-neutral-50 dark:bg-[#000000] border border-neutral-200 dark:border-neutral-800 space-y-3 text-center">
+                      <div className="w-32 h-32 mx-auto rounded-2xl overflow-hidden border border-neutral-300 dark:border-neutral-800 bg-neutral-200 dark:bg-neutral-900">
                         <ResilientImage
                           src={profileForm.avatarUrl}
                           alt={profileForm.fullName}
                           className="w-full h-full object-cover"
                         />
                       </div>
-                      <label className="w-full py-2 px-3 rounded-lg bg-[#06B6D4]/15 border border-[#06B6D4]/40 text-[#06B6D4] hover:bg-[#06B6D4]/25 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer">
+                      <label className="w-full py-2 px-3 rounded-lg bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors">
                         <Upload className="w-3.5 h-3.5" />
                         <span>Subir Nueva Foto</span>
                         <input
@@ -823,19 +829,19 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
 
                     <div className="md:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                       <div>
-                        <label className="block text-xs text-slate-400 mb-1">Nombre</label>
+                        <label className="block text-xs text-neutral-500 mb-1">Nombre</label>
                         <input
                           type="text"
                           value={profileForm.fullName}
                           onChange={(e) =>
                             setProfileForm({ ...profileForm, fullName: e.target.value })
                           }
-                          className="w-full px-3 py-2 rounded-lg bg-[#000000] border border-white/10 text-xs text-white"
+                          className="w-full px-3 py-2 rounded-lg bg-neutral-50 dark:bg-[#000000] border border-neutral-300 dark:border-neutral-800 text-xs text-black dark:text-white"
                         />
                       </div>
 
                       <div>
-                        <label className="block text-xs text-slate-400 mb-1">
+                        <label className="block text-xs text-neutral-500 mb-1">
                           Especialidad / Carrera
                         </label>
                         <input
@@ -844,12 +850,12 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                           onChange={(e) =>
                             setProfileForm({ ...profileForm, careerTitle: e.target.value })
                           }
-                          className="w-full px-3 py-2 rounded-lg bg-[#000000] border border-white/10 text-xs text-white"
+                          className="w-full px-3 py-2 rounded-lg bg-neutral-50 dark:bg-[#000000] border border-neutral-300 dark:border-neutral-800 text-xs text-black dark:text-white"
                         />
                       </div>
 
                       <div className="sm:col-span-2">
-                        <label className="block text-xs text-slate-400 mb-1">
+                        <label className="block text-xs text-neutral-500 mb-1">
                           Descripción Profesional (Bio)
                         </label>
                         <textarea
@@ -858,12 +864,12 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                           onChange={(e) =>
                             setProfileForm({ ...profileForm, bio: e.target.value })
                           }
-                          className="w-full px-3 py-2 rounded-lg bg-[#000000] border border-white/10 text-xs text-white"
+                          className="w-full px-3 py-2 rounded-lg bg-neutral-50 dark:bg-[#000000] border border-neutral-300 dark:border-neutral-800 text-xs text-black dark:text-white"
                         />
                       </div>
 
                       <div className="sm:col-span-2">
-                        <label className="block text-xs text-slate-400 mb-1">
+                        <label className="block text-xs text-neutral-500 mb-1">
                           Stack Principal (separado por ·)
                         </label>
                         <input
@@ -872,12 +878,12 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                           onChange={(e) =>
                             setProfileForm({ ...profileForm, specialties: e.target.value })
                           }
-                          className="w-full px-3 py-2 rounded-lg bg-[#000000] border border-white/10 text-xs text-white font-mono"
+                          className="w-full px-3 py-2 rounded-lg bg-neutral-50 dark:bg-[#000000] border border-neutral-300 dark:border-neutral-800 text-xs text-black dark:text-white font-mono"
                         />
                       </div>
 
                       <div>
-                        <label className="block text-xs text-slate-400 mb-1">
+                        <label className="block text-xs text-neutral-500 mb-1">
                           Correo de Contacto
                         </label>
                         <input
@@ -886,12 +892,12 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                           onChange={(e) =>
                             setProfileForm({ ...profileForm, publicEmail: e.target.value })
                           }
-                          className="w-full px-3 py-2 rounded-lg bg-[#000000] border border-white/10 text-xs text-white"
+                          className="w-full px-3 py-2 rounded-lg bg-neutral-50 dark:bg-[#000000] border border-neutral-300 dark:border-neutral-800 text-xs text-black dark:text-white"
                         />
                       </div>
 
                       <div>
-                        <label className="block text-xs text-slate-400 mb-1">
+                        <label className="block text-xs text-neutral-500 mb-1">
                           Link de WhatsApp
                         </label>
                         <input
@@ -900,41 +906,41 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                           onChange={(e) =>
                             setProfileForm({ ...profileForm, whatsappUrl: e.target.value })
                           }
-                          className="w-full px-3 py-2 rounded-lg bg-[#000000] border border-white/10 text-xs text-white"
+                          className="w-full px-3 py-2 rounded-lg bg-neutral-50 dark:bg-[#000000] border border-neutral-300 dark:border-neutral-800 text-xs text-black dark:text-white"
                         />
                       </div>
 
                       <div>
-                        <label className="block text-xs text-slate-400 mb-1">GitHub URL</label>
+                        <label className="block text-xs text-neutral-500 mb-1">GitHub URL</label>
                         <input
                           type="text"
                           value={profileForm.githubUrl}
                           onChange={(e) =>
                             setProfileForm({ ...profileForm, githubUrl: e.target.value })
                           }
-                          className="w-full px-3 py-2 rounded-lg bg-[#000000] border border-white/10 text-xs text-white"
+                          className="w-full px-3 py-2 rounded-lg bg-neutral-50 dark:bg-[#000000] border border-neutral-300 dark:border-neutral-800 text-xs text-black dark:text-white"
                         />
                       </div>
 
                       <div>
-                        <label className="block text-xs text-slate-400 mb-1">LinkedIn URL</label>
+                        <label className="block text-xs text-neutral-500 mb-1">LinkedIn URL</label>
                         <input
                           type="text"
                           value={profileForm.linkedinUrl}
                           onChange={(e) =>
                             setProfileForm({ ...profileForm, linkedinUrl: e.target.value })
                           }
-                          className="w-full px-3 py-2 rounded-lg bg-[#000000] border border-white/10 text-xs text-white"
+                          className="w-full px-3 py-2 rounded-lg bg-neutral-50 dark:bg-[#000000] border border-neutral-300 dark:border-neutral-800 text-xs text-black dark:text-white"
                         />
                       </div>
                     </div>
                   </div>
 
-                  <div className="flex justify-end pt-3 border-t border-white/10">
+                  <div className="flex justify-end pt-3 border-t border-neutral-200 dark:border-neutral-800">
                     <button
                       type="submit"
                       disabled={savingId === 'profile'}
-                      className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#06B6D4] text-slate-950 font-semibold text-xs hover:bg-[#06B6D4]/90 transition-colors"
+                      className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 font-semibold text-xs transition-colors"
                     >
                       <Save className="w-4 h-4" />
                       <span>
