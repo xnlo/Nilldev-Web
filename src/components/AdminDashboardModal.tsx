@@ -303,10 +303,33 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                   para gestionar tus links de descarga APK, proyectos y foto de perfil.
                 </p>
               </div>
+              {statusMessage && (
+                <div className="p-3 rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-800 text-xs text-black dark:text-white text-left">
+                  {statusMessage.text}
+                </div>
+              )}
               <button
                 type="button"
-                onClick={onSignInGoogle}
-                className="w-full py-2.5 px-5 rounded-xl bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 font-semibold text-xs transition-colors flex items-center justify-center gap-2"
+                onClick={async () => {
+                  setStatusMessage(null);
+                  try {
+                    await onSignInGoogle();
+                  } catch (err: unknown) {
+                    const code = (err as { code?: string })?.code || '';
+                    if (code === 'auth/unauthorized-domain') {
+                      showStatus(
+                        'error',
+                        `Agrega "${window.location.hostname}" en Firebase Console → Authentication → Configuración → Dominios autorizados.`
+                      );
+                    } else if (code !== 'auth/popup-closed-by-user') {
+                      showStatus(
+                        'error',
+                        err instanceof Error ? err.message : 'Error al iniciar sesión con Google.'
+                      );
+                    }
+                  }
+                }}
+                className="w-full py-3 px-5 rounded-xl bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 font-semibold text-xs transition-colors flex items-center justify-center gap-2"
               >
                 <UserCheck className="w-4 h-4" />
                 <span>Continuar con Google</span>

@@ -7,6 +7,8 @@ import React, { useState, useEffect, useMemo } from 'react';
 import {
   onAuthStateChanged,
   signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   signOut,
   User,
 } from 'firebase/auth';
@@ -274,14 +276,44 @@ export default function App() {
     }
   };
 
+  useEffect(() => {
+    getRedirectResult(auth)
+      .then(async (result) => {
+        if (result?.user) {
+          setIsAdminModalOpen(true);
+          if (
+            result.user.emailVerified &&
+            isAuthorizedAdminEmail(result.user.email)
+          ) {
+            await seedDefaultProjectsToFirestore(result.user.uid);
+          }
+        }
+      })
+      .catch((err) => {
+        console.warn('Redirect sign-in notice:', err);
+      });
+  }, []);
+
   const handleSignInGoogle = async () => {
-    const result = await signInWithPopup(auth, googleProvider);
-    if (
-      result.user &&
-      result.user.emailVerified &&
-      isAuthorizedAdminEmail(result.user.email)
-    ) {
-      await seedDefaultProjectsToFirestore(result.user.uid);
+    try {
+      const result = await signInWithPopup(auth, googleProvider);
+      if (
+        result.user &&
+        result.user.emailVerified &&
+        isAuthorizedAdminEmail(result.user.email)
+      ) {
+        await seedDefaultProjectsToFirestore(result.user.uid);
+      }
+    } catch (err: unknown) {
+      const code = (err as { code?: string })?.code || '';
+      if (
+        code === 'auth/popup-blocked' ||
+        code === 'auth/operation-not-supported-in-this-environment'
+      ) {
+        await signInWithRedirect(auth, googleProvider);
+        return;
+      }
+      throw err;
     }
   };
 
@@ -883,11 +915,11 @@ export default function App() {
                 setProjectToEditInAdmin(null);
                 setIsAdminModalOpen(true);
               }}
-              className="p-1 rounded text-neutral-400 dark:text-neutral-700 hover:text-black dark:hover:text-white transition-colors"
+              className="p-2 rounded-lg text-neutral-400 dark:text-neutral-700 hover:text-black dark:hover:text-white active:scale-95 transition-all"
               aria-label="Acceso propietario"
               title="Acceso propietario"
             >
-              <LockIcon className="w-3 h-3" />
+              <LockIcon className="w-3.5 h-3.5" />
             </button>
           </div>
 
