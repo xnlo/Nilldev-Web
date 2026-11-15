@@ -10,17 +10,18 @@ import {
   UserCheck,
   FolderGit2,
   RotateCcw,
-  Edit3,
   Check,
   AlertCircle,
+  Download,
+  Globe,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
 import { User } from 'firebase/auth';
 import {
   PortfolioProfileData,
   PortfolioProjectData,
-  ProjectCategory,
   PlatformType,
-  ValidationLimits,
   DEFAULT_PORTFOLIO_PROJECTS,
 } from '../data/defaultPortfolioData';
 import { BOOTSTRAPPED_ADMIN_EMAIL } from '../firebase';
@@ -42,12 +43,11 @@ interface AdminDashboardModalProps {
   onRestoreDefaultProjects: () => Promise<void>;
 }
 
-/**
- * Compresses an uploaded image file on the client using an HTML5 canvas
- * so it fits comfortably inside Firestore's 1MB document limit and the
- * security rule's 250,000-character maxLength guard.
- */
-async function compressImageFileToDataUri(file: File, maxWidth = 960, quality = 0.78): Promise<string> {
+async function compressImageFileToDataUri(
+  file: File,
+  maxWidth = 960,
+  quality = 0.78
+): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = (event) => {
@@ -64,22 +64,17 @@ async function compressImageFileToDataUri(file: File, maxWidth = 960, quality = 
         canvas.height = height;
         const ctx = canvas.getContext('2d');
         if (!ctx) {
-          reject(new Error('No se pudo inicializar el compresor de imagen.'));
+          reject(new Error('No se pudo procesar la imagen.'));
           return;
         }
         ctx.drawImage(img, 0, 0, width, height);
         const dataUrl = canvas.toDataURL('image/jpeg', quality);
-        if (dataUrl.length > ValidationLimits.profile.avatarUrl.max) {
-          const smallerUrl = canvas.toDataURL('image/jpeg', 0.55);
-          resolve(smallerUrl);
-        } else {
-          resolve(dataUrl);
-        }
+        resolve(dataUrl);
       };
       img.onerror = () => reject(new Error('Archivo de imagen inválido.'));
       img.src = String(event.target?.result || '');
     };
-    reader.onerror = () => reject(new Error('Error al leer el archivo seleccionado.'));
+    reader.onerror = () => reject(new Error('Error al leer el archivo.'));
     reader.readAsDataURL(file);
   });
 }
@@ -93,16 +88,16 @@ function createBlankProject(ownerUid: string, nextOrder: number): PortfolioProje
     platformType: 'Web + APK Móvil',
     shortSummary: '',
     description: '',
-    techStack: 'React · Node.js · TypeScript · Tailwind CSS',
-    featuresList: 'Arquitectura escalable en tiempo real|Interfaz responsiva de alto rendimiento',
+    techStack: 'Flutter · React · Node.js · TypeScript',
+    featuresList: 'Sincronización en tiempo real|Interfaz OLED optimizada',
     imageUrl: DEFAULT_PORTFOLIO_PROJECTS[0].imageUrl,
     webUrl: '',
     apkDownloadUrl: '',
-    apkVersion: 'v1.0.0-release',
-    apkSizeMb: '35.0 MB',
+    apkVersion: 'v1.0.0',
+    apkSizeMb: '45 MB',
     repoUrl: '',
     releaseYear: '2026',
-    clientOrRole: 'Desarrollador Full-Stack & IA',
+    clientOrRole: 'Creador & Full-Stack Engineer',
     featured: false,
     displayOrder: nextOrder,
     isPublic: true,
@@ -125,23 +120,31 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
   onDeleteProject,
   onRestoreDefaultProjects,
 }) => {
-  const [activeTab, setActiveTab] = useState<'profile' | 'projects'>('profile');
+  const [activeTab, setActiveTab] = useState<'projects' | 'profile'>('projects');
   const [profileForm, setProfileForm] = useState<PortfolioProfileData>(profile);
-  const [editingProject, setEditingProject] = useState<PortfolioProjectData | null>(null);
-  const [isNewProject, setIsNewProject] = useState(false);
+  const [localProjects, setLocalProjects] = useState<PortfolioProjectData[]>(projects);
+  const [expandedProjectId, setExpandedProjectId] = useState<string | null>(null);
+  const [newProjectDraft, setNewProjectDraft] = useState<PortfolioProjectData | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
-  const [statusMessage, setStatusMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
-  const [isSaving, setIsSaving] = useState(false);
+  const [statusMessage, setStatusMessage] = useState<{
+    type: 'success' | 'error';
+    text: string;
+  } | null>(null);
+  const [savingId, setSavingId] = useState<string | null>(null);
 
   useEffect(() => {
     setProfileForm(profile);
   }, [profile]);
 
   useEffect(() => {
+    setLocalProjects(projects);
+  }, [projects]);
+
+  useEffect(() => {
     if (initialEditProject) {
       setActiveTab('projects');
-      setEditingProject(initialEditProject);
-      setIsNewProject(false);
+      setExpandedProjectId(initialEditProject.id);
+      setNewProjectDraft(null);
     }
   }, [initialEditProject]);
 
@@ -151,144 +154,112 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
     setStatusMessage({ type, text });
     setTimeout(() => {
       setStatusMessage((prev) => (prev?.text === text ? null : prev));
-    }, 5000);
+    }, 4500);
   };
 
-  const handleProfilePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    try {
-      const compressed = await compressImageFileToDataUri(file, 720, 0.82);
-      setProfileForm((prev) => ({ ...prev, avatarUrl: compressed }));
-      showStatus('success', 'Fotografía de perfil procesada. Haz clic en "Guardar Perfil" para publicar.');
-    } catch (err) {
-      showStatus('error', err instanceof Error ? err.message : 'Error al procesar imagen.');
+  const updateLocalProjectField = (
+    projectId: string,
+    field: keyof PortfolioProjectData,
+    value: string | number | boolean
+  ) => {
+    setLocalProjects((prev) =>
+      prev.map((p) => (p.id === projectId ? { ...p, [field]: value } : p))
+    );
+  };
+
+  const handleSaveSingleProject = async (proj: PortfolioProjectData, isNew = false) => {
+    if (!proj.title.trim()) {
+      showStatus('error', 'Escribe el nombre del proyecto.');
+      return;
     }
-  };
-
-  const handleProjectImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file || !editingProject) return;
+    setSavingId(proj.id);
+    setStatusMessage(null);
     try {
-      const compressed = await compressImageFileToDataUri(file, 1100, 0.8);
-      setEditingProject({ ...editingProject, imageUrl: compressed });
-      showStatus('success', 'Portada del proyecto cargada correctamente.');
+      const cleanSlug =
+        proj.slug
+          .trim()
+          .toLowerCase()
+          .replace(/[^a-z0-9_-]/g, '-')
+          .replace(/-+/g, '-') || `proj-${Date.now()}`;
+
+      const prepared: PortfolioProjectData = {
+        ...proj,
+        id: isNew ? cleanSlug : proj.id,
+        slug: cleanSlug,
+        title: proj.title.trim(),
+        shortSummary: proj.shortSummary.trim() || proj.title.trim(),
+        description:
+          proj.description.trim() || proj.shortSummary.trim() || proj.title.trim(),
+        techStack: proj.techStack.trim() || 'Full-Stack',
+        featuresList: proj.featuresList.trim() || 'Producción activa',
+        webUrl: proj.webUrl.trim(),
+        apkDownloadUrl: proj.apkDownloadUrl.trim(),
+        apkVersion: proj.apkVersion.trim(),
+        apkSizeMb: proj.apkSizeMb.trim(),
+        repoUrl: proj.repoUrl.trim(),
+        releaseYear: proj.releaseYear.trim() || '2026',
+        clientOrRole: proj.clientOrRole.trim() || 'Full-Stack Developer',
+      };
+
+      await onSaveProject(prepared, isNew);
+      if (isNew) {
+        setNewProjectDraft(null);
+      }
+      showStatus('success', `Cambios guardados en "${prepared.title}".`);
     } catch (err) {
-      showStatus('error', err instanceof Error ? err.message : 'Error al procesar imagen.');
+      showStatus(
+        'error',
+        err instanceof Error ? err.message : 'No se pudo guardar el proyecto.'
+      );
+    } finally {
+      setSavingId(null);
     }
   };
 
   const handleProfileSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSaving(true);
+    setSavingId('profile');
     setStatusMessage(null);
     try {
-      const sanitized: PortfolioProfileData = {
+      await onSaveProfile({
         ...profileForm,
-        fullName: profileForm.fullName.trim().slice(0, ValidationLimits.profile.fullName.max),
-        careerTitle: profileForm.careerTitle.trim().slice(0, ValidationLimits.profile.careerTitle.max),
-        roleHeadline: profileForm.roleHeadline.trim().slice(0, ValidationLimits.profile.roleHeadline.max),
-        bio: profileForm.bio.trim().slice(0, ValidationLimits.profile.bio.max),
-        avatarUrl: profileForm.avatarUrl.trim().slice(0, ValidationLimits.profile.avatarUrl.max),
-        location: profileForm.location.trim().slice(0, ValidationLimits.profile.location.max),
-        availabilityLabel: profileForm.availabilityLabel
-          .trim()
-          .slice(0, ValidationLimits.profile.availabilityLabel.max),
-        publicEmail: profileForm.publicEmail.trim().slice(0, ValidationLimits.profile.publicEmail.max),
-        githubUrl: profileForm.githubUrl.trim().slice(0, ValidationLimits.profile.githubUrl.max),
-        linkedinUrl: profileForm.linkedinUrl.trim().slice(0, ValidationLimits.profile.linkedinUrl.max),
-        whatsappUrl: profileForm.whatsappUrl.trim().slice(0, ValidationLimits.profile.whatsappUrl.max),
-        cvUrl: profileForm.cvUrl.trim().slice(0, ValidationLimits.profile.cvUrl.max),
-        specialties: profileForm.specialties.trim().slice(0, ValidationLimits.profile.specialties.max),
-      };
-      await onSaveProfile(sanitized);
-      showStatus('success', 'Perfil profesional actualizado en tiempo real.');
+        fullName: profileForm.fullName.trim() || 'Nilo Rosales',
+        careerTitle: profileForm.careerTitle.trim(),
+        roleHeadline: profileForm.roleHeadline.trim(),
+        bio: profileForm.bio.trim(),
+        location: profileForm.location.trim(),
+        availabilityLabel: profileForm.availabilityLabel.trim(),
+        publicEmail: profileForm.publicEmail.trim(),
+        githubUrl: profileForm.githubUrl.trim(),
+        linkedinUrl: profileForm.linkedinUrl.trim(),
+        whatsappUrl: profileForm.whatsappUrl.trim(),
+        specialties: profileForm.specialties.trim(),
+      });
+      showStatus('success', 'Tu perfil y foto se actualizaron correctamente.');
     } catch (err) {
-      showStatus('error', err instanceof Error ? err.message : 'No se pudo guardar el perfil.');
+      showStatus(
+        'error',
+        err instanceof Error ? err.message : 'Error al guardar el perfil.'
+      );
     } finally {
-      setIsSaving(false);
-    }
-  };
-
-  const handleProjectSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!editingProject) return;
-
-    const cleanSlug = editingProject.slug
-      .trim()
-      .toLowerCase()
-      .replace(/[^a-z0-9_-]/g, '-')
-      .replace(/-+/g, '-')
-      .slice(0, ValidationLimits.project.slug.max);
-
-    const cleanId = (isNewProject ? cleanSlug || `proj-${Date.now()}` : editingProject.id).slice(0, 120);
-
-    if (editingProject.title.trim().length < ValidationLimits.project.title.min) {
-      showStatus('error', 'El título del proyecto debe tener al menos 2 caracteres.');
-      return;
-    }
-    if (editingProject.shortSummary.trim().length < ValidationLimits.project.shortSummary.min) {
-      showStatus('error', 'El resumen corto debe tener al menos 10 caracteres.');
-      return;
-    }
-    if (editingProject.description.trim().length < ValidationLimits.project.description.min) {
-      showStatus('error', 'La descripción completa debe tener al menos 20 caracteres.');
-      return;
-    }
-
-    setIsSaving(true);
-    setStatusMessage(null);
-    try {
-      const sanitizedProject: PortfolioProjectData = {
-        ...editingProject,
-        id: cleanId,
-        slug: cleanSlug || cleanId,
-        title: editingProject.title.trim().slice(0, ValidationLimits.project.title.max),
-        shortSummary: editingProject.shortSummary.trim().slice(0, ValidationLimits.project.shortSummary.max),
-        description: editingProject.description.trim().slice(0, ValidationLimits.project.description.max),
-        techStack: editingProject.techStack.trim().slice(0, ValidationLimits.project.techStack.max),
-        featuresList: editingProject.featuresList.trim().slice(0, ValidationLimits.project.featuresList.max),
-        imageUrl: editingProject.imageUrl.trim().slice(0, ValidationLimits.project.imageUrl.max),
-        webUrl: editingProject.webUrl.trim().slice(0, ValidationLimits.project.webUrl.max),
-        apkDownloadUrl: editingProject.apkDownloadUrl
-          .trim()
-          .slice(0, ValidationLimits.project.apkDownloadUrl.max),
-        apkVersion: editingProject.apkVersion.trim().slice(0, ValidationLimits.project.apkVersion.max),
-        apkSizeMb: editingProject.apkSizeMb.trim().slice(0, ValidationLimits.project.apkSizeMb.max),
-        repoUrl: editingProject.repoUrl.trim().slice(0, ValidationLimits.project.repoUrl.max),
-        releaseYear: editingProject.releaseYear.trim().slice(0, ValidationLimits.project.releaseYear.max),
-        clientOrRole: editingProject.clientOrRole.trim().slice(0, ValidationLimits.project.clientOrRole.max),
-      };
-
-      await onSaveProject(sanitizedProject, isNewProject);
-      setEditingProject(null);
-      setIsNewProject(false);
-      showStatus('success', 'Proyecto guardado correctamente en tu portafolio.');
-    } catch (err) {
-      showStatus('error', err instanceof Error ? err.message : 'Error al guardar el proyecto.');
-    } finally {
-      setIsSaving(false);
+      setSavingId(null);
     }
   };
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/85 backdrop-blur-md overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/90 backdrop-blur-md overflow-y-auto"
       role="dialog"
       aria-modal="true"
-      aria-labelledby="admin-modal-title"
     >
-      <div className="relative w-full max-w-5xl bg-white dark:bg-[#080B14] border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden my-8 shadow-2xl">
-        {/* Top Modal Header */}
-        <div className="flex items-center justify-between gap-4 px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#000000]">
-          <div className="flex items-center gap-3">
+      <div className="relative w-full max-w-4xl bg-[#080B14] border border-white/10 rounded-2xl overflow-hidden my-auto shadow-2xl text-slate-100">
+        {/* Clean Minimalist Header */}
+        <div className="flex items-center justify-between gap-4 px-6 py-4 border-b border-white/10 bg-[#000000]">
+          <div className="flex items-center gap-2.5">
             <ShieldCheck className="w-5 h-5 text-[#06B6D4]" />
-            <h2
-              id="admin-modal-title"
-              className="font-display text-lg font-bold text-slate-900 dark:text-white tracking-tight"
-            >
-              Panel de Administración — Nilo Rosales CMS
-            </h2>
+            <span className="font-display text-base font-bold text-white tracking-tight">
+              Administrador de Portafolio
+            </span>
           </div>
 
           <div className="flex items-center gap-3">
@@ -296,110 +267,130 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
               <button
                 type="button"
                 onClick={onSignOut}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-300 hover:border-rose-500 hover:text-rose-400 transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/10 text-xs text-slate-400 hover:text-rose-400 hover:border-rose-500/40 transition-colors"
               >
                 <LogOut className="w-3.5 h-3.5" />
-                <span>Cerrar Sesión</span>
+                <span>Salir</span>
               </button>
             )}
             <button
               type="button"
               onClick={onClose}
-              className="w-9 h-9 rounded-lg border border-slate-200 dark:border-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors"
-              aria-label="Cerrar panel de administración"
+              className="w-8 h-8 rounded-lg border border-white/10 flex items-center justify-center text-slate-400 hover:text-white transition-colors"
+              aria-label="Cerrar"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        {/* Body */}
-        <div className="p-6 sm:p-8 max-h-[80vh] overflow-y-auto">
+        <div className="p-6 max-h-[82vh] overflow-y-auto space-y-6">
           {!currentUser ? (
-            /* Unauthenticated Login View */
-            <div className="max-w-md mx-auto py-12 text-center space-y-6">
-              <div className="w-16 h-16 rounded-2xl bg-[#06B6D4]/10 border border-[#06B6D4]/30 flex items-center justify-center mx-auto">
-                <ShieldCheck className="w-8 h-8 text-[#06B6D4]" />
+            /* Login Screen */
+            <div className="max-w-sm mx-auto py-12 text-center space-y-6">
+              <div className="w-12 h-12 rounded-xl bg-[#06B6D4]/10 border border-[#06B6D4]/30 flex items-center justify-center mx-auto">
+                <ShieldCheck className="w-6 h-6 text-[#06B6D4]" />
               </div>
               <div className="space-y-2">
-                <h3 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
-                  Acceso Exclusivo de Administrador
+                <h3 className="font-display text-xl font-bold text-white">
+                  Acceso Propietario
                 </h3>
-                <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                  Inicia sesión con tu cuenta autorizada de Google (
-                  <span className="font-mono text-[#06B6D4]">{BOOTSTRAPPED_ADMIN_EMAIL}</span>) para
-                  cambiar tu foto de perfil, editar tu biografía, subir nuevos enlaces de APKs o
-                  administrar tus proyectos web.
+                <p className="text-xs text-slate-400 leading-relaxed">
+                  Conéctate con <span className="text-[#06B6D4] font-mono">{BOOTSTRAPPED_ADMIN_EMAIL}</span> para gestionar tus links de descarga APK, proyectos y foto de perfil.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={onSignInGoogle}
-                className="w-full py-3 px-6 rounded-xl bg-[#06B6D4] text-slate-950 font-semibold text-sm hover:bg-[#06B6D4]/90 transition-colors flex items-center justify-center gap-2"
+                className="w-full py-2.5 px-5 rounded-xl bg-[#06B6D4] text-slate-950 font-semibold text-xs hover:bg-[#06B6D4]/90 transition-colors flex items-center justify-center gap-2"
               >
                 <UserCheck className="w-4 h-4" />
-                <span>Iniciar Sesión con Google</span>
+                <span>Continuar con Google</span>
               </button>
             </div>
           ) : !isAdmin ? (
-            /* Authenticated but not the owner email */
-            <div className="max-w-md mx-auto py-12 text-center space-y-4">
-              <AlertCircle className="w-12 h-12 text-rose-500 mx-auto" />
-              <h3 className="font-display text-xl font-bold text-slate-900 dark:text-white">
-                Cuenta sin permisos de escritura
-              </h3>
-              <p className="text-sm text-slate-600 dark:text-slate-400">
-                Has iniciado sesión como <span className="font-mono">{currentUser.email}</span>. Este
-                portafolio pertenece exclusivamente a <strong>Nilo Rosales</strong> (
-                <span className="font-mono text-[#06B6D4]">{BOOTSTRAPPED_ADMIN_EMAIL}</span>).
+            <div className="max-w-sm mx-auto py-12 text-center space-y-3">
+              <AlertCircle className="w-10 h-10 text-rose-500 mx-auto" />
+              <h3 className="font-display text-lg font-bold text-white">Acceso Restringido</h3>
+              <p className="text-xs text-slate-400">
+                La cuenta <span className="font-mono">{currentUser.email}</span> no tiene permisos de propietario.
               </p>
             </div>
           ) : (
-            /* Verified Admin Dashboard */
             <div className="space-y-6">
-              {/* Sub-navigation Tabs */}
-              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
-                <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-[#000000] rounded-xl border border-slate-200 dark:border-slate-800">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveTab('profile');
-                      setEditingProject(null);
-                    }}
-                    className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 flex items-center gap-2 ${
-                      activeTab === 'profile'
-                        ? 'bg-[#06B6D4] text-slate-950'
-                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                    }`}
-                  >
-                    <UserCheck className="w-4 h-4" />
-                    <span>Mi Perfil & Foto</span>
-                  </button>
+              {/* Simple 2-Tab Bar */}
+              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
+                <div className="flex items-center gap-1 p-1 bg-[#000000] rounded-xl border border-white/10">
                   <button
                     type="button"
                     onClick={() => setActiveTab('projects')}
-                    className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 flex items-center gap-2 ${
+                    className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors flex items-center gap-2 ${
                       activeTab === 'projects'
                         ? 'bg-[#06B6D4] text-slate-950'
-                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                        : 'text-slate-400 hover:text-white'
                     }`}
                   >
                     <FolderGit2 className="w-4 h-4" />
-                    <span>Proyectos, APKs y Webs ({projects.length})</span>
+                    <span>Mis Proyectos & Links APK ({localProjects.length})</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('profile')}
+                    className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors flex items-center gap-2 ${
+                      activeTab === 'profile'
+                        ? 'bg-[#06B6D4] text-slate-950'
+                        : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    <UserCheck className="w-4 h-4" />
+                    <span>Mi Foto & Perfil</span>
                   </button>
                 </div>
 
-                <div className="text-xs font-mono text-slate-500 dark:text-slate-400">
-                  Admin activo: <span className="text-[#06B6D4]">{currentUser.email}</span>
-                </div>
+                {activeTab === 'projects' && (
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        setSavingId('restore');
+                        try {
+                          await onRestoreDefaultProjects();
+                          showStatus('success', 'Proyectos base sincronizados.');
+                        } catch (err) {
+                          showStatus('error', err instanceof Error ? err.message : 'Error');
+                        } finally {
+                          setSavingId(null);
+                        }
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-white/10 text-xs text-slate-300 hover:border-[#06B6D4] transition-colors"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      <span>Restaurar Base</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setNewProjectDraft(
+                          createBlankProject(currentUser.uid, localProjects.length + 1)
+                        )
+                      }
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#06B6D4] text-slate-950 text-xs font-semibold hover:bg-[#06B6D4]/90 transition-colors"
+                    >
+                      <Plus className="w-4 h-4" />
+                      <span>Agregar Proyecto</span>
+                    </button>
+                  </div>
+                )}
               </div>
 
+              {/* Status Banner */}
               {statusMessage && (
                 <div
-                  className={`p-4 rounded-xl border text-xs font-medium flex items-center justify-between gap-3 ${
+                  className={`p-3.5 rounded-xl border text-xs font-medium flex items-center justify-between gap-3 ${
                     statusMessage.type === 'success'
-                      ? 'bg-emerald-950/40 border-emerald-500/40 text-emerald-300'
-                      : 'bg-rose-950/40 border-rose-500/40 text-rose-300'
+                      ? 'bg-emerald-950/50 border-emerald-500/40 text-emerald-300'
+                      : 'bg-rose-950/50 border-rose-500/40 text-rose-300'
                   }`}
                 >
                   <div className="flex items-center gap-2">
@@ -413,176 +404,495 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setStatusMessage(null)}
-                    className="text-xs underline opacity-80 hover:opacity-100"
+                    className="text-xs opacity-75 hover:opacity-100"
                   >
-                    Ocultar
+                    ✕
                   </button>
                 </div>
               )}
 
-              {activeTab === 'profile' ? (
-                /* PROFILE EDITOR FORM */
+              {activeTab === 'projects' ? (
+                <div className="space-y-4">
+                  {/* New Project Form (if active) */}
+                  {newProjectDraft && (
+                    <div className="p-5 rounded-xl bg-[#000000] border border-[#06B6D4]/50 space-y-4">
+                      <div className="flex items-center justify-between">
+                        <h3 className="font-display text-sm font-bold text-[#06B6D4]">
+                          Nuevo Proyecto / APK / Web
+                        </h3>
+                        <button
+                          type="button"
+                          onClick={() => setNewProjectDraft(null)}
+                          className="text-xs text-slate-400 hover:text-white"
+                        >
+                          Cancelar
+                        </button>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <input
+                          type="text"
+                          placeholder="Nombre del Proyecto (ej. Mi App Flutter)"
+                          value={newProjectDraft.title}
+                          onChange={(e) =>
+                            setNewProjectDraft({ ...newProjectDraft, title: e.target.value })
+                          }
+                          className="px-3.5 py-2 rounded-lg bg-[#080B14] border border-white/10 text-xs text-white"
+                        />
+                        <select
+                          value={newProjectDraft.platformType}
+                          onChange={(e) =>
+                            setNewProjectDraft({
+                              ...newProjectDraft,
+                              platformType: e.target.value as PlatformType,
+                            })
+                          }
+                          className="px-3.5 py-2 rounded-lg bg-[#080B14] border border-white/10 text-xs text-white"
+                        >
+                          <option value="Web + APK Móvil">Web + APK Móvil</option>
+                          <option value="App Móvil Flutter + Web">App Móvil Flutter + Web</option>
+                          <option value="Sistema Web + IA">Sistema Web + IA</option>
+                          <option value="Full-Stack Web">Full-Stack Web</option>
+                        </select>
+
+                        <input
+                          type="text"
+                          placeholder="🔗 Link de descarga APK (ej. GitHub Releases .apk)"
+                          value={newProjectDraft.apkDownloadUrl}
+                          onChange={(e) =>
+                            setNewProjectDraft({
+                              ...newProjectDraft,
+                              apkDownloadUrl: e.target.value,
+                            })
+                          }
+                          className="px-3.5 py-2 rounded-lg bg-[#080B14] border border-[#F59E0B]/40 text-xs text-white"
+                        />
+
+                        <input
+                          type="text"
+                          placeholder="🌐 Link de la Web desplegada (https://...)"
+                          value={newProjectDraft.webUrl}
+                          onChange={(e) =>
+                            setNewProjectDraft({ ...newProjectDraft, webUrl: e.target.value })
+                          }
+                          className="px-3.5 py-2 rounded-lg bg-[#080B14] border border-[#06B6D4]/40 text-xs text-white"
+                        />
+
+                        <textarea
+                          rows={2}
+                          placeholder="Resumen corto del proyecto..."
+                          value={newProjectDraft.shortSummary}
+                          onChange={(e) =>
+                            setNewProjectDraft({
+                              ...newProjectDraft,
+                              shortSummary: e.target.value,
+                              description: e.target.value,
+                            })
+                          }
+                          className="sm:col-span-2 px-3.5 py-2 rounded-lg bg-[#080B14] border border-white/10 text-xs text-white"
+                        />
+
+                        <input
+                          type="text"
+                          placeholder="Tecnologías (ej. Flutter · Next.js · Supabase)"
+                          value={newProjectDraft.techStack}
+                          onChange={(e) =>
+                            setNewProjectDraft({ ...newProjectDraft, techStack: e.target.value })
+                          }
+                          className="px-3.5 py-2 rounded-lg bg-[#080B14] border border-white/10 text-xs text-white font-mono"
+                        />
+
+                        <label className="px-3.5 py-2 rounded-lg bg-white/5 border border-white/10 text-xs text-slate-300 hover:border-[#06B6D4] cursor-pointer flex items-center justify-center gap-2">
+                          <Upload className="w-3.5 h-3.5 text-[#06B6D4]" />
+                          <span>Subir Imagen de Portada</span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={async (e) => {
+                              const file = e.target.files?.[0];
+                              if (!file) return;
+                              const dataUri = await compressImageFileToDataUri(file, 1000, 0.8);
+                              setNewProjectDraft({ ...newProjectDraft, imageUrl: dataUri });
+                            }}
+                            className="hidden"
+                          />
+                        </label>
+                      </div>
+
+                      <div className="flex justify-end">
+                        <button
+                          type="button"
+                          disabled={savingId === newProjectDraft.id}
+                          onClick={() => handleSaveSingleProject(newProjectDraft, true)}
+                          className="px-5 py-2 rounded-lg bg-[#06B6D4] text-slate-950 font-semibold text-xs hover:bg-[#06B6D4]/90"
+                        >
+                          {savingId === newProjectDraft.id ? 'Guardando...' : 'Publicar Proyecto'}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Direct Project Cards with Inline APK Link & Web Link Inputs */}
+                  <div className="space-y-3">
+                    {localProjects.map((proj) => {
+                      const isExpanded = expandedProjectId === proj.id;
+                      const isSavingThis = savingId === proj.id;
+
+                      return (
+                        <div
+                          key={proj.id}
+                          className="p-4 sm:p-5 rounded-xl bg-[#000000] border border-white/10 space-y-4"
+                        >
+                          {/* Top Row: Thumbnail + Title + Quick Save */}
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div className="flex items-center gap-3.5">
+                              <div className="w-16 h-11 rounded-lg overflow-hidden bg-slate-900 border border-white/10 shrink-0">
+                                <ResilientImage
+                                  src={proj.imageUrl}
+                                  alt={proj.title}
+                                  className="w-full h-full object-cover"
+                                />
+                              </div>
+                              <div>
+                                <h4 className="font-display font-bold text-sm text-white">
+                                  {proj.title}
+                                </h4>
+                                <p className="text-xs text-slate-400 font-mono">
+                                  {proj.platformType}
+                                </p>
+                              </div>
+                            </div>
+
+                            <div className="flex items-center gap-2 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setExpandedProjectId(isExpanded ? null : proj.id)
+                                }
+                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-white/10 text-xs text-slate-300 hover:text-white hover:border-white/30 transition-colors"
+                              >
+                                <span>{isExpanded ? 'Menos campos' : 'Editar texto / foto'}</span>
+                                {isExpanded ? (
+                                  <ChevronUp className="w-3.5 h-3.5" />
+                                ) : (
+                                  <ChevronDown className="w-3.5 h-3.5" />
+                                )}
+                              </button>
+
+                              <button
+                                type="button"
+                                disabled={isSavingThis}
+                                onClick={() => handleSaveSingleProject(proj, false)}
+                                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-[#06B6D4] text-slate-950 font-semibold text-xs hover:bg-[#06B6D4]/90 transition-colors disabled:opacity-50"
+                              >
+                                <Save className="w-3.5 h-3.5" />
+                                <span>{isSavingThis ? 'Guardando...' : 'Guardar'}</span>
+                              </button>
+
+                              {confirmDeleteId === proj.id ? (
+                                <button
+                                  type="button"
+                                  onClick={async () => {
+                                    await onDeleteProject(proj.id);
+                                    setConfirmDeleteId(null);
+                                    showStatus('success', 'Proyecto eliminado.');
+                                  }}
+                                  className="px-2.5 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold"
+                                >
+                                  Confirmar
+                                </button>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmDeleteId(proj.id)}
+                                  className="p-1.5 rounded-lg border border-white/10 text-slate-500 hover:text-rose-400 hover:border-rose-500/40 transition-colors"
+                                  title="Eliminar proyecto"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              )}
+                            </div>
+                          </div>
+
+                          {/* ALWAYS VISIBLE: Direct APK Download Link & Web Link Inputs */}
+                          <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 pt-2 border-t border-white/5">
+                            <div className="sm:col-span-5">
+                              <label className="flex items-center gap-1.5 text-[11px] font-mono text-[#F59E0B] mb-1">
+                                <Download className="w-3 h-3" />
+                                <span>Link de Descarga APK (GitHub / Directo)</span>
+                              </label>
+                              <input
+                                type="text"
+                                value={proj.apkDownloadUrl}
+                                onChange={(e) =>
+                                  updateLocalProjectField(
+                                    proj.id,
+                                    'apkDownloadUrl',
+                                    e.target.value
+                                  )
+                                }
+                                placeholder="https://github.com/.../releases/download/.../app.apk"
+                                className="w-full px-3 py-2 rounded-lg bg-[#080B14] border border-white/10 focus:border-[#F59E0B] focus:outline-none text-xs text-white font-mono"
+                              />
+                            </div>
+
+                            <div className="sm:col-span-4">
+                              <label className="flex items-center gap-1.5 text-[11px] font-mono text-[#06B6D4] mb-1">
+                                <Globe className="w-3 h-3" />
+                                <span>Link de la Web / Demo</span>
+                              </label>
+                              <input
+                                type="text"
+                                value={proj.webUrl}
+                                onChange={(e) =>
+                                  updateLocalProjectField(proj.id, 'webUrl', e.target.value)
+                                }
+                                placeholder="https://..."
+                                className="w-full px-3 py-2 rounded-lg bg-[#080B14] border border-white/10 focus:border-[#06B6D4] focus:outline-none text-xs text-white font-mono"
+                              />
+                            </div>
+
+                            <div className="sm:col-span-3 grid grid-cols-2 gap-2">
+                              <div>
+                                <label className="block text-[11px] font-mono text-slate-400 mb-1">
+                                  Versión APK
+                                </label>
+                                <input
+                                  type="text"
+                                  value={proj.apkVersion}
+                                  onChange={(e) =>
+                                    updateLocalProjectField(proj.id, 'apkVersion', e.target.value)
+                                  }
+                                  placeholder="v1.0"
+                                  className="w-full px-2.5 py-2 rounded-lg bg-[#080B14] border border-white/10 text-xs text-white font-mono"
+                                />
+                              </div>
+                              <div>
+                                <label className="block text-[11px] font-mono text-slate-400 mb-1">
+                                  Peso MB
+                                </label>
+                                <input
+                                  type="text"
+                                  value={proj.apkSizeMb}
+                                  onChange={(e) =>
+                                    updateLocalProjectField(proj.id, 'apkSizeMb', e.target.value)
+                                  }
+                                  placeholder="50 MB"
+                                  className="w-full px-2.5 py-2 rounded-lg bg-[#080B14] border border-white/10 text-xs text-white font-mono"
+                                />
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* EXPANDABLE DETAILS: Title, Summary, Description, Tech Stack, Image */}
+                          {isExpanded && (
+                            <div className="pt-4 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                              <div>
+                                <label className="block text-xs text-slate-400 mb-1">
+                                  Título del Proyecto
+                                </label>
+                                <input
+                                  type="text"
+                                  value={proj.title}
+                                  onChange={(e) =>
+                                    updateLocalProjectField(proj.id, 'title', e.target.value)
+                                  }
+                                  className="w-full px-3 py-2 rounded-lg bg-[#080B14] border border-white/10 text-xs text-white"
+                                />
+                              </div>
+
+                              <div>
+                                <label className="block text-xs text-slate-400 mb-1">
+                                  Tecnologías (separadas por ·)
+                                </label>
+                                <input
+                                  type="text"
+                                  value={proj.techStack}
+                                  onChange={(e) =>
+                                    updateLocalProjectField(proj.id, 'techStack', e.target.value)
+                                  }
+                                  className="w-full px-3 py-2 rounded-lg bg-[#080B14] border border-white/10 text-xs text-white font-mono"
+                                />
+                              </div>
+
+                              <div className="sm:col-span-2">
+                                <label className="block text-xs text-slate-400 mb-1">
+                                  Resumen Corto (visible en la tarjeta)
+                                </label>
+                                <input
+                                  type="text"
+                                  value={proj.shortSummary}
+                                  onChange={(e) =>
+                                    updateLocalProjectField(
+                                      proj.id,
+                                      'shortSummary',
+                                      e.target.value
+                                    )
+                                  }
+                                  className="w-full px-3 py-2 rounded-lg bg-[#080B14] border border-white/10 text-xs text-white"
+                                />
+                              </div>
+
+                              <div className="sm:col-span-2">
+                                <label className="block text-xs text-slate-400 mb-1">
+                                  Descripción Completa
+                                </label>
+                                <textarea
+                                  rows={3}
+                                  value={proj.description}
+                                  onChange={(e) =>
+                                    updateLocalProjectField(
+                                      proj.id,
+                                      'description',
+                                      e.target.value
+                                    )
+                                  }
+                                  className="w-full px-3 py-2 rounded-lg bg-[#080B14] border border-white/10 text-xs text-white"
+                                />
+                              </div>
+
+                              <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-3 pt-1">
+                                <label className="px-3.5 py-2 rounded-lg bg-white/5 border border-white/10 text-xs text-slate-300 hover:border-[#06B6D4] cursor-pointer inline-flex items-center gap-2">
+                                  <Upload className="w-3.5 h-3.5 text-[#06B6D4]" />
+                                  <span>Cambiar Imagen de Portada</span>
+                                  <input
+                                    type="file"
+                                    accept="image/*"
+                                    onChange={async (e) => {
+                                      const file = e.target.files?.[0];
+                                      if (!file) return;
+                                      const dataUri = await compressImageFileToDataUri(
+                                        file,
+                                        1000,
+                                        0.8
+                                      );
+                                      updateLocalProjectField(proj.id, 'imageUrl', dataUri);
+                                      showStatus(
+                                        'success',
+                                        'Imagen cargada. Pulsa "Guardar" en la tarjeta.'
+                                      );
+                                    }}
+                                    className="hidden"
+                                  />
+                                </label>
+
+                                <button
+                                  type="button"
+                                  onClick={() => handleSaveSingleProject(proj, false)}
+                                  className="px-5 py-2 rounded-lg bg-[#06B6D4] text-slate-950 font-semibold text-xs"
+                                >
+                                  Guardar Cambios del Proyecto
+                                </button>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : (
+                /* CLEAN PROFILE EDITOR */
                 <form onSubmit={handleProfileSubmit} className="space-y-6">
-                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-                    {/* Avatar Upload Column */}
-                    <div className="p-5 rounded-xl bg-slate-50 dark:bg-[#000000] border border-slate-200 dark:border-slate-800 space-y-4">
-                      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                        Foto de Perfil Profesional
-                      </label>
-                      <div className="aspect-square w-40 mx-auto rounded-2xl overflow-hidden border border-slate-300 dark:border-slate-700 bg-slate-900">
+                  <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+                    <div className="md:col-span-4 p-4 rounded-xl bg-[#000000] border border-white/10 space-y-3 text-center">
+                      <div className="w-32 h-32 mx-auto rounded-2xl overflow-hidden border border-white/10 bg-slate-900">
                         <ResilientImage
                           src={profileForm.avatarUrl}
                           alt={profileForm.fullName}
                           className="w-full h-full object-cover"
                         />
                       </div>
-
-                      <div className="space-y-2">
-                        <label className="w-full py-2.5 px-4 rounded-lg bg-[#06B6D4]/15 border border-[#06B6D4]/40 text-[#06B6D4] hover:bg-[#06B6D4]/25 text-xs font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer">
-                          <Upload className="w-4 h-4" />
-                          <span>Subir Foto desde Dispositivo</span>
-                          <input
-                            type="file"
-                            accept="image/*"
-                            onChange={handleProfilePhotoUpload}
-                            className="hidden"
-                          />
-                        </label>
+                      <label className="w-full py-2 px-3 rounded-lg bg-[#06B6D4]/15 border border-[#06B6D4]/40 text-[#06B6D4] hover:bg-[#06B6D4]/25 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer">
+                        <Upload className="w-3.5 h-3.5" />
+                        <span>Subir Nueva Foto</span>
                         <input
-                          type="text"
-                          value={profileForm.avatarUrl}
-                          onChange={(e) =>
-                            setProfileForm({ ...profileForm, avatarUrl: e.target.value })
-                          }
-                          placeholder="O pega la URL de tu foto..."
-                          className="w-full px-3 py-2 rounded-lg bg-white dark:bg-[#080B14] border border-slate-300 dark:border-slate-800 text-xs text-slate-900 dark:text-slate-100"
+                          type="file"
+                          accept="image/*"
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            if (!file) return;
+                            const compressed = await compressImageFileToDataUri(file, 720, 0.82);
+                            setProfileForm({ ...profileForm, avatarUrl: compressed });
+                            showStatus('success', 'Foto lista. Haz clic en Guardar Perfil.');
+                          }}
+                          className="hidden"
                         />
-                      </div>
+                      </label>
                     </div>
 
-                    {/* Text Details Column */}
-                    <div className="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="md:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                       <div>
-                        <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                          Nombre Completo
-                        </label>
+                        <label className="block text-xs text-slate-400 mb-1">Nombre</label>
                         <input
                           type="text"
-                          required
                           value={profileForm.fullName}
                           onChange={(e) =>
                             setProfileForm({ ...profileForm, fullName: e.target.value })
                           }
-                          className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 dark:bg-[#000000] border border-slate-300 dark:border-slate-800 text-sm text-slate-900 dark:text-white"
+                          className="w-full px-3 py-2 rounded-lg bg-[#000000] border border-white/10 text-xs text-white"
                         />
                       </div>
 
                       <div>
-                        <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                          Carrera Profesional / Especialidad
+                        <label className="block text-xs text-slate-400 mb-1">
+                          Especialidad / Carrera
                         </label>
                         <input
                           type="text"
-                          required
                           value={profileForm.careerTitle}
                           onChange={(e) =>
                             setProfileForm({ ...profileForm, careerTitle: e.target.value })
                           }
-                          className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 dark:bg-[#000000] border border-slate-300 dark:border-slate-800 text-sm text-slate-900 dark:text-white"
+                          className="w-full px-3 py-2 rounded-lg bg-[#000000] border border-white/10 text-xs text-white"
                         />
                       </div>
 
                       <div className="sm:col-span-2">
-                        <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                          Titular Principal (Hero Headline)
-                        </label>
-                        <input
-                          type="text"
-                          required
-                          value={profileForm.roleHeadline}
-                          onChange={(e) =>
-                            setProfileForm({ ...profileForm, roleHeadline: e.target.value })
-                          }
-                          className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 dark:bg-[#000000] border border-slate-300 dark:border-slate-800 text-sm text-slate-900 dark:text-white"
-                        />
-                      </div>
-
-                      <div className="sm:col-span-2">
-                        <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                          Biografía y Perfil Profesional
+                        <label className="block text-xs text-slate-400 mb-1">
+                          Descripción Profesional (Bio)
                         </label>
                         <textarea
-                          rows={4}
-                          required
+                          rows={3}
                           value={profileForm.bio}
-                          onChange={(e) => setProfileForm({ ...profileForm, bio: e.target.value })}
-                          className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 dark:bg-[#000000] border border-slate-300 dark:border-slate-800 text-sm text-slate-900 dark:text-white"
+                          onChange={(e) =>
+                            setProfileForm({ ...profileForm, bio: e.target.value })
+                          }
+                          className="w-full px-3 py-2 rounded-lg bg-[#000000] border border-white/10 text-xs text-white"
                         />
                       </div>
 
                       <div className="sm:col-span-2">
-                        <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                          Especialidades Técnicas (separadas por ·)
+                        <label className="block text-xs text-slate-400 mb-1">
+                          Stack Principal (separado por ·)
                         </label>
                         <input
                           type="text"
-                          required
                           value={profileForm.specialties}
                           onChange={(e) =>
                             setProfileForm({ ...profileForm, specialties: e.target.value })
                           }
-                          className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 dark:bg-[#000000] border border-slate-300 dark:border-slate-800 text-sm text-slate-900 dark:text-white font-mono"
+                          className="w-full px-3 py-2 rounded-lg bg-[#000000] border border-white/10 text-xs text-white font-mono"
                         />
                       </div>
 
                       <div>
-                        <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                          Ubicación y Modalidad
-                        </label>
-                        <input
-                          type="text"
-                          required
-                          value={profileForm.location}
-                          onChange={(e) =>
-                            setProfileForm({ ...profileForm, location: e.target.value })
-                          }
-                          className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 dark:bg-[#000000] border border-slate-300 dark:border-slate-800 text-sm text-slate-900 dark:text-white"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                          Estado de Disponibilidad
-                        </label>
-                        <input
-                          type="text"
-                          required
-                          value={profileForm.availabilityLabel}
-                          onChange={(e) =>
-                            setProfileForm({ ...profileForm, availabilityLabel: e.target.value })
-                          }
-                          className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 dark:bg-[#000000] border border-slate-300 dark:border-slate-800 text-sm text-slate-900 dark:text-white"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                          Correo de Contacto Público
+                        <label className="block text-xs text-slate-400 mb-1">
+                          Correo de Contacto
                         </label>
                         <input
                           type="email"
-                          required
                           value={profileForm.publicEmail}
                           onChange={(e) =>
                             setProfileForm({ ...profileForm, publicEmail: e.target.value })
                           }
-                          className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 dark:bg-[#000000] border border-slate-300 dark:border-slate-800 text-sm text-slate-900 dark:text-white"
+                          className="w-full px-3 py-2 rounded-lg bg-[#000000] border border-white/10 text-xs text-white"
                         />
                       </div>
 
                       <div>
-                        <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                          Enlace WhatsApp Directo
+                        <label className="block text-xs text-slate-400 mb-1">
+                          Link de WhatsApp
                         </label>
                         <input
                           type="text"
@@ -590,512 +900,49 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                           onChange={(e) =>
                             setProfileForm({ ...profileForm, whatsappUrl: e.target.value })
                           }
-                          className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 dark:bg-[#000000] border border-slate-300 dark:border-slate-800 text-sm text-slate-900 dark:text-white"
+                          className="w-full px-3 py-2 rounded-lg bg-[#000000] border border-white/10 text-xs text-white"
                         />
                       </div>
 
                       <div>
-                        <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                          GitHub URL
-                        </label>
+                        <label className="block text-xs text-slate-400 mb-1">GitHub URL</label>
                         <input
                           type="text"
                           value={profileForm.githubUrl}
                           onChange={(e) =>
                             setProfileForm({ ...profileForm, githubUrl: e.target.value })
                           }
-                          className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 dark:bg-[#000000] border border-slate-300 dark:border-slate-800 text-sm text-slate-900 dark:text-white"
+                          className="w-full px-3 py-2 rounded-lg bg-[#000000] border border-white/10 text-xs text-white"
                         />
                       </div>
 
                       <div>
-                        <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                          LinkedIn URL
-                        </label>
+                        <label className="block text-xs text-slate-400 mb-1">LinkedIn URL</label>
                         <input
                           type="text"
                           value={profileForm.linkedinUrl}
                           onChange={(e) =>
                             setProfileForm({ ...profileForm, linkedinUrl: e.target.value })
                           }
-                          className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 dark:bg-[#000000] border border-slate-300 dark:border-slate-800 text-sm text-slate-900 dark:text-white"
+                          className="w-full px-3 py-2 rounded-lg bg-[#000000] border border-white/10 text-xs text-white"
                         />
                       </div>
                     </div>
                   </div>
 
-                  <div className="flex justify-end pt-4 border-t border-slate-200 dark:border-slate-800">
+                  <div className="flex justify-end pt-3 border-t border-white/10">
                     <button
                       type="submit"
-                      disabled={isSaving}
-                      className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#06B6D4] text-slate-950 font-semibold text-xs hover:bg-[#06B6D4]/90 transition-colors disabled:opacity-50"
+                      disabled={savingId === 'profile'}
+                      className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#06B6D4] text-slate-950 font-semibold text-xs hover:bg-[#06B6D4]/90 transition-colors"
                     >
                       <Save className="w-4 h-4" />
-                      <span>{isSaving ? 'Guardando cambios...' : 'Guardar Perfil Profesional'}</span>
+                      <span>
+                        {savingId === 'profile' ? 'Guardando...' : 'Guardar Perfil'}
+                      </span>
                     </button>
                   </div>
                 </form>
-              ) : editingProject ? (
-                /* PROJECT CREATE / EDIT FORM */
-                <form onSubmit={handleProjectSubmit} className="space-y-6">
-                  <div className="flex items-center justify-between">
-                    <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">
-                      {isNewProject ? 'Agregar Nuevo Proyecto / APK / Web' : `Editando: ${editingProject.title}`}
-                    </h3>
-                    <button
-                      type="button"
-                      onClick={() => setEditingProject(null)}
-                      className="text-xs font-medium text-slate-500 hover:text-slate-900 dark:hover:text-white"
-                    >
-                      Volver a la lista
-                    </button>
-                  </div>
-
-                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    {/* Project Image Upload */}
-                    <div className="p-5 rounded-xl bg-slate-50 dark:bg-[#000000] border border-slate-200 dark:border-slate-800 space-y-4">
-                      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                        Imagen / Captura del Proyecto
-                      </label>
-                      <div className="aspect-video w-full rounded-xl overflow-hidden border border-slate-300 dark:border-slate-700 bg-slate-900">
-                        <ResilientImage
-                          src={editingProject.imageUrl}
-                          alt={editingProject.title || 'Vista previa'}
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                      <label className="w-full py-2.5 px-4 rounded-lg bg-[#06B6D4]/15 border border-[#06B6D4]/40 text-[#06B6D4] hover:bg-[#06B6D4]/25 text-xs font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer">
-                        <Upload className="w-4 h-4" />
-                        <span>Subir Captura desde PC/Móvil</span>
-                        <input
-                          type="file"
-                          accept="image/*"
-                          onChange={handleProjectImageUpload}
-                          className="hidden"
-                        />
-                      </label>
-                      <input
-                        type="text"
-                        value={editingProject.imageUrl}
-                        onChange={(e) =>
-                          setEditingProject({ ...editingProject, imageUrl: e.target.value })
-                        }
-                        placeholder="URL o ruta de imagen..."
-                        className="w-full px-3 py-2 rounded-lg bg-white dark:bg-[#080B14] border border-slate-300 dark:border-slate-800 text-xs text-slate-900 dark:text-slate-100"
-                      />
-
-                      <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-3">
-                        <label className="flex items-center gap-2.5 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer">
-                          <input
-                            type="checkbox"
-                            checked={editingProject.featured}
-                            onChange={(e) =>
-                              setEditingProject({ ...editingProject, featured: e.target.checked })
-                            }
-                            className="rounded border-slate-700 text-[#06B6D4]"
-                          />
-                          <span>Destacar en tamaño ancho (Bento 2 columnas)</span>
-                        </label>
-
-                        <label className="flex items-center gap-2.5 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer">
-                          <input
-                            type="checkbox"
-                            checked={editingProject.isPublic}
-                            onChange={(e) =>
-                              setEditingProject({ ...editingProject, isPublic: e.target.checked })
-                            }
-                            className="rounded border-slate-700 text-[#06B6D4]"
-                          />
-                          <span>Visible públicamente en el portafolio</span>
-                        </label>
-                      </div>
-                    </div>
-
-                    {/* Project Fields */}
-                    <div className="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div className="sm:col-span-2">
-                        <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                          Título del Proyecto
-                        </label>
-                        <input
-                          type="text"
-                          required
-                          value={editingProject.title}
-                          onChange={(e) =>
-                            setEditingProject({
-                              ...editingProject,
-                              title: e.target.value,
-                              slug: isNewProject
-                                ? e.target.value
-                                    .toLowerCase()
-                                    .replace(/[^a-z0-9_-]/g, '-')
-                                    .replace(/-+/g, '-')
-                                : editingProject.slug,
-                            })
-                          }
-                          placeholder="Ej: NilView — Plataforma de Streaming..."
-                          className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 dark:bg-[#000000] border border-slate-300 dark:border-slate-800 text-sm text-slate-900 dark:text-white"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                          Categoría
-                        </label>
-                        <select
-                          value={editingProject.category}
-                          onChange={(e) =>
-                            setEditingProject({
-                              ...editingProject,
-                              category: e.target.value as ProjectCategory,
-                            })
-                          }
-                          className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 dark:bg-[#000000] border border-slate-300 dark:border-slate-800 text-sm text-slate-900 dark:text-white"
-                        >
-                          <option value="social_media">Red Social & Watch-Party</option>
-                          <option value="biometric_ai">IA Biométrica & Reconocimiento Facial</option>
-                          <option value="realtime_chat">Mensajería en Tiempo Real & IA</option>
-                          <option value="streaming_mobile">Streaming Mobile Flutter & Web</option>
-                          <option value="fullstack_web">Sistema Full-Stack Web</option>
-                        </select>
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                          Tipo de Plataforma
-                        </label>
-                        <select
-                          value={editingProject.platformType}
-                          onChange={(e) =>
-                            setEditingProject({
-                              ...editingProject,
-                              platformType: e.target.value as PlatformType,
-                            })
-                          }
-                          className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 dark:bg-[#000000] border border-slate-300 dark:border-slate-800 text-sm text-slate-900 dark:text-white"
-                        >
-                          <option value="Web + APK Móvil">Web + APK Móvil</option>
-                          <option value="Sistema Web + IA">Sistema Web + IA</option>
-                          <option value="App Móvil Flutter + Web">App Móvil Flutter + Web</option>
-                          <option value="Full-Stack Web">Full-Stack Web</option>
-                        </select>
-                      </div>
-
-                      <div className="sm:col-span-2">
-                        <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                          Resumen Corto (Tarjeta Bento)
-                        </label>
-                        <input
-                          type="text"
-                          required
-                          value={editingProject.shortSummary}
-                          onChange={(e) =>
-                            setEditingProject({ ...editingProject, shortSummary: e.target.value })
-                          }
-                          className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 dark:bg-[#000000] border border-slate-300 dark:border-slate-800 text-sm text-slate-900 dark:text-white"
-                        />
-                      </div>
-
-                      <div className="sm:col-span-2">
-                        <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                          Descripción Completa y Arquitectura
-                        </label>
-                        <textarea
-                          rows={4}
-                          required
-                          value={editingProject.description}
-                          onChange={(e) =>
-                            setEditingProject({ ...editingProject, description: e.target.value })
-                          }
-                          className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 dark:bg-[#000000] border border-slate-300 dark:border-slate-800 text-sm text-slate-900 dark:text-white"
-                        />
-                      </div>
-
-                      <div className="sm:col-span-2">
-                        <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                          Tecnologías Usadas (separadas por ·)
-                        </label>
-                        <input
-                          type="text"
-                          required
-                          value={editingProject.techStack}
-                          onChange={(e) =>
-                            setEditingProject({ ...editingProject, techStack: e.target.value })
-                          }
-                          className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 dark:bg-[#000000] border border-slate-300 dark:border-slate-800 text-sm text-slate-900 dark:text-white font-mono"
-                        />
-                      </div>
-
-                      <div className="sm:col-span-2">
-                        <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                          Funcionalidades Clave (separadas por | )
-                        </label>
-                        <textarea
-                          rows={2}
-                          required
-                          value={editingProject.featuresList}
-                          onChange={(e) =>
-                            setEditingProject({ ...editingProject, featuresList: e.target.value })
-                          }
-                          className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 dark:bg-[#000000] border border-slate-300 dark:border-slate-800 text-xs text-slate-900 dark:text-white font-mono"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                          URL de la App Web Desplegada
-                        </label>
-                        <input
-                          type="text"
-                          value={editingProject.webUrl}
-                          onChange={(e) =>
-                            setEditingProject({ ...editingProject, webUrl: e.target.value })
-                          }
-                          placeholder="https://..."
-                          className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 dark:bg-[#000000] border border-slate-300 dark:border-slate-800 text-sm text-slate-900 dark:text-white"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                          URL de Descarga Directa APK
-                        </label>
-                        <input
-                          type="text"
-                          value={editingProject.apkDownloadUrl}
-                          onChange={(e) =>
-                            setEditingProject({ ...editingProject, apkDownloadUrl: e.target.value })
-                          }
-                          placeholder="https://.../app-release.apk"
-                          className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 dark:bg-[#000000] border border-slate-300 dark:border-slate-800 text-sm text-slate-900 dark:text-white"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                          Versión del APK / Release
-                        </label>
-                        <input
-                          type="text"
-                          value={editingProject.apkVersion}
-                          onChange={(e) =>
-                            setEditingProject({ ...editingProject, apkVersion: e.target.value })
-                          }
-                          placeholder="v2.4.0-release"
-                          className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 dark:bg-[#000000] border border-slate-300 dark:border-slate-800 text-sm text-slate-900 dark:text-white font-mono"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                          Tamaño del APK (MB)
-                        </label>
-                        <input
-                          type="text"
-                          value={editingProject.apkSizeMb}
-                          onChange={(e) =>
-                            setEditingProject({ ...editingProject, apkSizeMb: e.target.value })
-                          }
-                          placeholder="52.8 MB"
-                          className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 dark:bg-[#000000] border border-slate-300 dark:border-slate-800 text-sm text-slate-900 dark:text-white font-mono"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                          Rol / Tipo de Cliente
-                        </label>
-                        <input
-                          type="text"
-                          required
-                          value={editingProject.clientOrRole}
-                          onChange={(e) =>
-                            setEditingProject({ ...editingProject, clientOrRole: e.target.value })
-                          }
-                          className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 dark:bg-[#000000] border border-slate-300 dark:border-slate-800 text-sm text-slate-900 dark:text-white"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                          Año / Periodo y Orden
-                        </label>
-                        <div className="flex gap-2">
-                          <input
-                            type="text"
-                            required
-                            value={editingProject.releaseYear}
-                            onChange={(e) =>
-                              setEditingProject({ ...editingProject, releaseYear: e.target.value })
-                            }
-                            className="w-2/3 px-3.5 py-2.5 rounded-lg bg-slate-50 dark:bg-[#000000] border border-slate-300 dark:border-slate-800 text-sm text-slate-900 dark:text-white"
-                          />
-                          <input
-                            type="number"
-                            value={editingProject.displayOrder}
-                            onChange={(e) =>
-                              setEditingProject({
-                                ...editingProject,
-                                displayOrder: Number(e.target.value) || 1,
-                              })
-                            }
-                            className="w-1/3 px-3 py-2.5 rounded-lg bg-slate-50 dark:bg-[#000000] border border-slate-300 dark:border-slate-800 text-sm text-slate-900 dark:text-white font-mono"
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
-                    <button
-                      type="button"
-                      onClick={() => setEditingProject(null)}
-                      className="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-300"
-                    >
-                      Cancelar
-                    </button>
-                    <button
-                      type="submit"
-                      disabled={isSaving}
-                      className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#06B6D4] text-slate-950 font-semibold text-xs hover:bg-[#06B6D4]/90 transition-colors disabled:opacity-50"
-                    >
-                      <Save className="w-4 h-4" />
-                      <span>{isSaving ? 'Guardando...' : 'Guardar Proyecto'}</span>
-                    </button>
-                  </div>
-                </form>
-              ) : (
-                /* PROJECTS LIST IN ADMIN */
-                <div className="space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <p className="text-xs text-slate-600 dark:text-slate-400">
-                      Administra tus proyectos freelance, enlaces de descarga de APKs y despliegues web.
-                    </p>
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          setIsSaving(true);
-                          try {
-                            await onRestoreDefaultProjects();
-                            showStatus('success', 'Proyectos base sincronizados correctamente.');
-                          } catch (err) {
-                            showStatus(
-                              'error',
-                              err instanceof Error ? err.message : 'Error al sincronizar.'
-                            );
-                          } finally {
-                            setIsSaving(false);
-                          }
-                        }}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-300 hover:border-[#06B6D4] transition-colors whitespace-nowrap shrink-0"
-                      >
-                        <RotateCcw className="w-3.5 h-3.5" />
-                        <span>Sincronizar 4 Proyectos Base</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setIsNewProject(true);
-                          setEditingProject(
-                            createBlankProject(currentUser.uid, projects.length + 1)
-                          );
-                        }}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#06B6D4] text-slate-950 text-xs font-semibold hover:bg-[#06B6D4]/90 transition-colors whitespace-nowrap shrink-0"
-                      >
-                        <Plus className="w-4 h-4" />
-                        <span>Nuevo Proyecto / APK</span>
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="divide-y divide-slate-200 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
-                    {projects.map((proj) => (
-                      <div
-                        key={proj.id}
-                        className="p-4 bg-white dark:bg-[#000000] flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-slate-50 dark:hover:bg-slate-950 transition-colors"
-                      >
-                        <div className="flex items-center gap-4">
-                          <div className="w-20 h-14 rounded-lg overflow-hidden bg-slate-900 shrink-0 border border-slate-800">
-                            <ResilientImage
-                              src={proj.imageUrl}
-                              alt={proj.title}
-                              className="w-full h-full object-cover"
-                            />
-                          </div>
-                          <div>
-                            <div className="flex items-center gap-2 text-xs text-[#06B6D4]">
-                              <span>{proj.platformType}</span>
-                              <span aria-hidden="true">·</span>
-                              <span className="font-mono text-slate-400">
-                                {proj.apkVersion || proj.releaseYear}
-                              </span>
-                              {!proj.isPublic && (
-                                <>
-                                  <span aria-hidden="true">·</span>
-                                  <span className="text-[#F59E0B]">Oculto (Borrador)</span>
-                                </>
-                              )}
-                            </div>
-                            <h4 className="font-display font-semibold text-sm text-slate-900 dark:text-white">
-                              {proj.title}
-                            </h4>
-                            <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-1">
-                              {proj.shortSummary}
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-2 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setIsNewProject(false);
-                              setEditingProject(proj);
-                            }}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-[#06B6D4] hover:text-[#06B6D4] transition-colors"
-                          >
-                            <Edit3 className="w-3.5 h-3.5" />
-                            <span>Editar</span>
-                          </button>
-
-                          {confirmDeleteId === proj.id ? (
-                            <div className="flex items-center gap-1.5">
-                              <button
-                                type="button"
-                                onClick={async () => {
-                                  await onDeleteProject(proj.id);
-                                  setConfirmDeleteId(null);
-                                  showStatus('success', 'Proyecto eliminado del portafolio.');
-                                }}
-                                className="px-2.5 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold hover:bg-rose-500"
-                              >
-                                Confirmar
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setConfirmDeleteId(null)}
-                                className="px-2 py-1.5 text-xs text-slate-400 hover:text-white"
-                              >
-                                No
-                              </button>
-                            </div>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => setConfirmDeleteId(proj.id)}
-                              className="p-1.5 rounded-lg border border-slate-300 dark:border-slate-800 text-slate-400 hover:border-rose-500 hover:text-rose-400 transition-colors"
-                              aria-label={`Eliminar ${proj.title}`}
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
               )}
             </div>
           )}

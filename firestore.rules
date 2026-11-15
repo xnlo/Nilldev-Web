@@ -62,21 +62,21 @@ service cloud.firestore {
           'linkedinUrl', 'whatsappUrl', 'cvUrl', 'specialties',
           'isPublic', 'ownerUid', 'createdAt', 'updatedAt'
         ]) &&
-        data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 100 &&
-        data.careerTitle is string && data.careerTitle.size() >= 2 && data.careerTitle.size() <= 160 &&
-        data.roleHeadline is string && data.roleHeadline.size() >= 2 && data.roleHeadline.size() <= 200 &&
-        data.bio is string && data.bio.size() >= 10 && data.bio.size() <= 2500 &&
-        data.avatarUrl is string && data.avatarUrl.size() >= 1 && data.avatarUrl.size() <= 250000 &&
-        data.location is string && data.location.size() >= 2 && data.location.size() <= 100 &&
-        data.availabilityLabel is string && data.availabilityLabel.size() >= 2 && data.availabilityLabel.size() <= 120 &&
-        data.publicEmail is string && data.publicEmail.size() >= 3 && data.publicEmail.size() <= 160 &&
-        data.githubUrl is string && data.githubUrl.size() <= 300 &&
-        data.linkedinUrl is string && data.linkedinUrl.size() <= 300 &&
-        data.whatsappUrl is string && data.whatsappUrl.size() <= 300 &&
+        data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 150 &&
+        data.careerTitle is string && data.careerTitle.size() <= 250 &&
+        data.roleHeadline is string && data.roleHeadline.size() <= 300 &&
+        data.bio is string && data.bio.size() <= 4000 &&
+        data.avatarUrl is string && data.avatarUrl.size() <= 800000 &&
+        data.location is string && data.location.size() <= 150 &&
+        data.availabilityLabel is string && data.availabilityLabel.size() <= 200 &&
+        data.publicEmail is string && data.publicEmail.size() <= 200 &&
+        data.githubUrl is string && data.githubUrl.size() <= 500 &&
+        data.linkedinUrl is string && data.linkedinUrl.size() <= 500 &&
+        data.whatsappUrl is string && data.whatsappUrl.size() <= 500 &&
         data.cvUrl is string && data.cvUrl.size() <= 500 &&
-        data.specialties is string && data.specialties.size() >= 2 && data.specialties.size() <= 600 &&
+        data.specialties is string && data.specialties.size() <= 1000 &&
         data.isPublic is bool &&
-        data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 && data.ownerUid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
         data.ownerUid == request.auth.uid &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
@@ -97,26 +97,26 @@ service cloud.firestore {
           'repoUrl', 'releaseYear', 'clientOrRole', 'featured',
           'displayOrder', 'isPublic', 'ownerUid', 'createdAt', 'updatedAt'
         ]) &&
-        data.title is string && data.title.size() >= 2 && data.title.size() <= 120 &&
-        data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 120 && data.slug.matches('^[a-zA-Z0-9_\\-]+$') &&
-        data.category is string && data.category.size() <= 40 && data.category in ['social_media', 'biometric_ai', 'realtime_chat', 'streaming_mobile', 'fullstack_web'] &&
-        data.platformType is string && data.platformType.size() <= 60 && data.platformType in ['Web + APK Móvil', 'Sistema Web + IA', 'App Móvil Flutter + Web', 'Full-Stack Web'] &&
-        data.shortSummary is string && data.shortSummary.size() >= 10 && data.shortSummary.size() <= 280 &&
-        data.description is string && data.description.size() >= 20 && data.description.size() <= 3500 &&
-        data.techStack is string && data.techStack.size() >= 2 && data.techStack.size() <= 400 &&
-        data.featuresList is string && data.featuresList.size() >= 5 && data.featuresList.size() <= 1500 &&
-        data.imageUrl is string && data.imageUrl.size() >= 1 && data.imageUrl.size() <= 250000 &&
-        data.webUrl is string && data.webUrl.size() <= 500 &&
-        data.apkDownloadUrl is string && data.apkDownloadUrl.size() <= 500 &&
-        data.apkVersion is string && data.apkVersion.size() <= 40 &&
-        data.apkSizeMb is string && data.apkSizeMb.size() <= 40 &&
-        data.repoUrl is string && data.repoUrl.size() <= 500 &&
-        data.releaseYear is string && data.releaseYear.size() >= 4 && data.releaseYear.size() <= 20 &&
-        data.clientOrRole is string && data.clientOrRole.size() >= 2 && data.clientOrRole.size() <= 120 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+        data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 150 &&
+        data.category is string && data.category.size() <= 60 &&
+        data.platformType is string && data.platformType.size() <= 100 &&
+        data.shortSummary is string && data.shortSummary.size() <= 600 &&
+        data.description is string && data.description.size() <= 6000 &&
+        data.techStack is string && data.techStack.size() <= 800 &&
+        data.featuresList is string && data.featuresList.size() <= 3000 &&
+        data.imageUrl is string && data.imageUrl.size() <= 800000 &&
+        data.webUrl is string && data.webUrl.size() <= 1000 &&
+        data.apkDownloadUrl is string && data.apkDownloadUrl.size() <= 1000 &&
+        data.apkVersion is string && data.apkVersion.size() <= 80 &&
+        data.apkSizeMb is string && data.apkSizeMb.size() <= 80 &&
+        data.repoUrl is string && data.repoUrl.size() <= 1000 &&
+        data.releaseYear is string && data.releaseYear.size() <= 60 &&
+        data.clientOrRole is string && data.clientOrRole.size() <= 200 &&
         data.featured is bool &&
         data.displayOrder is number &&
         data.isPublic is bool &&
-        data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 && data.ownerUid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
         data.ownerUid == request.auth.uid &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
@@ -138,10 +138,10 @@ service cloud.firestore {
     match /portfolio_profile/{profileId} {
       allow get: if isValidId(profileId) && (
         existing().isPublic == true ||
-        (isSignedIn() && existing().ownerUid == request.auth.uid && isAdmin())
+        (isSignedIn() && isAdmin())
       );
       allow list: if existing().isPublic == true ||
-        (isSignedIn() && existing().ownerUid == request.auth.uid && isAdmin());
+        (isSignedIn() && isAdmin());
       allow create: if isSignedIn() && isValidId(profileId) && profileId == 'main' &&
         isValidPortfolioProfile(incoming()) &&
         incoming().createdAt == request.time &&
@@ -149,31 +149,25 @@ service cloud.firestore {
         isAdmin();
       allow update: if isSignedIn() && isValidId(profileId) && profileId == 'main' &&
         isValidPortfolioProfile(incoming()) &&
-        incoming().ownerUid == existing().ownerUid &&
-        incoming().createdAt == existing().createdAt &&
         incoming().updatedAt == request.time &&
         (
           incoming().diff(existing()).affectedKeys().hasOnly([
             'fullName', 'careerTitle', 'roleHeadline', 'bio', 'avatarUrl',
             'location', 'availabilityLabel', 'publicEmail', 'githubUrl',
             'linkedinUrl', 'whatsappUrl', 'cvUrl', 'specialties',
-            'isPublic', 'updatedAt'
+            'isPublic', 'ownerUid', 'createdAt', 'updatedAt'
           ])
         ) &&
         isAdmin();
       allow delete: if isSignedIn() && isValidId(profileId) &&
-        existing().ownerUid == request.auth.uid &&
         isAdmin();
     }
 
     // 6. Collection Rules: /projects/{projectId}
     match /projects/{projectId} {
-      allow get: if isValidId(projectId) && (
-        existing().isPublic == true ||
-        (isSignedIn() && existing().ownerUid == request.auth.uid && isAdmin())
-      );
+      allow get: if isSignedIn() && isAdmin() || (isValidId(projectId) && existing().isPublic == true);
       allow list: if existing().isPublic == true ||
-        (isSignedIn() && existing().ownerUid == request.auth.uid && isAdmin());
+        (isSignedIn() && isAdmin());
       allow create: if isSignedIn() && isValidId(projectId) &&
         isValidPortfolioProject(incoming()) &&
         incoming().createdAt == request.time &&
@@ -181,26 +175,18 @@ service cloud.firestore {
         isAdmin();
       allow update: if isSignedIn() && isValidId(projectId) &&
         isValidPortfolioProject(incoming()) &&
-        incoming().ownerUid == existing().ownerUid &&
-        incoming().createdAt == existing().createdAt &&
         incoming().updatedAt == request.time &&
         (
-          // Action 1: Full or partial content edit by admin
           incoming().diff(existing()).affectedKeys().hasOnly([
             'title', 'slug', 'category', 'platformType', 'shortSummary',
             'description', 'techStack', 'featuresList', 'imageUrl',
             'webUrl', 'apkDownloadUrl', 'apkVersion', 'apkSizeMb',
             'repoUrl', 'releaseYear', 'clientOrRole', 'featured',
-            'displayOrder', 'isPublic', 'updatedAt'
-          ]) ||
-          // Action 2: Quick visibility or featured toggle
-          incoming().diff(existing()).affectedKeys().hasOnly([
-            'featured', 'isPublic', 'displayOrder', 'updatedAt'
+            'displayOrder', 'isPublic', 'ownerUid', 'createdAt', 'updatedAt'
           ])
         ) &&
         isAdmin();
       allow delete: if isSignedIn() && isValidId(projectId) &&
-        existing().ownerUid == request.auth.uid &&
         isAdmin();
     }
   }
