@@ -55,11 +55,13 @@ import {
 import {
   DEFAULT_PORTFOLIO_PROFILE,
   DEFAULT_PORTFOLIO_PROJECTS,
+  NILVIEW_DEFAULT_PHOTOS,
   PortfolioProfileData,
   PortfolioProjectData,
   ProjectCategory,
 } from './data/defaultPortfolioData';
 import { ResilientImage } from './components/ResilientImage';
+import { ProjectImageSlider } from './components/ProjectImageSlider';
 import { ProjectLightboxModal } from './components/ProjectLightboxModal';
 import { AdminDashboardModal } from './components/AdminDashboardModal';
 
@@ -227,9 +229,37 @@ export default function App() {
         if (!snapshot.empty) {
           const loaded: PortfolioProjectData[] = snapshot.docs.map((docSnap) => {
             const d = docSnap.data() as Omit<PortfolioProjectData, 'id'>;
+            let imageUrl = d.imageUrl;
+            let screenshots = d.screenshots || [];
+            let webUrl = d.webUrl;
+            let apkDownloadUrl = d.apkDownloadUrl;
+
+            if (docSnap.id === 'nilview-streaming-flutter') {
+              if (!webUrl || webUrl === 'https://nilview.lat') {
+                webUrl = 'https://nilview.vercel.app';
+              }
+              if (apkDownloadUrl === 'https://nilview.lat') {
+                apkDownloadUrl = 'https://nilview.vercel.app';
+              }
+              if (!screenshots || screenshots.length < 2) {
+                imageUrl = NILVIEW_DEFAULT_PHOTOS[0];
+                screenshots = NILVIEW_DEFAULT_PHOTOS.slice(1);
+              }
+            }
+
+            if (docSnap.id === 'nillink-realtime-messenger') {
+              if (!webUrl || webUrl === 'https://nillink.nilorosales.dev') {
+                webUrl = 'https://nillink.vercel.app';
+              }
+            }
+
             return {
               ...d,
               id: docSnap.id,
+              imageUrl,
+              screenshots,
+              webUrl,
+              apkDownloadUrl,
             };
           });
           loaded.sort((a, b) => (a.displayOrder || 99) - (b.displayOrder || 99));
@@ -264,7 +294,7 @@ export default function App() {
         try {
           await setDoc(projRef, {
             ...projectPayload,
-            screenshots: [],
+            screenshots: proj.screenshots || [],
             ownerUid: uid,
             createdAt: serverTimestamp(),
             updatedAt: serverTimestamp(),
@@ -276,7 +306,7 @@ export default function App() {
         try {
           await updateDoc(projRef, {
             ...projectPayload,
-            screenshots: [],
+            screenshots: proj.screenshots || [],
             ownerUid: uid,
             updatedAt: serverTimestamp(),
           });
@@ -391,6 +421,7 @@ export default function App() {
       techStack: project.techStack,
       featuresList: project.featuresList,
       imageUrl: project.imageUrl,
+      screenshots: (project.screenshots || []).slice(0, 12),
       webUrl: project.webUrl,
       apkDownloadUrl: project.apkDownloadUrl,
       apkVersion: project.apkVersion,
@@ -699,6 +730,10 @@ export default function App() {
                 project.apkDownloadUrl && project.apkDownloadUrl.trim().length > 0
               );
               const hasWeb = Boolean(project.webUrl && project.webUrl.trim().length > 0);
+              const projectPhotos = [
+                project.imageUrl,
+                ...(project.screenshots || []).filter((s) => s !== project.imageUrl),
+              ].filter((u) => typeof u === 'string' && u.trim().length > 0);
 
               return (
                 <article
@@ -707,13 +742,13 @@ export default function App() {
                   className="group cursor-pointer rounded-2xl bg-neutral-50 dark:bg-[#0A0A0A] border border-neutral-200 dark:border-neutral-800 hover:border-black dark:hover:border-white transition-colors overflow-hidden flex flex-col justify-between"
                 >
                   <div>
-                    {/* Preview Banner */}
-                    <div className="relative aspect-video w-full overflow-hidden bg-neutral-900 dark:bg-[#000000] border-b border-neutral-200 dark:border-neutral-800">
-                      <ResilientImage
-                        src={project.imageUrl}
-                        alt={project.title}
-                        fallbackTitle={project.title}
-                        className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-200"
+                    {/* Animated + Manual Full-Uncropped Screenshot Slider */}
+                    <div className="w-full border-b border-neutral-200 dark:border-neutral-800">
+                      <ProjectImageSlider
+                        images={projectPhotos}
+                        title={project.title}
+                        variant="card"
+                        onImageClick={() => setActiveLightboxProject(project)}
                       />
                     </div>
 
@@ -744,28 +779,6 @@ export default function App() {
                       <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed line-clamp-3">
                         {project.shortSummary}
                       </p>
-
-                      {project.screenshots && project.screenshots.length > 0 && (
-                        <div className="flex items-center gap-2 overflow-x-auto pt-1">
-                          {project.screenshots.slice(0, 4).map((shot, sIdx) => (
-                            <div
-                              key={sIdx}
-                              className="h-14 w-24 shrink-0 rounded-lg overflow-hidden border border-neutral-300 dark:border-neutral-800 bg-neutral-900"
-                            >
-                              <ResilientImage
-                                src={shot}
-                                alt={`${project.title} captura ${sIdx + 1}`}
-                                className="w-full h-full object-cover"
-                              />
-                            </div>
-                          ))}
-                          {project.screenshots.length > 4 && (
-                            <span className="text-[11px] font-mono text-neutral-500 px-2 shrink-0">
-                              +{project.screenshots.length - 4} más
-                            </span>
-                          )}
-                        </div>
-                      )}
                     </div>
                   </div>
 

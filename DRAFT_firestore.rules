@@ -106,7 +106,7 @@ service cloud.firestore {
         data.techStack is string && data.techStack.size() <= 800 &&
         data.featuresList is string && data.featuresList.size() <= 3000 &&
         data.imageUrl is string && data.imageUrl.size() <= 800000 &&
-        (!('screenshots' in data) || (data.screenshots is list && data.screenshots.size() <= 8)) &&
+        (!('screenshots' in data) || (data.screenshots is list && data.screenshots.size() <= 12)) &&
         data.webUrl is string && data.webUrl.size() <= 1000 &&
         data.apkDownloadUrl is string && data.apkDownloadUrl.size() <= 1000 &&
         data.apkVersion is string && data.apkVersion.size() <= 80 &&

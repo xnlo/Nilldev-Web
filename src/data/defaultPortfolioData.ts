@@ -2,7 +2,25 @@ import avatarNiloImg from '../assets/images/avatar_nilo_rosales_1794186903996.jp
 import projectZynloImg from '../assets/images/project_zynlo_social_1794186904777.jpg';
 import projectAttendanceImg from '../assets/images/project_attendance_faceapi_1794186907197.jpg';
 import projectNillinkImg from '../assets/images/project_nillink_chat_1794186908251.jpg';
-import projectNilviewImg from '../assets/images/project_nilview_streaming_1794186907349.jpg';
+import nilviewShot1 from '../assets/images/nilview/nilview_1.jpeg';
+import nilviewShot2 from '../assets/images/nilview/nilview_2.jpeg';
+import nilviewShot3 from '../assets/images/nilview/nilview_3.jpeg';
+import nilviewShot4 from '../assets/images/nilview/nilview_4.jpeg';
+import nilviewShot5 from '../assets/images/nilview/nilview_5.jpeg';
+import nilviewShot6 from '../assets/images/nilview/nilview_6.jpeg';
+import nilviewShot7 from '../assets/images/nilview/nilview_7.jpeg';
+import nilviewShot8 from '../assets/images/nilview/nilview_8.jpeg';
+
+export const NILVIEW_DEFAULT_PHOTOS: string[] = [
+  nilviewShot1,
+  nilviewShot2,
+  nilviewShot3,
+  nilviewShot4,
+  nilviewShot5,
+  nilviewShot6,
+  nilviewShot7,
+  nilviewShot8,
+];
 
 export interface EngineeringChallenge {
   challenge: string;
@@ -315,9 +333,18 @@ export const DEFAULT_PORTFOLIO_PROJECTS: PortfolioProjectData[] = [
       'Next.js 15 · React 19 · Flutter 3 & Dart 3 · TypeScript · Supabase PostgreSQL · LiveKit WebRTC · FCM HTTP v1 & VAPID · Nil-AI (@nilai)',
     featuresList:
       'Sincronización multiplataforma en tiempo real (<200ms) entre Next.js 15 Web y App Nativa Flutter 3 (60/120 FPS) vía Supabase Broadcast P2P (0ms) y algoritmo smooth-seek|Reproductores integrados HTML5 HLS (.m3u8)/MP4/WebM, YouTube IFrame API y proxies con sandboxing + Voz grupal y Screen Sharing con LiveKit SFU (<150ms)|Motor Server-Push unificado: Firebase Cloud Messaging HTTP v1 (OAuth2 Service Account) para Android 13+ con app cerrada + Web Push RFC 8292 VAPID|Inteligencia Artificial integrada: motores de recomendación semántica Nil-AI & Seekee-AI, catálogo TMDB/YouTube v3 y bot asistente en sala (@nilai / @nilbot)|Ecosistema Social y Moderación Pro: amigos mutuos, invitaciones flotantes instantáneas, reacciones en vivo, Kick en caliente y difusión masiva de actualizaciones APK',
-    imageUrl: projectNilviewImg,
-    webUrl: 'https://nilview.lat',
-    apkDownloadUrl: 'https://nilview.lat',
+    imageUrl: nilviewShot1,
+    screenshots: [
+      nilviewShot2,
+      nilviewShot3,
+      nilviewShot4,
+      nilviewShot5,
+      nilviewShot6,
+      nilviewShot7,
+      nilviewShot8,
+    ],
+    webUrl: 'https://nilview.vercel.app',
+    apkDownloadUrl: 'https://nilview.vercel.app',
     apkVersion: 'v4.2.0-pro-flutter3',
     apkSizeMb: '61.4 MB',
     repoUrl: 'https://github.com/nilxrl7',
@@ -342,6 +369,7 @@ export const DEFAULT_PORTFOLIO_PROJECTS: PortfolioProjectData[] = [
     featuresList:
       'Feed social interactivo con publicaciones, fotos, comentarios y reacciones en tiempo real|Sistema de mensajería instantánea estilo Messenger con indicadores de escritura y estado online|Salas de cine colaborativas con sincronización de reproducción YouTube para ver películas con amigos|Gestión de amistades, notificaciones instantáneas y perfiles personalizables',
     imageUrl: projectZynloImg,
+    screenshots: [],
     webUrl: 'https://zynlo.nilorosales.dev',
     apkDownloadUrl: 'https://releases.nilorosales.dev/apk/zynlo-v1.8.0-release.apk',
     apkVersion: 'v1.8.0-release',
@@ -368,6 +396,7 @@ export const DEFAULT_PORTFOLIO_PROJECTS: PortfolioProjectData[] = [
     featuresList:
       'Reconocimiento facial biométrico en tiempo real con detección de descriptores faciales vía Face API|Panel de Director: alta, edición y baja de docentes, asignación de turnos y auditoría de asistencias|Módulo de publicación de noticias y comunicados institucionales en tiempo real|Portal exclusivo para docentes: visualización de horarios, historial de marcaciones y noticias',
     imageUrl: projectAttendanceImg,
+    screenshots: [],
     webUrl: 'https://asistencia-facial.nilorosales.dev',
     apkDownloadUrl: '',
     apkVersion: 'Web Cloud v2.1',
@@ -394,7 +423,8 @@ export const DEFAULT_PORTFOLIO_PROJECTS: PortfolioProjectData[] = [
     featuresList:
       'Mensajería instantánea en tiempo real 1-a-1 y creación de grupos con administración de miembros|Chatbot de Inteligencia Artificial nativo impulsado por la API de Google Gemini dentro de los chats|Llamadas de voz y videollamadas en tiempo real individuales y grupales de baja latencia|Publicación de Estados efímeros y perfiles avanzados con fotos y portadas animadas',
     imageUrl: projectNillinkImg,
-    webUrl: 'https://nillink.nilorosales.dev',
+    screenshots: [],
+    webUrl: 'https://nillink.vercel.app',
     apkDownloadUrl: 'https://releases.nilorosales.dev/apk/nillink-v3.2.1-arm64.apk',
     apkVersion: 'v3.2.1-arm64',
     apkSizeMb: '52.8 MB',

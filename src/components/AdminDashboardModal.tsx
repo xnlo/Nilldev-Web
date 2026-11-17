@@ -174,7 +174,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
   const setProjectAllPhotos = (projectId: string, allPhotos: string[]) => {
     const clean = allPhotos.filter((url) => typeof url === 'string' && url.trim().length > 0);
     const primaryCover = clean[0] || '';
-    const extraShots = clean.slice(1, 7);
+    const extraShots = clean.slice(1, 13);
     setLocalProjects((prev) =>
       prev.map((p) =>
         p.id === projectId
@@ -190,16 +190,16 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
     currentAllPhotos: string[] = []
   ) => {
     if (!files || files.length === 0) return;
-    const remainingSlots = Math.max(0, 7 - currentAllPhotos.length);
+    const remainingSlots = Math.max(0, 12 - currentAllPhotos.length);
     if (remainingSlots === 0) {
-      showStatus('error', 'Máximo 7 fotos en total por proyecto (1 portada + 6 capturas).');
+      showStatus('error', 'Máximo 12 fotos en total por proyecto.');
       return;
     }
 
     const filesToProcess = Array.from(files).slice(0, remainingSlots);
     const compressedList: string[] = [];
     for (const file of filesToProcess) {
-      const dataUri = await compressImageFileToDataUri(file, 840, 0.72);
+      const dataUri = await compressImageFileToDataUri(file, 780, 0.7);
       compressedList.push(dataUri);
     }
 
@@ -235,7 +235,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
           proj.description.trim() || proj.shortSummary.trim() || proj.title.trim(),
         techStack: proj.techStack.trim() || 'Full-Stack',
         featuresList: proj.featuresList.trim() || 'Producción activa',
-        screenshots: (proj.screenshots || []).slice(0, 6),
+        screenshots: (proj.screenshots || []).slice(0, 12),
         webUrl: proj.webUrl.trim(),
         apkDownloadUrl: proj.apkDownloadUrl.trim(),
         apkVersion: proj.apkVersion.trim(),
