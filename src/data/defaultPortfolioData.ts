@@ -2,7 +2,6 @@ import avatarNiloImg from '../assets/images/avatar_nilo_rosales_1794186903996.jp
 import defaultCoverBannerImg from '../assets/images/project_nilview_streaming_1794186907349.jpg';
 import projectZynloImg from '../assets/images/project_zynlo_social_1794186904777.jpg';
 import projectAttendanceImg from '../assets/images/project_attendance_faceapi_1794186907197.jpg';
-import projectNillinkImg from '../assets/images/project_nillink_chat_1794186908251.jpg';
 import nilviewShot1 from '../assets/images/nilview/nilview_1.jpeg';
 import nilviewShot2 from '../assets/images/nilview/nilview_2.jpeg';
 import nilviewShot3 from '../assets/images/nilview/nilview_3.jpeg';
@@ -23,6 +22,18 @@ import qomeryShot7 from '../assets/images/qomery/qomery_shot_7.jpg';
 import qomeryShot8 from '../assets/images/qomery/qomery_shot_8.jpg';
 import qomeryShot9 from '../assets/images/qomery/qomery_shot_9.jpg';
 import qomeryShot10 from '../assets/images/qomery/qomery_shot_10.jpg';
+import nillinkBannerSvg from '../assets/images/nillink/nillink_banner.svg';
+import nillinkLogoPng from '../assets/images/nillink/nillink_logo.png';
+import nillinkShot1 from '../assets/images/nillink/nillink_shot_1.jpg';
+import nillinkShot2 from '../assets/images/nillink/nillink_shot_2.jpg';
+import nillinkShot3 from '../assets/images/nillink/nillink_shot_3.jpg';
+import nillinkShot4 from '../assets/images/nillink/nillink_shot_4.jpg';
+import nillinkShot5 from '../assets/images/nillink/nillink_shot_5.jpg';
+import nillinkShot6 from '../assets/images/nillink/nillink_shot_6.jpg';
+import nillinkShot7 from '../assets/images/nillink/nillink_shot_7.jpg';
+import nillinkShot8 from '../assets/images/nillink/nillink_shot_8.jpg';
+import nillinkShot9 from '../assets/images/nillink/nillink_shot_9.jpg';
+import nillinkShot10 from '../assets/images/nillink/nillink_shot_10.jpg';
 
 export const NILVIEW_DEFAULT_PHOTOS: string[] = [
   nilviewShot1,
@@ -49,6 +60,22 @@ export const QOMERY_DEFAULT_PHOTOS: string[] = [
   qomeryShot9,
   qomeryShot10,
   qomeryLogoSvg,
+];
+
+// First image is the Nillink logo & "Tu espacio, tus conversaciones" banner, followed by the 10 real app screenshots + official Nillink icon
+export const NILLINK_DEFAULT_PHOTOS: string[] = [
+  nillinkBannerSvg,
+  nillinkShot1,
+  nillinkShot2,
+  nillinkShot3,
+  nillinkShot4,
+  nillinkShot5,
+  nillinkShot6,
+  nillinkShot7,
+  nillinkShot8,
+  nillinkShot9,
+  nillinkShot10,
+  nillinkLogoPng,
 ];
 
 export const CANONICAL_PROJECT_ORDER: Record<string, number> = {
@@ -185,7 +212,7 @@ export const ValidationLimits = {
 };
 
 export const NILVIEW_CASE_STUDY: CaseStudyDeepDive = {
-  role: 'Fundador, Diseñador de Producto & Lead Software Engineer (Nilo Rosales / nilxrl7)',
+  role: 'Fundador, Diseñador de Producto & Lead Software Engineer (Nilo Rosales · Nill.Dev)',
   projectType:
     'Ecosistema Completo: Plataforma Web PWA (Next.js 15) + App Nativa Android (Flutter Dart 3) + App Híbrida (Capacitor) + Backend Serverless (Supabase)',
   statusLabel: 'Producción activa con despliegue web y distribución de APK móvil nativa',
@@ -195,7 +222,7 @@ export const NILVIEW_CASE_STUDY: CaseStudyDeepDive = {
   impactStatement:
     'Capacidad de reproducir contenido multimedia en sincronía para múltiples usuarios simultáneos con latencia inferior a 200ms, audio/pantalla compartida WebRTC (<150ms), chat enriquecido con IA (@nilai / @nilbot) y notificaciones push en segundo plano (FCM HTTP v1 + VAPID).',
   elevatorPitch: [
-    'NiTuv es una plataforma de entretenimiento y streaming colaborativo en vivo que permite a grupos de amigos ver películas, series y videos de YouTube sincronizados al milisegundo, interactuar mediante chat interactivo con stickers animados, reacciones flotantes en pantalla y comunicarse por voz y pantalla compartida con latencia ultra baja.',
+    'Nituv es una plataforma de entretenimiento y streaming colaborativo en vivo que permite a grupos de amigos ver películas, series y videos de YouTube sincronizados al milisegundo, interactuar mediante chat interactivo con stickers animados, reacciones flotantes en pantalla y comunicarse por voz y pantalla compartida con latencia ultra baja.',
     'El proyecto destaca por su ecosistema multiplataforma unificado, donde usuarios en navegadores de escritorio/móvil (Next.js 15 + React 19) y usuarios en teléfonos móviles (Flutter 3 Nativo a 60/120 FPS) comparten las mismas salas, sincronizan la reproducción de video en tiempo real, intercambian solicitudes de amistad y reciben notificaciones del sistema instantáneas sin necesidad de recargar pantallas.',
   ],
   architectureLayers: [
@@ -342,11 +369,11 @@ export const NILVIEW_CASE_STUDY: CaseStudyDeepDive = {
 
 export const DEFAULT_PORTFOLIO_PROFILE: PortfolioProfileData = {
   id: 'main',
-  username: 'nilxrl7',
+  username: 'NillDev',
   fullName: 'Nilo Rosales',
-  careerTitle: 'Ingeniería de Software con Inteligencia Artificial · Lead Full-Stack & Mobile Engineer (nilxrl7)',
+  careerTitle: 'Ingeniería de Software con Inteligencia Artificial · Lead Full-Stack & Mobile Engineer (Nill.Dev)',
   roleHeadline: 'Arquitectura Full-Stack, Ecosistemas Nativos Flutter 3 / Next.js 15 y Sistemas con IA en Tiempo Real',
-  bio: 'Ingeniero de Software con Inteligencia Artificial (nilxrl7), fundador de NiTuv y Qomery (qomery.com), y creador de productos digitales multiplataforma de extremo a extremo. Especializado en ecosistemas de streaming sincronizado en tiempo real (WebSockets, WebRTC LiveKit, HLS), comercio digital automatizado, aplicaciones móviles nativas en Flutter 3 / Dart 3 (60/120 FPS), sistemas de mensajería con Google Gemini AI y plataformas biométricas en Laravel 12.',
+  bio: 'Ingeniero de Software con Inteligencia Artificial (Nill.Dev), fundador de Nituv, Qomery (qomery.com) y NilLink (nillink.vercel.app), y creador de productos digitales multiplataforma de extremo a extremo. Especializado en ecosistemas de streaming sincronizado en tiempo real (WebSockets, WebRTC LiveKit, HLS), comercio digital automatizado, aplicaciones móviles nativas en Flutter 3 / Dart 3 (60/120 FPS), sistemas de mensajería con Inteligencia Artificial (Nil AI) y plataformas biométricas en Laravel 12.',
   avatarUrl: avatarNiloImg,
   coverUrl: defaultCoverBannerImg,
   location: 'Perú · Disponible para Proyectos Remotos y Freelance',
@@ -362,7 +389,7 @@ export const DEFAULT_PORTFOLIO_PROFILE: PortfolioProfileData = {
 };
 
 // EXACT REQUESTED ORDER:
-// 1. NiTuv
+// 1. Nituv
 // 2. Qomery
 // 3. NilLink
 // 4. Zynlo
@@ -370,14 +397,14 @@ export const DEFAULT_PORTFOLIO_PROFILE: PortfolioProfileData = {
 export const DEFAULT_PORTFOLIO_PROJECTS: PortfolioProjectData[] = [
   {
     id: 'nilview-streaming-flutter',
-    title: 'NiTuv — Plataforma Multiplataforma de Streaming Sincronizado y Cine Social en Vivo',
+    title: 'Nituv — Plataforma Multiplataforma de Streaming Sincronizado y Cine Social en Vivo',
     slug: 'nilview-streaming-flutter',
     category: 'streaming_mobile',
     platformType: 'App Móvil Flutter + Web',
     shortSummary:
-      'Diseño y desarrollo end-to-end de NiTuv: ecosistema compuesto por una web moderna (Next.js 15) y una app móvil nativa (Flutter Dart 3) sincronizadas en tiempo real (<200ms) con WebSockets, WebRTC LiveKit, IA (@nilai) y Push FCM v1.',
+      'Diseño y desarrollo end-to-end de Nituv: ecosistema compuesto por una web moderna (Next.js 15) y una app móvil nativa (Flutter Dart 3) sincronizadas en tiempo real (<200ms) con WebSockets, WebRTC LiveKit, IA (@nilai) y Push FCM v1.',
     description:
-      'NiTuv es una plataforma en producción activa de entretenimiento y streaming colaborativo en vivo que permite a grupos de amigos ver películas, series y videos de YouTube sincronizados al milisegundo (<200ms drift correction), interactuar mediante chat con stickers animados (Noto Emoji), reacciones flotantes y comunicarse por voz y pantalla compartida vía WebRTC (LiveKit SFU <150ms). Su arquitectura unifica usuarios en navegadores (Next.js 15 App Router + React 19 + reproductores HLS .m3u8, MP4, WebM, YouTube IFrame API y proxies con sandboxing) y usuarios en dispositivos Android con una App 100% Nativa en Flutter 3 / Dart 3 Pro Edition optimizada a 60/120 FPS (gestos AMOLED, ShaderMask VIP, Deep Linking y notificaciones Heads-Up), respaldada por Supabase PostgreSQL 15+ (RLS, CDC, Broadcast P2P 0ms y Presence), un motor Server-Push híbrido (FCM HTTP v1 OAuth2 + WebPush VAPID) y motores de recomendación semántica Nil-AI / Seekee-AI junto al asistente en sala @nilai / @nilbot.',
+      'Nituv es una plataforma en producción activa de entretenimiento y streaming colaborativo en vivo que permite a grupos de amigos ver películas, series y videos de YouTube sincronizados al milisegundo (<200ms drift correction), interactuar mediante chat con stickers animados (Noto Emoji), reacciones flotantes y comunicarse por voz y pantalla compartida vía WebRTC (LiveKit SFU <150ms). Su arquitectura unifica usuarios en navegadores (Next.js 15 App Router + React 19 + reproductores HLS .m3u8, MP4, WebM, YouTube IFrame API y proxies con sandboxing) y usuarios en dispositivos Android con una App 100% Nativa en Flutter 3 / Dart 3 Pro Edition optimizada a 60/120 FPS (gestos AMOLED, ShaderMask VIP, Deep Linking y notificaciones Heads-Up), respaldada por Supabase PostgreSQL 15+ (RLS, CDC, Broadcast P2P 0ms y Presence), un motor Server-Push híbrido (FCM HTTP v1 OAuth2 + WebPush VAPID) y motores de recomendación semántica Nil-AI / Seekee-AI junto al asistente en sala @nilai / @nilbot.',
     techStack:
       'Next.js 15 · React 19 · Flutter 3 & Dart 3 · TypeScript · Supabase PostgreSQL · LiveKit WebRTC · FCM HTTP v1 & VAPID · Nil-AI (@nilai)',
     featuresList:
@@ -398,7 +425,7 @@ export const DEFAULT_PORTFOLIO_PROJECTS: PortfolioProjectData[] = [
     apkSizeMb: '61.4 MB',
     repoUrl: 'https://github.com/nilxrl7',
     releaseYear: '2025 - 2026',
-    clientOrRole: 'Fundador, Diseñador de Producto & Lead Software Engineer (nilxrl7)',
+    clientOrRole: 'Fundador, Diseñador de Producto & Lead Software Engineer (Nill.Dev)',
     featured: true,
     displayOrder: 1,
     isPublic: true,
@@ -438,7 +465,7 @@ export const DEFAULT_PORTFOLIO_PROJECTS: PortfolioProjectData[] = [
     apkSizeMb: 'qomery.com',
     repoUrl: 'https://github.com/nilxrl7',
     releaseYear: '2025 - 2026',
-    clientOrRole: 'Fundador & Lead Full-Stack Software Engineer (nilxrl7)',
+    clientOrRole: 'Fundador & Lead Full-Stack Software Engineer (Nill.Dev)',
     featured: true,
     displayOrder: 2,
     isPublic: true,
@@ -446,26 +473,38 @@ export const DEFAULT_PORTFOLIO_PROJECTS: PortfolioProjectData[] = [
   },
   {
     id: 'nillink-realtime-messenger',
-    title: 'NilLink — Ecosistema de Mensajería en Tiempo Real, Llamadas & Gemini AI',
+    title: 'NilLink — Ecosistema de Mensajería en Tiempo Real, Salas, Llamadas & Nil AI',
     slug: 'nillink-realtime-messenger',
     category: 'realtime_chat',
     platformType: 'Web + APK Móvil',
     shortSummary:
-      'Aplicación web y móvil estilo WhatsApp en tiempo real con chatbot Google Gemini integrado, estados 24h, llamadas grupales y perfiles animados.',
+      'Plataforma de mensajería instantánea y conexión social (nillink.vercel.app — "Tu espacio, tus conversaciones") con asistente oficial Nil AI integrado, estados 24h, llamadas, descubrimiento de amigos y APK nativo Android.',
     description:
-      'NilLink es una plataforma de comunicación instantánea multiplataforma (App Web y App Móvil) inspirada en WhatsApp pero potenciada con inteligencia artificial y personalización avanzada. Construida con Node.js, React y TypeScript, ofrece chats individuales y grupales de ultra baja latencia, un asistente inteligente integrado mediante la API de Google Gemini, publicación de Estados multimedia, llamadas de voz y videollamadas grupales en tiempo real, además de perfiles personalizados con avatares y portadas animadas.',
-    techStack: 'React · Node.js · TypeScript · Google Gemini API · WebRTC · Socket.IO',
+      'NilLink (nillink.vercel.app) es una plataforma de comunicación instantánea y red social en tiempo real diseñada con estética OLED Negro Mate y Modo Claro sincronizado. Ofrece chats individuales y creación de grupos en vivo, publicación de Estados multimedia de 24 horas ("Comparte tu día"), el asistente inteligente oficial Nil AI (@nilai) integrado directamente en las conversaciones, módulo de Llamadas recientes y perdidas, sección Social & Descubrir para encontrar miembros en línea y cercanos, Panel Owner de administración y centro de cuentas y seguridad v4.0 con distribución de APK oficial para Android.',
+    techStack: 'Next.js · React · TypeScript · Nil AI (Google Gemini) · WebRTC & Realtime · PWA + APK Android',
     featuresList:
-      'Mensajería instantánea en tiempo real 1-a-1 y creación de grupos con administración de miembros|Chatbot de Inteligencia Artificial nativo impulsado por la API de Google Gemini dentro de los chats|Llamadas de voz y videollamadas en tiempo real individuales y grupales de baja latencia|Publicación de Estados efímeros y perfiles avanzados con fotos y portadas animadas',
-    imageUrl: projectNillinkImg,
-    screenshots: [],
+      'Mensajería en tiempo real 1-a-1 y salas grupales con stickers, notas de voz, adjuntos, confirmación de lectura y estados de 24 horas|Asistente Inteligente Oficial Nil AI (@nilai) integrado nativamente en la bandeja de chats para responder consultas y redactar textos|Módulo Social & Descubrir Amigos en línea, recomendados y cercanos + Historial y realización de llamadas de voz en tiempo real|Centro de Cuentas y Seguridad v4.0: Panel Owner Admin, notificaciones nativas Android/Web Push, temas Negro Mate/Claro y colores de burbuja personalizables',
+    imageUrl: nillinkBannerSvg,
+    screenshots: [
+      nillinkShot1,
+      nillinkShot2,
+      nillinkShot3,
+      nillinkShot4,
+      nillinkShot5,
+      nillinkShot6,
+      nillinkShot7,
+      nillinkShot8,
+      nillinkShot9,
+      nillinkShot10,
+      nillinkLogoPng,
+    ],
     webUrl: 'https://nillink.vercel.app',
-    apkDownloadUrl: 'https://releases.nilorosales.dev/apk/nillink-v3.2.1-arm64.apk',
-    apkVersion: 'v3.2.1-arm64',
+    apkDownloadUrl: 'https://nillink.vercel.app',
+    apkVersion: 'v4.0-native-apk',
     apkSizeMb: '52.8 MB',
     repoUrl: 'https://github.com/nilxrl7',
-    releaseYear: '2026',
-    clientOrRole: 'Creador & Arquitecto Full-Stack / IA',
+    releaseYear: '2025 - 2026',
+    clientOrRole: 'Fundador & Arquitecto Full-Stack / IA (Nill.Dev)',
     featured: true,
     displayOrder: 3,
     isPublic: true,

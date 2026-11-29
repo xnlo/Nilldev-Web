@@ -1182,7 +1182,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                                 username: e.target.value.toLowerCase().replace(/[^a-z0-9_.-]/g, ''),
                               })
                             }
-                            placeholder="nilxrl7"
+                            placeholder="NillDev"
                             className="w-full bg-transparent focus:outline-none text-xs font-mono text-black dark:text-white"
                           />
                         </div>

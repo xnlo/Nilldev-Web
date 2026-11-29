@@ -63,6 +63,7 @@ import {
   DEFAULT_PORTFOLIO_PROJECTS,
   NILVIEW_DEFAULT_PHOTOS,
   QOMERY_DEFAULT_PHOTOS,
+  NILLINK_DEFAULT_PHOTOS,
   CANONICAL_PROJECT_ORDER,
   PortfolioProfileData,
   PortfolioProjectData,
@@ -260,7 +261,7 @@ export default function App() {
             const { id: _unusedId, ...profileData } = DEFAULT_PORTFOLIO_PROFILE;
             await setDoc(profileRef, {
               ...profileData,
-              username: 'nilxrl7',
+              username: 'NillDev',
               ownerUid: user.uid,
               createdAt: serverTimestamp(),
               updatedAt: serverTimestamp(),
@@ -328,17 +329,21 @@ export default function App() {
           const docId = docSnap.id;
           if (docId === 'main') {
             hasMain = true;
+            const rawUsername = data.username || 'NillDev';
+            const cleanUsername =
+              rawUsername.toLowerCase() === 'nilxrl7' ? 'NillDev' : rawUsername;
             loadedProfiles.unshift({
               id: 'main',
-              username: data.username || 'nilxrl7',
+              username: cleanUsername,
               fullName: data.fullName || DEFAULT_PORTFOLIO_PROFILE.fullName,
-              careerTitle: data.careerTitle || DEFAULT_PORTFOLIO_PROFILE.careerTitle,
+              careerTitle: (
+                data.careerTitle || DEFAULT_PORTFOLIO_PROFILE.careerTitle
+              ).replace(/nilxrl7/gi, 'Nill.Dev'),
               roleHeadline:
                 data.roleHeadline || DEFAULT_PORTFOLIO_PROFILE.roleHeadline,
-              bio: (data.bio || DEFAULT_PORTFOLIO_PROFILE.bio).replace(
-                /NilView/g,
-                'NiTuv'
-              ),
+              bio: (data.bio || DEFAULT_PORTFOLIO_PROFILE.bio)
+                .replace(/NilView|NiTuv/gi, 'Nituv')
+                .replace(/nilxrl7/gi, 'Nill.Dev'),
               avatarUrl: data.avatarUrl || DEFAULT_PORTFOLIO_PROFILE.avatarUrl,
               coverUrl:
                 data.coverUrl !== undefined
@@ -408,10 +413,16 @@ export default function App() {
             let webUrl = d.webUrl;
             let apkDownloadUrl = d.apkDownloadUrl;
 
+            let clientOrRole = (d.clientOrRole || '').replace(
+              /\(?nilxrl7\)?/gi,
+              '(Nill.Dev)'
+            );
+
+            title = title.replace(/NilView|NiTuv/gi, 'Nituv');
+            shortSummary = shortSummary.replace(/NilView|NiTuv/gi, 'Nituv');
+            description = description.replace(/NilView|NiTuv/gi, 'Nituv');
+
             if (docSnap.id === 'nilview-streaming-flutter') {
-              title = title.replace(/NilView/gi, 'NiTuv');
-              shortSummary = shortSummary.replace(/NilView/gi, 'NiTuv');
-              description = description.replace(/NilView/gi, 'NiTuv');
               if (!webUrl || webUrl === 'https://nilview.lat') {
                 webUrl = 'https://nilview.vercel.app';
               }
@@ -441,6 +452,10 @@ export default function App() {
               if (!webUrl || webUrl === 'https://nillink.nilorosales.dev') {
                 webUrl = 'https://nillink.vercel.app';
               }
+              if (!imageUrl || !screenshots || screenshots.length < 10) {
+                imageUrl = NILLINK_DEFAULT_PHOTOS[0];
+                screenshots = NILLINK_DEFAULT_PHOTOS.slice(1);
+              }
             }
 
             const canonicalOrder = CANONICAL_PROJECT_ORDER[docSnap.id];
@@ -453,6 +468,7 @@ export default function App() {
               title,
               shortSummary,
               description,
+              clientOrRole,
               imageUrl,
               screenshots,
               webUrl,
@@ -616,7 +632,7 @@ export default function App() {
     const payload = {
       username:
         (updated.username || '').trim() ||
-        (isSuperAdmin ? 'nilxrl7' : `dev_${currentUser.uid.slice(0, 5)}`),
+        (isSuperAdmin ? 'NillDev' : `dev_${currentUser.uid.slice(0, 5)}`),
       fullName: updated.fullName,
       careerTitle: updated.careerTitle,
       roleHeadline: updated.roleHeadline,
@@ -755,7 +771,7 @@ export default function App() {
   }, [activeProfileProjects, selectedCategory]);
 
   const handleShareProfile = () => {
-    const handle = activeProfile.username || 'nilxrl7';
+    const handle = activeProfile.username || 'NillDev';
     const shareUrl =
       (activeProfile.id || 'main') === 'main'
         ? window.location.origin
@@ -834,7 +850,7 @@ export default function App() {
                 </span>
               </div>
               <p className="text-[11px] font-mono text-neutral-500 dark:text-neutral-400 truncate">
-                @{activeProfile.username || 'nilxrl7'} · {activeProfileProjects.length} proyectos
+                @{activeProfile.username || 'NillDev'} · {activeProfileProjects.length} proyectos
               </p>
             </div>
           </a>
@@ -1089,7 +1105,7 @@ export default function App() {
                   </button>
                 </div>
                 <p className="text-xs sm:text-sm font-mono text-neutral-500 dark:text-neutral-400 mt-0.5">
-                  @{activeProfile.username || 'nilxrl7'} · {activeProfile.careerTitle}
+                  @{activeProfile.username || 'NillDev'} · {activeProfile.careerTitle}
                 </p>
               </div>
 
@@ -1395,7 +1411,7 @@ export default function App() {
               onClick={handleSecretFooterClick}
               className="select-none cursor-default"
             >
-              © {new Date().getFullYear()} &lt;/Nil.Dev&gt; · {activeProfile.fullName} (@{activeProfile.username || 'nilxrl7'})
+              © {new Date().getFullYear()} &lt;/Nil.Dev&gt; · {activeProfile.fullName} (@{activeProfile.username || 'NillDev'})
             </p>
             <button
               type="button"

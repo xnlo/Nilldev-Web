@@ -26,7 +26,7 @@ export default defineConfig(() => {
           name: 'NilDev - Nilo Rosales Portafolio',
           short_name: 'NilDev',
           description:
-            'Portafolio oficial, proyectos de software, aplicaciones web, Qomery, NiTuv y descargas APK de Nilo Rosales (@nilxrl7).',
+            'Portafolio oficial, proyectos de software, aplicaciones web, Qomery, Nituv, NilLink y descargas APK de Nilo Rosales (Nill.Dev).',
           lang: 'es',
           dir: 'ltr',
           theme_color: '#000000',

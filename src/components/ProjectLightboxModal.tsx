@@ -172,7 +172,7 @@ export const ProjectLightboxModal: React.FC<ProjectLightboxModalProps> = ({
                     <Globe className="w-4 h-4" />
                     <span>
                       {isNilView
-                        ? 'Abrir Plataforma NiTuv en Vivo'
+                        ? 'Abrir Plataforma Nituv en Vivo'
                         : 'Abrir App Web'}
                     </span>
                     <ExternalLink className="w-3.5 h-3.5" />
@@ -187,7 +187,7 @@ export const ProjectLightboxModal: React.FC<ProjectLightboxModalProps> = ({
                     className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-900 font-medium text-xs transition-colors whitespace-nowrap shrink-0"
                   >
                     <Github className="w-4 h-4" />
-                    <span>Perfil GitHub (nilxrl7)</span>
+                    <span>Perfil GitHub (Nill.Dev)</span>
                   </a>
                 )}
               </div>
