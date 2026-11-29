@@ -339,30 +339,33 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
               </span>
               {currentUser && (
                 <p className="text-[11px] font-mono text-neutral-500">
-                  {currentUser.email} {isAdmin ? '· Administrador Autorizado' : ''}
+                  {currentUser.email} {isAdmin ? '· Sesión Permanente Activa' : ''}
                 </p>
               )}
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             {currentUser && (
               <button
                 type="button"
                 onClick={onSignOut}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-neutral-300 dark:border-neutral-800 text-xs text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white hover:border-neutral-400 dark:hover:border-neutral-600 transition-colors"
+                title="Cierra tu sesión de Google en este dispositivo"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-800 text-[11px] text-neutral-500 dark:text-neutral-500 hover:text-red-600 dark:hover:text-red-400 hover:border-red-300 dark:hover:border-red-900/60 transition-colors"
               >
                 <LogOut className="w-3.5 h-3.5" />
-                <span>Salir</span>
+                <span className="hidden sm:inline">Cerrar Sesión</span>
               </button>
             )}
             <button
               type="button"
               onClick={onClose}
-              className="w-8 h-8 rounded-lg border border-neutral-300 dark:border-neutral-800 flex items-center justify-center text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white transition-colors"
-              aria-label="Cerrar"
+              title="Cerrar ventana manteniendo tu sesión iniciada"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-black text-white dark:bg-white dark:text-black text-xs font-semibold hover:opacity-90 transition-opacity"
+              aria-label="Cerrar panel"
             >
-              <X className="w-4 h-4" />
+              <span>Listo</span>
+              <X className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
@@ -370,23 +373,25 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
         <div className="p-6 max-h-[82vh] overflow-y-auto space-y-6">
           {!currentUser ? (
             /* Login Screen for Nil.Dev Owner */
-            <div className="max-w-sm mx-auto py-12 text-center space-y-6">
+            <div className="max-w-sm mx-auto py-8 text-center space-y-5">
               <div className="w-12 h-12 rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-800 flex items-center justify-center mx-auto">
                 <ShieldCheck className="w-6 h-6 text-black dark:text-white" />
               </div>
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <h3 className="font-display text-xl font-bold text-black dark:text-white">
                   Acceso Admin &lt;/Nil.Dev&gt;
                 </h3>
                 <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                  Inicia sesión con tu cuenta autorizada de Google para editar tu perfil, proyectos, capturas y CV.
+                  Tu sesión queda guardada automáticamente en tu navegador y PWA. Cuando termines de editar, pulsa <strong>&ldquo;Listo&rdquo;</strong> (no &ldquo;Cerrar Sesión&rdquo;) para entrar directo la próxima vez.
                 </p>
               </div>
               {statusMessage && (
-                <div className="p-3 rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-800 text-xs text-black dark:text-white text-left">
+                <div className="p-3 rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-800 text-xs text-black dark:text-white text-left leading-relaxed">
                   {statusMessage.text}
                 </div>
               )}
+
+              {/* Option 1: Google Sign-In (1-Click Persistent Session) */}
               <button
                 type="button"
                 onClick={async () => {
@@ -408,11 +413,98 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                     }
                   }
                 }}
-                className="w-full py-3 px-5 rounded-xl bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 font-semibold text-xs transition-colors flex items-center justify-center gap-2"
+                className="w-full py-3 px-5 rounded-xl bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 font-semibold text-xs transition-colors flex items-center justify-center gap-2 shadow-sm"
               >
                 <UserCheck className="w-4 h-4" />
-                <span>Continuar con Google</span>
+                <span>Continuar con Google (Recomendado)</span>
               </button>
+
+              <div className="relative flex items-center py-1">
+                <div className="flex-grow border-t border-neutral-200 dark:border-neutral-800" />
+                <span className="flex-shrink mx-3 text-[10px] font-mono uppercase tracking-wider text-neutral-400">
+                  o con correo y clave
+                </span>
+                <div className="flex-grow border-t border-neutral-200 dark:border-neutral-800" />
+              </div>
+
+              {/* Option 2: Firebase Email & Password Sign-In */}
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  setStatusMessage(null);
+                  const form = e.currentTarget;
+                  const emailInput = (
+                    form.elements.namedItem('adminEmail') as HTMLInputElement
+                  )?.value?.trim();
+                  const passInput = (
+                    form.elements.namedItem('adminPassword') as HTMLInputElement
+                  )?.value;
+                  if (!emailInput || !passInput) {
+                    showStatus('error', 'Ingresa tu correo de administrador y tu clave.');
+                    return;
+                  }
+                  try {
+                    const { signInWithEmailAndPassword } = await import('firebase/auth');
+                    const { auth, isAuthorizedAdminEmail } = await import('../firebase');
+                    if (!isAuthorizedAdminEmail(emailInput)) {
+                      showStatus(
+                        'error',
+                        'Este correo no está en la lista de administradores autorizados.'
+                      );
+                      return;
+                    }
+                    await signInWithEmailAndPassword(auth, emailInput, passInput);
+                  } catch (err: unknown) {
+                    const code = (err as { code?: string })?.code || '';
+                    if (
+                      code === 'auth/operation-not-allowed' ||
+                      code === 'auth/user-not-found' ||
+                      code === 'auth/invalid-credential'
+                    ) {
+                      showStatus(
+                        'error',
+                        'Para usar Correo + Clave en vez de Google: entra a Firebase Console → Authentication → Sign-in method → Activa "Correo electrónico/contraseña" y agrega tu correo con tu clave en la pestaña Users.'
+                      );
+                    } else {
+                      showStatus(
+                        'error',
+                        err instanceof Error ? err.message : 'No se pudo iniciar sesión con clave.'
+                      );
+                    }
+                  }
+                }}
+                className="space-y-3 text-left"
+              >
+                <div>
+                  <label className="block text-[11px] font-mono text-neutral-500 dark:text-neutral-400 mb-1">
+                    Correo Admin
+                  </label>
+                  <input
+                    name="adminEmail"
+                    type="email"
+                    defaultValue="nilorosales.dev@gmail.com"
+                    placeholder="nilorosales.dev@gmail.com"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-800 text-xs text-black dark:text-white focus:outline-none focus:border-black dark:focus:border-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-mono text-neutral-500 dark:text-neutral-400 mb-1">
+                    Clave Secreta
+                  </label>
+                  <input
+                    name="adminPassword"
+                    type="password"
+                    placeholder="••••••••"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-800 text-xs text-black dark:text-white focus:outline-none focus:border-black dark:focus:border-white"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="w-full py-2.5 px-4 rounded-xl border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-900 text-xs font-semibold text-black dark:text-white transition-colors"
+                >
+                  Entrar con Correo y Clave
+                </button>
+              </form>
             </div>
           ) : (
             <div className="space-y-6">
