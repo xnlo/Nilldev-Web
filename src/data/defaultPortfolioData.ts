@@ -55,6 +55,8 @@ export interface CaseStudyDeepDive {
 }
 
 export interface PortfolioProfileData {
+  id?: string;
+  username?: string;
   fullName: string;
   careerTitle: string;
   roleHeadline: string;
@@ -303,6 +305,8 @@ export const NILVIEW_CASE_STUDY: CaseStudyDeepDive = {
 };
 
 export const DEFAULT_PORTFOLIO_PROFILE: PortfolioProfileData = {
+  id: 'main',
+  username: 'nilxrl7',
   fullName: 'Nilo Rosales',
   careerTitle: 'Ingeniería de Software con Inteligencia Artificial · Lead Full-Stack & Mobile Engineer (nilxrl7)',
   roleHeadline: 'Arquitectura Full-Stack, Ecosistemas Nativos Flutter 3 / Next.js 15 y Sistemas con IA en Tiempo Real',

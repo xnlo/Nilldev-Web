@@ -57,11 +57,12 @@ service cloud.firestore {
           'isPublic', 'ownerUid', 'createdAt', 'updatedAt'
         ]) &&
         data.keys().hasOnly([
-          'fullName', 'careerTitle', 'roleHeadline', 'bio', 'avatarUrl', 'coverUrl',
+          'username', 'fullName', 'careerTitle', 'roleHeadline', 'bio', 'avatarUrl', 'coverUrl',
           'location', 'availabilityLabel', 'publicEmail', 'githubUrl',
           'linkedinUrl', 'whatsappUrl', 'cvUrl', 'specialties',
           'isPublic', 'ownerUid', 'createdAt', 'updatedAt'
         ]) &&
+        (!('username' in data) || (data.username is string && data.username.size() <= 60)) &&
         data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 150 &&
         data.careerTitle is string && data.careerTitle.size() <= 250 &&
         data.roleHeadline is string && data.roleHeadline.size() <= 300 &&
@@ -74,7 +75,7 @@ service cloud.firestore {
         data.githubUrl is string && data.githubUrl.size() <= 500 &&
         data.linkedinUrl is string && data.linkedinUrl.size() <= 500 &&
         data.whatsappUrl is string && data.whatsappUrl.size() <= 500 &&
-        data.cvUrl is string && data.cvUrl.size() <= 500 &&
+        data.cvUrl is string && data.cvUrl.size() <= 800000 &&
         data.specialties is string && data.specialties.size() <= 1000 &&
         data.isPublic is bool &&
         data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
@@ -140,41 +141,41 @@ service cloud.firestore {
     match /portfolio_profile/{profileId} {
       allow get: if isValidId(profileId) && (
         existing().isPublic == true ||
-        (isSignedIn() && isAdmin())
+        (isSignedIn() && (existing().ownerUid == request.auth.uid || isAdmin()))
       );
       allow list: if existing().isPublic == true ||
-        (isSignedIn() && isAdmin());
-      allow create: if isSignedIn() && isValidId(profileId) && profileId == 'main' &&
+        (isSignedIn() && (existing().ownerUid == request.auth.uid || isAdmin()));
+      allow create: if isSignedIn() && isValidId(profileId) &&
         isValidPortfolioProfile(incoming()) &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time &&
-        isAdmin();
-      allow update: if isSignedIn() && isValidId(profileId) && profileId == 'main' &&
+        ((profileId == 'main' && isAdmin()) || (profileId == request.auth.uid));
+      allow update: if isSignedIn() && isValidId(profileId) &&
         isValidPortfolioProfile(incoming()) &&
         incoming().updatedAt == request.time &&
         (
           incoming().diff(existing()).affectedKeys().hasOnly([
-            'fullName', 'careerTitle', 'roleHeadline', 'bio', 'avatarUrl', 'coverUrl',
+            'username', 'fullName', 'careerTitle', 'roleHeadline', 'bio', 'avatarUrl', 'coverUrl',
             'location', 'availabilityLabel', 'publicEmail', 'githubUrl',
             'linkedinUrl', 'whatsappUrl', 'cvUrl', 'specialties',
             'isPublic', 'ownerUid', 'createdAt', 'updatedAt'
           ])
         ) &&
-        isAdmin();
+        ((profileId == 'main' && isAdmin()) || (profileId == request.auth.uid && existing().ownerUid == request.auth.uid));
       allow delete: if isSignedIn() && isValidId(profileId) &&
-        isAdmin();
+        (isAdmin() || (profileId == request.auth.uid && existing().ownerUid == request.auth.uid));
     }
 
     // 6. Collection Rules: /projects/{projectId}
     match /projects/{projectId} {
-      allow get: if isSignedIn() && isAdmin() || (isValidId(projectId) && existing().isPublic == true);
+      allow get: if (isValidId(projectId) && existing().isPublic == true) ||
+        (isSignedIn() && (existing().ownerUid == request.auth.uid || isAdmin()));
       allow list: if existing().isPublic == true ||
-        (isSignedIn() && isAdmin());
+        (isSignedIn() && (existing().ownerUid == request.auth.uid || isAdmin()));
       allow create: if isSignedIn() && isValidId(projectId) &&
         isValidPortfolioProject(incoming()) &&
         incoming().createdAt == request.time &&
-        incoming().updatedAt == request.time &&
-        isAdmin();
+        incoming().updatedAt == request.time;
       allow update: if isSignedIn() && isValidId(projectId) &&
         isValidPortfolioProject(incoming()) &&
         incoming().updatedAt == request.time &&
@@ -187,9 +188,9 @@ service cloud.firestore {
             'displayOrder', 'isPublic', 'ownerUid', 'createdAt', 'updatedAt'
           ])
         ) &&
-        isAdmin();
+        (existing().ownerUid == request.auth.uid || isAdmin());
       allow delete: if isSignedIn() && isValidId(projectId) &&
-        isAdmin();
+        (existing().ownerUid == request.auth.uid || isAdmin());
     }
   }
 }

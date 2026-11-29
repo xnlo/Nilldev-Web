@@ -22,10 +22,10 @@ export default defineConfig(() => {
         ],
         manifest: {
           id: '/',
-          name: 'Nilo Rosales — </Nil.Dev> Portafolio & Apps',
-          short_name: 'Nil.Dev',
+          name: "I'm.Dev — Red de Portafolios & Apps para Developers",
+          short_name: "I'm.Dev",
           description:
-            'Perfil oficial, aplicaciones móviles Flutter, descargas APK y sistemas Full-Stack con IA de Nilo Rosales (@nilxrl7).',
+            'Plataforma de perfiles tipo portafolio, proyectos, descargas APK y CV interactivo para desarrolladores, fundada por Nilo Rosales (@nilxrl7).',
           theme_color: '#000000',
           background_color: '#000000',
           display: 'standalone',

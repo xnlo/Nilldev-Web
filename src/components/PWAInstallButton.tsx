@@ -79,7 +79,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ variant = 'n
                   PWA INSTALABLE
                 </span>
                 <h3 className="font-display text-lg font-bold text-black dark:text-white">
-                  Instalar &lt;/Nil.Dev&gt;
+                  Instalar &lt;/I&apos;m.Dev&gt;
                 </h3>
                 <p className="text-xs text-neutral-500 dark:text-neutral-400">
                   Acceso directo en la pantalla de tu celular

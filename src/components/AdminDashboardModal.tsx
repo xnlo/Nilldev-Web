@@ -17,15 +17,15 @@ import {
   ChevronDown,
   ChevronUp,
   Images,
+  FileText,
+  Eye,
 } from 'lucide-react';
 import { User } from 'firebase/auth';
 import {
   PortfolioProfileData,
   PortfolioProjectData,
   PlatformType,
-  DEFAULT_PORTFOLIO_PROJECTS,
 } from '../data/defaultPortfolioData';
-import { BOOTSTRAPPED_ADMIN_EMAIL } from '../firebase';
 import { ResilientImage } from './ResilientImage';
 
 interface AdminDashboardModalProps {
@@ -43,6 +43,7 @@ interface AdminDashboardModalProps {
   onSaveProject: (project: PortfolioProjectData, isNew: boolean) => Promise<void>;
   onDeleteProject: (projectId: string) => Promise<void>;
   onRestoreDefaultProjects: () => Promise<void>;
+  onOpenCVPreview?: () => void;
 }
 
 async function compressImageFileToDataUri(
@@ -77,6 +78,23 @@ async function compressImageFileToDataUri(
       img.src = String(event.target?.result || '');
     };
     reader.onerror = () => reject(new Error('Error al leer el archivo.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function readCvFileToDataUri(file: File): Promise<string> {
+  if (file.type.startsWith('image/')) {
+    return compressImageFileToDataUri(file, 1280, 0.82);
+  }
+  if (file.size > 580 * 1024) {
+    throw new Error(
+      'El archivo PDF supera los 580 KB permitidos en base de datos directa. Sube un PDF más ligero o pega un link de Google Drive / GitHub.'
+    );
+  }
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => resolve(String(e.target?.result || ''));
+    reader.onerror = () => reject(new Error('No se pudo leer el archivo PDF.'));
     reader.readAsDataURL(file);
   });
 }
@@ -123,6 +141,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
   onSaveProject,
   onDeleteProject,
   onRestoreDefaultProjects,
+  onOpenCVPreview,
 }) => {
   const [activeTab, setActiveTab] = useState<'projects' | 'profile'>('projects');
   const [profileForm, setProfileForm] = useState<PortfolioProfileData>(profile);
@@ -269,9 +288,15 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
     setSavingId('profile');
     setStatusMessage(null);
     try {
+      const cleanUsername = (profileForm.username || '')
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9_.-]/g, '');
+
       await onSaveProfile({
         ...profileForm,
-        fullName: profileForm.fullName.trim() || 'Nilo Rosales',
+        username: cleanUsername || 'dev',
+        fullName: profileForm.fullName.trim() || 'Developer',
         careerTitle: profileForm.careerTitle.trim(),
         roleHeadline: profileForm.roleHeadline.trim(),
         bio: profileForm.bio.trim(),
@@ -283,9 +308,10 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
         githubUrl: profileForm.githubUrl.trim(),
         linkedinUrl: profileForm.linkedinUrl.trim(),
         whatsappUrl: profileForm.whatsappUrl.trim(),
+        cvUrl: (profileForm.cvUrl || '').trim() || '#descargar-cv',
         specialties: profileForm.specialties.trim(),
       });
-      showStatus('success', 'Tu perfil, foto y portada se actualizaron correctamente.');
+      showStatus('success', 'Tu perfil I\'m.Dev, foto, portada y CV se guardaron correctamente.');
     } catch (err) {
       showStatus(
         'error',
@@ -307,9 +333,16 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
         <div className="flex items-center justify-between gap-4 px-6 py-4 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-[#000000]">
           <div className="flex items-center gap-2.5">
             <ShieldCheck className="w-5 h-5 text-black dark:text-white" />
-            <span className="font-display text-base font-bold text-black dark:text-white tracking-tight">
-              Administrador de Portafolio
-            </span>
+            <div>
+              <span className="font-display text-base font-bold text-black dark:text-white tracking-tight">
+                Panel de Developer — &lt;/I&apos;m.Dev&gt;
+              </span>
+              {currentUser && (
+                <p className="text-[11px] font-mono text-neutral-500">
+                  {currentUser.email} {isAdmin ? '· Fundador & Admin' : '· Perfil Verificado'}
+                </p>
+              )}
+            </div>
           </div>
 
           <div className="flex items-center gap-3">
@@ -336,21 +369,17 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
 
         <div className="p-6 max-h-[82vh] overflow-y-auto space-y-6">
           {!currentUser ? (
-            /* Login Screen */
+            /* Login Screen for Any Developer on I'm.Dev */
             <div className="max-w-sm mx-auto py-12 text-center space-y-6">
               <div className="w-12 h-12 rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-800 flex items-center justify-center mx-auto">
                 <ShieldCheck className="w-6 h-6 text-black dark:text-white" />
               </div>
               <div className="space-y-2">
                 <h3 className="font-display text-xl font-bold text-black dark:text-white">
-                  Acceso Propietario
+                  Únete o Entra a &lt;/I&apos;m.Dev&gt;
                 </h3>
                 <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                  Conéctate con{' '}
-                  <span className="text-black dark:text-white font-mono font-semibold">
-                    {BOOTSTRAPPED_ADMIN_EMAIL}
-                  </span>{' '}
-                  para gestionar tus links de descarga APK, capturas estilo Play Store y foto de perfil.
+                  Inicia sesión con tu cuenta de Google para crear o editar tu propio perfil tipo portafolio, publicar tus proyectos con capturas y subir tu CV con vista previa.
                 </p>
               </div>
               {statusMessage && (
@@ -385,16 +414,6 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                 <span>Continuar con Google</span>
               </button>
             </div>
-          ) : !isAdmin ? (
-            <div className="max-w-sm mx-auto py-12 text-center space-y-3">
-              <AlertCircle className="w-10 h-10 text-neutral-500 mx-auto" />
-              <h3 className="font-display text-lg font-bold text-black dark:text-white">
-                Acceso Restringido
-              </h3>
-              <p className="text-xs text-neutral-600 dark:text-neutral-400">
-                La cuenta <span className="font-mono">{currentUser.email}</span> no tiene permisos de propietario.
-              </p>
-            </div>
           ) : (
             <div className="space-y-6">
               {/* Simple 2-Tab Bar */}
@@ -410,7 +429,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                     }`}
                   >
                     <FolderGit2 className="w-4 h-4" />
-                    <span>Mis Proyectos, Links APK &amp; Capturas ({localProjects.length})</span>
+                    <span>Mis Proyectos &amp; Capturas ({localProjects.length})</span>
                   </button>
                   <button
                     type="button"
@@ -422,30 +441,32 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                     }`}
                   >
                     <UserCheck className="w-4 h-4" />
-                    <span>Mi Foto &amp; Perfil</span>
+                    <span>Mi Foto, CV &amp; Perfil</span>
                   </button>
                 </div>
 
                 {activeTab === 'projects' && (
                   <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        setSavingId('restore');
-                        try {
-                          await onRestoreDefaultProjects();
-                          showStatus('success', 'Proyectos base sincronizados.');
-                        } catch (err) {
-                          showStatus('error', err instanceof Error ? err.message : 'Error');
-                        } finally {
-                          setSavingId(null);
-                        }
-                      }}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-neutral-300 dark:border-neutral-800 text-xs text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-900 transition-colors"
-                    >
-                      <RotateCcw className="w-3.5 h-3.5" />
-                      <span>Restaurar Base</span>
-                    </button>
+                    {isAdmin && (
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          setSavingId('restore');
+                          try {
+                            await onRestoreDefaultProjects();
+                            showStatus('success', 'Proyectos base sincronizados.');
+                          } catch (err) {
+                            showStatus('error', err instanceof Error ? err.message : 'Error');
+                          } finally {
+                            setSavingId(null);
+                          }
+                        }}
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-neutral-300 dark:border-neutral-800 text-xs text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-900 transition-colors"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" />
+                        <span>Restaurar Base</span>
+                      </button>
+                    )}
 
                     <button
                       type="button"
@@ -1133,7 +1154,9 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
 
                     <div className="md:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                       <div>
-                        <label className="block text-xs text-neutral-500 mb-1">Nombre</label>
+                        <label className="block text-xs text-neutral-500 mb-1">
+                          Nombre Completo
+                        </label>
                         <input
                           type="text"
                           value={profileForm.fullName}
@@ -1146,7 +1169,28 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
 
                       <div>
                         <label className="block text-xs text-neutral-500 mb-1">
-                          Especialidad / Carrera
+                          Usuario @handle en I&apos;m.Dev
+                        </label>
+                        <div className="flex items-center rounded-lg bg-neutral-50 dark:bg-[#000000] border border-neutral-300 dark:border-neutral-800 px-3 py-2">
+                          <span className="text-xs font-mono text-neutral-400 mr-1">@</span>
+                          <input
+                            type="text"
+                            value={profileForm.username || ''}
+                            onChange={(e) =>
+                              setProfileForm({
+                                ...profileForm,
+                                username: e.target.value.toLowerCase().replace(/[^a-z0-9_.-]/g, ''),
+                              })
+                            }
+                            placeholder="nilxrl7"
+                            className="w-full bg-transparent focus:outline-none text-xs font-mono text-black dark:text-white"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="sm:col-span-2">
+                        <label className="block text-xs text-neutral-500 mb-1">
+                          Especialidad / Carrera (visible al costado de tu foto)
                         </label>
                         <input
                           type="text"
@@ -1160,7 +1204,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
 
                       <div className="sm:col-span-2">
                         <label className="block text-xs text-neutral-500 mb-1">
-                          Descripción Profesional (Bio)
+                          Descripción Profesional (Biografía)
                         </label>
                         <textarea
                           rows={3}
@@ -1202,7 +1246,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
 
                       <div>
                         <label className="block text-xs text-neutral-500 mb-1">
-                          Link de WhatsApp
+                          Link de WhatsApp (ej. https://wa.me/51999...)
                         </label>
                         <input
                           type="text"
@@ -1236,6 +1280,97 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                           }
                           className="w-full px-3 py-2 rounded-lg bg-neutral-50 dark:bg-[#000000] border border-neutral-300 dark:border-neutral-800 text-xs text-black dark:text-white"
                         />
+                      </div>
+
+                      {/* CV UPLOADER + LINK + LIVE PREVIEW TRIGGER */}
+                      <div className="sm:col-span-2 p-4 rounded-xl bg-neutral-50 dark:bg-[#000000] border border-neutral-300 dark:border-neutral-800 space-y-3">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                          <div>
+                            <h5 className="font-display text-xs font-bold text-black dark:text-white flex items-center gap-1.5">
+                              <FileText className="w-3.5 h-3.5" />
+                              <span>Currículum Vitae (Subir CV para Vista Previa y Descarga)</span>
+                            </h5>
+                            <p className="text-[11px] text-neutral-500">
+                              Sube tu CV en PDF o Imagen, o pega un link directo (Drive/PDF). También generamos tu Hoja Ejecutiva automática.
+                            </p>
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-2 shrink-0">
+                            {onOpenCVPreview && (
+                              <button
+                                type="button"
+                                onClick={onOpenCVPreview}
+                                className="px-3 py-1.5 rounded-lg border border-neutral-300 dark:border-neutral-700 text-xs font-semibold text-black dark:text-white hover:bg-neutral-200 dark:hover:bg-neutral-900 inline-flex items-center gap-1.5"
+                              >
+                                <Eye className="w-3.5 h-3.5" />
+                                <span>Ver Vista Previa</span>
+                              </button>
+                            )}
+
+                            <label className="px-3.5 py-1.5 rounded-lg bg-black text-white dark:bg-white dark:text-black text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
+                              <Upload className="w-3.5 h-3.5" />
+                              <span>Subir PDF / Imagen CV</span>
+                              <input
+                                type="file"
+                                accept="application/pdf,image/*"
+                                onChange={async (e) => {
+                                  const file = e.target.files?.[0];
+                                  if (!file) return;
+                                  try {
+                                    const dataUri = await readCvFileToDataUri(file);
+                                    setProfileForm({ ...profileForm, cvUrl: dataUri });
+                                    showStatus(
+                                      'success',
+                                      `CV "${file.name}" cargado. Pulsa "Guardar Perfil" para publicar.`
+                                    );
+                                  } catch (err) {
+                                    showStatus(
+                                      'error',
+                                      err instanceof Error
+                                        ? err.message
+                                        : 'No se pudo cargar el archivo CV.'
+                                    );
+                                  }
+                                }}
+                                className="hidden"
+                              />
+                            </label>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="text"
+                            value={
+                              profileForm.cvUrl?.startsWith('data:')
+                                ? '[Archivo CV subido directamente en la nube]'
+                                : profileForm.cvUrl === '#descargar-cv'
+                                ? ''
+                                : profileForm.cvUrl || ''
+                            }
+                            readOnly={Boolean(profileForm.cvUrl?.startsWith('data:'))}
+                            onChange={(e) =>
+                              setProfileForm({ ...profileForm, cvUrl: e.target.value })
+                            }
+                            placeholder="O pega aquí el link público de tu CV en PDF / Google Drive (https://...)"
+                            className="flex-1 px-3 py-1.5 rounded-lg bg-white dark:bg-[#0A0A0A] border border-neutral-300 dark:border-neutral-800 text-xs text-black dark:text-white font-mono"
+                          />
+                          {profileForm.cvUrl && profileForm.cvUrl !== '#descargar-cv' && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setProfileForm({ ...profileForm, cvUrl: '#descargar-cv' });
+                                showStatus(
+                                  'success',
+                                  'Archivo CV quitado (se usará la Hoja Ejecutiva automática).'
+                                );
+                              }}
+                              className="px-3 py-1.5 rounded-lg border border-neutral-300 dark:border-neutral-700 text-xs text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white"
+                            >
+                              Quitar
+                            </button>
+                          )}
+                        </div>
                       </div>
                     </div>
                   </div>
