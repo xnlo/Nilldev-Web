@@ -57,7 +57,7 @@ service cloud.firestore {
           'isPublic', 'ownerUid', 'createdAt', 'updatedAt'
         ]) &&
         data.keys().hasOnly([
-          'fullName', 'careerTitle', 'roleHeadline', 'bio', 'avatarUrl',
+          'fullName', 'careerTitle', 'roleHeadline', 'bio', 'avatarUrl', 'coverUrl',
           'location', 'availabilityLabel', 'publicEmail', 'githubUrl',
           'linkedinUrl', 'whatsappUrl', 'cvUrl', 'specialties',
           'isPublic', 'ownerUid', 'createdAt', 'updatedAt'
@@ -67,6 +67,7 @@ service cloud.firestore {
         data.roleHeadline is string && data.roleHeadline.size() <= 300 &&
         data.bio is string && data.bio.size() <= 4000 &&
         data.avatarUrl is string && data.avatarUrl.size() <= 800000 &&
+        (!('coverUrl' in data) || (data.coverUrl is string && data.coverUrl.size() <= 800000)) &&
         data.location is string && data.location.size() <= 150 &&
         data.availabilityLabel is string && data.availabilityLabel.size() <= 200 &&
         data.publicEmail is string && data.publicEmail.size() <= 200 &&
@@ -153,7 +154,7 @@ service cloud.firestore {
         incoming().updatedAt == request.time &&
         (
           incoming().diff(existing()).affectedKeys().hasOnly([
-            'fullName', 'careerTitle', 'roleHeadline', 'bio', 'avatarUrl',
+            'fullName', 'careerTitle', 'roleHeadline', 'bio', 'avatarUrl', 'coverUrl',
             'location', 'availabilityLabel', 'publicEmail', 'githubUrl',
             'linkedinUrl', 'whatsappUrl', 'cvUrl', 'specialties',
             'isPublic', 'ownerUid', 'createdAt', 'updatedAt'

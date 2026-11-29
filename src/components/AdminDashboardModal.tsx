@@ -36,6 +36,7 @@ interface AdminDashboardModalProps {
   profile: PortfolioProfileData;
   projects: PortfolioProjectData[];
   initialEditProject?: PortfolioProjectData | null;
+  initialActiveTab?: 'projects' | 'profile';
   onSignInGoogle: () => Promise<void>;
   onSignOut: () => Promise<void>;
   onSaveProfile: (updated: PortfolioProfileData) => Promise<void>;
@@ -115,6 +116,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
   profile,
   projects,
   initialEditProject,
+  initialActiveTab,
   onSignInGoogle,
   onSignOut,
   onSaveProfile,
@@ -148,8 +150,10 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
       setActiveTab('projects');
       setExpandedProjectId(initialEditProject.id);
       setNewProjectDraft(null);
+    } else if (initialActiveTab) {
+      setActiveTab(initialActiveTab);
     }
-  }, [initialEditProject]);
+  }, [initialEditProject, initialActiveTab, isOpen]);
 
   if (!isOpen) return null;
 
@@ -271,6 +275,8 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
         careerTitle: profileForm.careerTitle.trim(),
         roleHeadline: profileForm.roleHeadline.trim(),
         bio: profileForm.bio.trim(),
+        avatarUrl: profileForm.avatarUrl,
+        coverUrl: profileForm.coverUrl || '',
         location: profileForm.location.trim(),
         availabilityLabel: profileForm.availabilityLabel.trim(),
         publicEmail: profileForm.publicEmail.trim(),
@@ -279,7 +285,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
         whatsappUrl: profileForm.whatsappUrl.trim(),
         specialties: profileForm.specialties.trim(),
       });
-      showStatus('success', 'Tu perfil y foto se actualizaron correctamente.');
+      showStatus('success', 'Tu perfil, foto y portada se actualizaron correctamente.');
     } catch (err) {
       showStatus(
         'error',
@@ -621,9 +627,9 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                           key={proj.id}
                           className="p-4 sm:p-5 rounded-xl bg-neutral-50 dark:bg-[#000000] border border-neutral-200 dark:border-neutral-800 space-y-4"
                         >
-                          {/* Top Row: Thumbnail + Title + Quick Save */}
+                          {/* Top Row: Thumbnail + Editable Project Name + Quick Save */}
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                            <div className="flex items-center gap-3.5">
+                            <div className="flex items-center gap-3.5 flex-1 min-w-0">
                               <div className="w-16 h-11 rounded-lg overflow-hidden bg-neutral-200 dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-800 shrink-0">
                                 <ResilientImage
                                   src={allPhotos[0] || ''}
@@ -631,11 +637,17 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                                   className="w-full h-full object-cover"
                                 />
                               </div>
-                              <div>
-                                <h4 className="font-display font-bold text-sm text-black dark:text-white">
-                                  {proj.title}
-                                </h4>
-                                <p className="text-xs text-neutral-500 font-mono">
+                              <div className="flex-1 min-w-0 space-y-1">
+                                <input
+                                  type="text"
+                                  value={proj.title}
+                                  onChange={(e) =>
+                                    updateLocalProjectField(proj.id, 'title', e.target.value)
+                                  }
+                                  placeholder="Nombre del proyecto..."
+                                  className="w-full px-2.5 py-1 rounded-lg bg-white dark:bg-[#0A0A0A] border border-neutral-300 dark:border-neutral-800 focus:border-black dark:focus:border-white focus:outline-none font-display font-bold text-sm text-black dark:text-white"
+                                />
+                                <p className="text-[11px] text-neutral-500 font-mono px-1">
                                   {proj.platformType} · {allPhotos.length} foto(s)
                                 </p>
                               </div>
@@ -653,7 +665,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                                 <span>
                                   {isExpanded
                                     ? 'Ocultar Fotos / Texto'
-                                    : `Fotos (${allPhotos.length}/7) & Texto`}
+                                    : `Fotos (${allPhotos.length}/12) & Texto`}
                                 </span>
                                 {isExpanded ? (
                                   <ChevronUp className="w-3.5 h-3.5" />
@@ -1018,10 +1030,82 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                   </div>
                 </div>
               ) : (
-                /* CLEAN PROFILE EDITOR */
+                /* CLEAN SOCIAL PROFILE EDITOR (COVER BANNER + AVATAR + LINKS) */
                 <form onSubmit={handleProfileSubmit} className="space-y-6">
+                  {/* Cover Banner Uploader Preview */}
+                  <div className="p-4 rounded-xl bg-neutral-50 dark:bg-[#000000] border border-neutral-200 dark:border-neutral-800 space-y-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div>
+                        <h4 className="font-display text-xs font-bold text-black dark:text-white">
+                          Foto de Portada (Fondo del Perfil)
+                        </h4>
+                        <p className="text-[11px] text-neutral-500">
+                          Se muestra a lo ancho en la parte superior de tu perfil estilo red social.
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {profileForm.coverUrl && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setProfileForm({ ...profileForm, coverUrl: '' });
+                              showStatus(
+                                'success',
+                                'Portada quitada. Pulsa "Guardar Perfil" para aplicar.'
+                              );
+                            }}
+                            className="px-3 py-1.5 rounded-lg border border-neutral-300 dark:border-neutral-700 text-xs text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white inline-flex items-center gap-1.5"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            <span>Quitar Portada</span>
+                          </button>
+                        )}
+                        <label className="px-3.5 py-1.5 rounded-lg bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors">
+                          <Upload className="w-3.5 h-3.5" />
+                          <span>Subir Foto de Portada</span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={async (e) => {
+                              const file = e.target.files?.[0];
+                              if (!file) return;
+                              const compressed = await compressImageFileToDataUri(
+                                file,
+                                1280,
+                                0.78
+                              );
+                              setProfileForm({ ...profileForm, coverUrl: compressed });
+                              showStatus(
+                                'success',
+                                'Portada lista. Haz clic en "Guardar Perfil".'
+                              );
+                            }}
+                            className="hidden"
+                          />
+                        </label>
+                      </div>
+                    </div>
+
+                    <div className="relative h-36 sm:h-44 w-full rounded-xl overflow-hidden border border-neutral-300 dark:border-neutral-800 bg-neutral-200 dark:bg-neutral-900">
+                      {profileForm.coverUrl ? (
+                        <ResilientImage
+                          src={profileForm.coverUrl}
+                          alt="Foto de portada"
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-xs text-neutral-500">
+                          Sin foto de portada personalizada (se usará fondo minimalista OLED).
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
                   <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
                     <div className="md:col-span-4 p-4 rounded-xl bg-neutral-50 dark:bg-[#000000] border border-neutral-200 dark:border-neutral-800 space-y-3 text-center">
+                      <p className="text-xs font-semibold text-black dark:text-white">
+                        Tu Foto de Perfil (Al Canto)
+                      </p>
                       <div className="w-32 h-32 mx-auto rounded-2xl overflow-hidden border border-neutral-300 dark:border-neutral-800 bg-neutral-200 dark:bg-neutral-900">
                         <ResilientImage
                           src={profileForm.avatarUrl}
@@ -1031,7 +1115,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                       </div>
                       <label className="w-full py-2 px-3 rounded-lg bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors">
                         <Upload className="w-3.5 h-3.5" />
-                        <span>Subir Nueva Foto</span>
+                        <span>Subir Foto de Perfil</span>
                         <input
                           type="file"
                           accept="image/*"

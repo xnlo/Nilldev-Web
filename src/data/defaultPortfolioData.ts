@@ -1,4 +1,5 @@
 import avatarNiloImg from '../assets/images/avatar_nilo_rosales_1794186903996.jpg';
+import defaultCoverBannerImg from '../assets/images/project_nilview_streaming_1794186907349.jpg';
 import projectZynloImg from '../assets/images/project_zynlo_social_1794186904777.jpg';
 import projectAttendanceImg from '../assets/images/project_attendance_faceapi_1794186907197.jpg';
 import projectNillinkImg from '../assets/images/project_nillink_chat_1794186908251.jpg';
@@ -59,6 +60,7 @@ export interface PortfolioProfileData {
   roleHeadline: string;
   bio: string;
   avatarUrl: string;
+  coverUrl?: string;
   location: string;
   availabilityLabel: string;
   publicEmail: string;
@@ -304,8 +306,9 @@ export const DEFAULT_PORTFOLIO_PROFILE: PortfolioProfileData = {
   fullName: 'Nilo Rosales',
   careerTitle: 'Ingeniería de Software con Inteligencia Artificial · Lead Full-Stack & Mobile Engineer (nilxrl7)',
   roleHeadline: 'Arquitectura Full-Stack, Ecosistemas Nativos Flutter 3 / Next.js 15 y Sistemas con IA en Tiempo Real',
-  bio: 'Ingeniero de Software con Inteligencia Artificial (nilxrl7), fundador de NilView (nilview.lat) y creador de productos digitales multiplataforma de extremo a extremo. Especializado en ecosistemas de streaming sincronizado en tiempo real (WebSockets, WebRTC LiveKit, HLS), aplicaciones móviles nativas en Flutter 3 / Dart 3 (60/120 FPS), sistemas de mensajería con Google Gemini AI y plataformas biométricas de reconocimiento facial en Laravel 12.',
+  bio: 'Ingeniero de Software con Inteligencia Artificial (nilxrl7), fundador de NilView (nilview.vercel.app) y creador de productos digitales multiplataforma de extremo a extremo. Especializado en ecosistemas de streaming sincronizado en tiempo real (WebSockets, WebRTC LiveKit, HLS), aplicaciones móviles nativas en Flutter 3 / Dart 3 (60/120 FPS), sistemas de mensajería con Google Gemini AI y plataformas biométricas de reconocimiento facial en Laravel 12.',
   avatarUrl: avatarNiloImg,
+  coverUrl: defaultCoverBannerImg,
   location: 'Perú · Disponible para Proyectos Remotos y Freelance',
   availabilityLabel: 'Disponible para Proyectos Full-Stack, APKs Móviles Flutter e Integración IA',
   publicEmail: 'nilorosales.dev@gmail.com',
