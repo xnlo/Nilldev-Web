@@ -68,6 +68,8 @@ import { ResilientImage } from './components/ResilientImage';
 import { ProjectImageSlider } from './components/ProjectImageSlider';
 import { ProjectLightboxModal } from './components/ProjectLightboxModal';
 import { AdminDashboardModal } from './components/AdminDashboardModal';
+import { PWAInstallButton, OfflineIndicator } from './components/PWAInstallButton';
+import nilDevLogoImg from './assets/images/nil_dev_pwa_logo_1795987928690.jpg';
 
 export default function App() {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
@@ -517,23 +519,28 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-white dark:bg-[#000000] text-black dark:text-white transition-colors duration-200">
-      {/* 1. COMPACT SOCIAL NETWORK TOP BAR */}
+      {/* 1. COMPACT SOCIAL NETWORK TOP BAR WITH </Nil.Dev> LOGO & PWA INSTALL */}
       <header className="sticky top-0 z-40 bg-white/85 dark:bg-[#000000]/85 backdrop-blur-xl border-b border-neutral-200 dark:border-neutral-900">
         <div className="max-w-5xl mx-auto flex items-center justify-between gap-4 px-4 sm:px-6 py-3">
-          {/* Left: Profile Mini Identity */}
+          {/* Left: </Nil.Dev> Brand Logo + Profile Mini Identity */}
           <a
             href="#inicio"
             className="flex items-center gap-3 group min-w-0"
           >
-            <div className="w-8 h-8 rounded-full overflow-hidden border border-neutral-300 dark:border-neutral-800 bg-neutral-200 dark:bg-neutral-900 shrink-0">
-              <ResilientImage
-                src={profile.avatarUrl}
-                alt={profile.fullName}
+            <div className="w-9 h-9 rounded-xl overflow-hidden border border-neutral-300 dark:border-neutral-800 bg-black shrink-0 shadow-sm">
+              <img
+                src={nilDevLogoImg}
+                alt="</Nil.Dev> Logo"
+                referrerPolicy="no-referrer"
                 className="w-full h-full object-cover"
               />
             </div>
             <div className="min-w-0">
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1.5">
+                <span className="font-mono text-xs font-bold tracking-tight text-black dark:text-white">
+                  &lt;/Nil.Dev&gt;
+                </span>
+                <span className="text-neutral-400 dark:text-neutral-600">·</span>
                 <span className="font-display text-sm font-bold tracking-tight text-black dark:text-white truncate">
                   {profile.fullName}
                 </span>
@@ -567,8 +574,10 @@ export default function App() {
             </a>
           </nav>
 
-          {/* Right: Theme Toggle + Admin or Contact */}
+          {/* Right: PWA Install Button + Theme Toggle + Admin or Contact */}
           <div className="flex items-center gap-2 shrink-0">
+            <PWAInstallButton variant="navbar" />
+
             <button
               type="button"
               onClick={toggleTheme}
@@ -600,7 +609,7 @@ export default function App() {
                 href={profile.whatsappUrl || `mailto:${profile.publicEmail}`}
                 target={profile.whatsappUrl ? '_blank' : undefined}
                 rel={profile.whatsappUrl ? 'noopener noreferrer' : undefined}
-                className="px-4 py-1.5 text-xs font-semibold rounded-full bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 transition-colors whitespace-nowrap"
+                className="hidden sm:inline-flex px-4 py-1.5 text-xs font-semibold rounded-full bg-neutral-200/80 text-black hover:bg-neutral-300 dark:bg-neutral-900 dark:text-white dark:hover:bg-neutral-800 border border-neutral-300 dark:border-neutral-800 transition-colors whitespace-nowrap"
               >
                 Mensaje
               </a>
@@ -1123,6 +1132,9 @@ export default function App() {
         onDeleteProject={handleDeleteProject}
         onRestoreDefaultProjects={handleRestoreDefaults}
       />
+
+      {/* PWA OFFLINE STATUS BANNER */}
+      <OfflineIndicator />
     </div>
   );
 }

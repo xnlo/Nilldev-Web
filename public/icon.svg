@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="96" fill="#000000" />
+  <rect x="16" y="16" width="480" height="480" rx="84" fill="none" stroke="#262626" stroke-width="4" />
+  <text
+    x="256"
+    y="278"
+    text-anchor="middle"
+    fill="#FFFFFF"
+    font-family="'JetBrains Mono', 'Fira Code', monospace"
+    font-weight="700"
+    font-size="68"
+    letter-spacing="-1.5"
+  >&lt;/Nil.Dev&gt;</text>
+</svg>
