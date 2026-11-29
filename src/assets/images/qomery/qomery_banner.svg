@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675">
+  <defs>
+    <linearGradient id="qRing" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#00E5FF" />
+      <stop offset="1" stop-color="#7C3AED" />
+    </linearGradient>
+    <radialGradient id="qGlow1" cx="0.25" cy="0.3" r="0.65">
+      <stop offset="0" stop-color="#00E5FF" stop-opacity="0.18" />
+      <stop offset="1" stop-color="#00E5FF" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="qGlow2" cx="0.8" cy="0.75" r="0.6">
+      <stop offset="0" stop-color="#7C3AED" stop-opacity="0.22" />
+      <stop offset="1" stop-color="#7C3AED" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="675" fill="#06070B" />
+  <rect width="1200" height="675" fill="url(#qGlow1)" />
+  <rect width="1200" height="675" fill="url(#qGlow2)" />
+
+  <!-- Subtle Grid Lines -->
+  <g stroke="#FFFFFF" stroke-opacity="0.04" stroke-width="1">
+    <line x1="0" y1="135" x2="1200" y2="135" />
+    <line x1="0" y1="270" x2="1200" y2="270" />
+    <line x1="0" y1="405" x2="1200" y2="405" />
+    <line x1="0" y1="540" x2="1200" y2="540" />
+    <line x1="240" y1="0" x2="240" y2="675" />
+    <line x1="480" y1="0" x2="480" y2="675" />
+    <line x1="720" y1="0" x2="720" y2="675" />
+    <line x1="960" y1="0" x2="960" y2="675" />
+  </g>
+
+  <!-- Official Extracted QOMERY Icon (<Q>) on the Left -->
+  <g transform="translate(110, 155) scale(0.56)">
+    <rect width="512" height="512" rx="112" fill="#0A0C14" stroke="url(#qRing)" stroke-width="6" />
+    <circle cx="256" cy="256" r="74" fill="none" stroke="url(#qRing)" stroke-width="32" />
+    <path d="M302 302 338 338" fill="none" stroke="#5CF2FF" stroke-width="32" stroke-linecap="round" />
+    <path
+      d="M132 176 60 256l72 80M380 176l72 80-72 80"
+      fill="none"
+      stroke="#5CF2FF"
+      stroke-opacity="0.9"
+      stroke-width="26"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+  </g>
+
+  <!-- Right Side Brand Typography & Digital Categories -->
+  <g transform="translate(450, 225)">
+    <text
+      x="0"
+      y="0"
+      fill="#5CF2FF"
+      font-family="'JetBrains Mono', monospace"
+      font-size="18"
+      font-weight="600"
+      letter-spacing="4"
+    >
+      QOMERY.COM · PLATAFORMA DE COMERCIO DIGITAL
+    </text>
+
+    <text
+      x="0"
+      y="72"
+      fill="#FFFFFF"
+      font-family="'Inter', system-ui, sans-serif"
+      font-size="72"
+      font-weight="800"
+      letter-spacing="-2"
+    >
+      QOMERY
+    </text>
+
+    <text
+      x="0"
+      y="118"
+      fill="#A1A1AA"
+      font-family="'Inter', system-ui, sans-serif"
+      font-size="24"
+      font-weight="500"
+    >
+      Tu mundo digital. En un solo lugar.
+    </text>
+
+    <!-- Category Pills -->
+    <g transform="translate(0, 155)">
+      <rect x="0" y="0" width="215" height="44" rx="22" fill="#0E121E" stroke="#00E5FF" stroke-opacity="0.45" stroke-width="1.5" />
+      <text x="107" y="27" text-anchor="middle" fill="#FFFFFF" font-family="'Inter', sans-serif" font-size="15" font-weight="600">
+        Free Fire &amp; Roblox ID
+      </text>
+
+      <rect x="230" y="0" width="210" height="44" rx="22" fill="#0E121E" stroke="#7C3AED" stroke-opacity="0.55" stroke-width="1.5" />
+      <text x="335" y="27" text-anchor="middle" fill="#FFFFFF" font-family="'Inter', sans-serif" font-size="15" font-weight="600">
+        Herramientas IA &amp; Pro
+      </text>
+
+      <rect x="455" y="0" width="215" height="44" rx="22" fill="#0E121E" stroke="#5CF2FF" stroke-opacity="0.45" stroke-width="1.5" />
+      <text x="562" y="27" text-anchor="middle" fill="#FFFFFF" font-family="'Inter', sans-serif" font-size="15" font-weight="600">
+        Win10 Pro &amp; Software
+      </text>
+    </g>
+
+    <g transform="translate(0, 212)">
+      <rect x="0" y="0" width="245" height="44" rx="22" fill="#0E121E" stroke="#A78BFA" stroke-opacity="0.45" stroke-width="1.5" />
+      <text x="122" y="27" text-anchor="middle" fill="#FFFFFF" font-family="'Inter', sans-serif" font-size="15" font-weight="600">
+        Cuentas Streaming &amp; Cine
+      </text>
+
+      <rect x="260" y="0" width="235" height="44" rx="22" fill="#0E121E" stroke="#00E5FF" stroke-opacity="0.45" stroke-width="1.5" />
+      <text x="377" y="27" text-anchor="middle" fill="#FFFFFF" font-family="'Inter', sans-serif" font-size="15" font-weight="600">
+        Entrega Digital Inmediata
+      </text>
+    </g>
+  </g>
+</svg>

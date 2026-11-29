@@ -12,6 +12,7 @@ export default defineConfig(() => {
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
+        injectRegister: 'auto',
         includeAssets: [
           'favicon.ico',
           'apple-touch-icon.png',
@@ -22,15 +23,19 @@ export default defineConfig(() => {
         ],
         manifest: {
           id: '/',
-          name: "I'm.Dev — Red de Portafolios & Apps para Developers",
-          short_name: "I'm.Dev",
+          name: 'NilDev - Nilo Rosales Portafolio',
+          short_name: 'NilDev',
           description:
-            'Plataforma de perfiles tipo portafolio, proyectos, descargas APK y CV interactivo para desarrolladores, fundada por Nilo Rosales (@nilxrl7).',
+            'Portafolio oficial, proyectos de software, aplicaciones web, Qomery, NiTuv y descargas APK de Nilo Rosales (@nilxrl7).',
+          lang: 'es',
+          dir: 'ltr',
           theme_color: '#000000',
           background_color: '#000000',
           display: 'standalone',
+          orientation: 'portrait',
           start_url: '/',
           scope: '/',
+          prefer_related_applications: false,
           icons: [
             {
               src: '/pwa-192x192.png',
@@ -54,8 +59,26 @@ export default defineConfig(() => {
         },
         workbox: {
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
-          globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,jpeg,woff,woff2}'],
+          cleanupOutdatedCaches: true,
+          clientsClaim: true,
+          skipWaiting: true,
+          // Keep precache lightweight so Android WebAPK & Service Worker install completes in <1s without timing out
+          globPatterns: ['**/*.{js,css,html,ico,svg,woff2}'],
           runtimeCaching: [
+            {
+              urlPattern: /\.(?:png|jpg|jpeg|webp|gif)$/i,
+              handler: 'StaleWhileRevalidate',
+              options: {
+                cacheName: 'nildev-images-cache',
+                expiration: {
+                  maxEntries: 60,
+                  maxAgeSeconds: 60 * 60 * 24 * 30,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
               handler: 'CacheFirst',

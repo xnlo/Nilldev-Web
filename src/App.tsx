@@ -62,6 +62,7 @@ import {
   DEFAULT_PORTFOLIO_PROFILE,
   DEFAULT_PORTFOLIO_PROJECTS,
   NILVIEW_DEFAULT_PHOTOS,
+  QOMERY_DEFAULT_PHOTOS,
   PortfolioProfileData,
   PortfolioProjectData,
   ProjectCategory,
@@ -333,7 +334,10 @@ export default function App() {
               careerTitle: data.careerTitle || DEFAULT_PORTFOLIO_PROFILE.careerTitle,
               roleHeadline:
                 data.roleHeadline || DEFAULT_PORTFOLIO_PROFILE.roleHeadline,
-              bio: data.bio || DEFAULT_PORTFOLIO_PROFILE.bio,
+              bio: (data.bio || DEFAULT_PORTFOLIO_PROFILE.bio).replace(
+                /NilView/g,
+                'NiTuv'
+              ),
               avatarUrl: data.avatarUrl || DEFAULT_PORTFOLIO_PROFILE.avatarUrl,
               coverUrl:
                 data.coverUrl !== undefined
@@ -395,12 +399,18 @@ export default function App() {
         if (!snapshot.empty) {
           const loaded: PortfolioProjectData[] = snapshot.docs.map((docSnap) => {
             const d = docSnap.data() as Omit<PortfolioProjectData, 'id'>;
+            let title = d.title || '';
+            let shortSummary = d.shortSummary || '';
+            let description = d.description || '';
             let imageUrl = d.imageUrl;
             let screenshots = d.screenshots || [];
             let webUrl = d.webUrl;
             let apkDownloadUrl = d.apkDownloadUrl;
 
             if (docSnap.id === 'nilview-streaming-flutter') {
+              title = title.replace(/NilView/gi, 'NiTuv');
+              shortSummary = shortSummary.replace(/NilView/gi, 'NiTuv');
+              description = description.replace(/NilView/gi, 'NiTuv');
               if (!webUrl || webUrl === 'https://nilview.lat') {
                 webUrl = 'https://nilview.vercel.app';
               }
@@ -413,6 +423,18 @@ export default function App() {
               }
             }
 
+            if (docSnap.id === 'qomery-digital-commerce') {
+              if (!webUrl) {
+                webUrl = 'https://qomery.com';
+              }
+              if (!imageUrl) {
+                imageUrl = QOMERY_DEFAULT_PHOTOS[0];
+              }
+              if (!screenshots || screenshots.length === 0) {
+                screenshots = QOMERY_DEFAULT_PHOTOS.slice(1);
+              }
+            }
+
             if (docSnap.id === 'nillink-realtime-messenger') {
               if (!webUrl || webUrl === 'https://nillink.nilorosales.dev') {
                 webUrl = 'https://nillink.vercel.app';
@@ -422,12 +444,26 @@ export default function App() {
             return {
               ...d,
               id: docSnap.id,
+              title,
+              shortSummary,
+              description,
               imageUrl,
               screenshots,
               webUrl,
               apkDownloadUrl,
             };
           });
+
+          // Ensure Qomery is present even if Firestore was seeded before Qomery was added
+          if (!loaded.some((p) => p.id === 'qomery-digital-commerce')) {
+            const qomeryDefault = DEFAULT_PORTFOLIO_PROJECTS.find(
+              (p) => p.id === 'qomery-digital-commerce'
+            );
+            if (qomeryDefault) {
+              loaded.push(qomeryDefault);
+            }
+          }
+
           loaded.sort(
             (a, b) => (a.displayOrder || 99) - (b.displayOrder || 99)
           );
@@ -448,14 +484,6 @@ export default function App() {
     uid: string,
     forceOverwrite = false
   ) => {
-    if (!forceOverwrite) {
-      const firstRef = doc(db, 'projects', DEFAULT_PORTFOLIO_PROJECTS[0].id);
-      const firstSnap = await getDoc(firstRef);
-      if (firstSnap.exists()) {
-        return;
-      }
-    }
-
     for (const proj of DEFAULT_PORTFOLIO_PROJECTS) {
       const projRef = doc(db, 'projects', proj.id);
       const existingSnap = await getDoc(projRef);
@@ -772,10 +800,10 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-white dark:bg-[#000000] text-black dark:text-white transition-colors duration-200">
-      {/* 1. TOP PLATFORM BAR: </I'm.Dev> MULTI-DEVELOPER PORTFOLIO PLATFORM */}
+      {/* 1. TOP BAR: </Nil.Dev> PERSONAL PORTFOLIO */}
       <header className="sticky top-0 z-40 bg-white/85 dark:bg-[#000000]/85 backdrop-blur-xl border-b border-neutral-200 dark:border-neutral-900">
         <div className="max-w-5xl mx-auto flex items-center justify-between gap-3 px-4 sm:px-6 py-3">
-          {/* Left: </I'm.Dev> Brand Identity */}
+          {/* Left: </Nil.Dev> Brand Identity */}
           <a
             href="#inicio"
             onClick={() => setSelectedProfileId('main')}
@@ -784,7 +812,7 @@ export default function App() {
             <div className="w-9 h-9 rounded-xl overflow-hidden border border-neutral-300 dark:border-neutral-800 bg-black shrink-0 shadow-sm flex items-center justify-center">
               <img
                 src={nilDevLogoImg}
-                alt="</I'm.Dev> Logo"
+                alt="</Nil.Dev> Logo"
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover"
               />
@@ -792,10 +820,10 @@ export default function App() {
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
                 <span className="font-mono text-sm font-extrabold tracking-tight text-black dark:text-white">
-                  &lt;/I&apos;m.Dev&gt;
+                  &lt;/Nil.Dev&gt;
                 </span>
-                <span className="hidden sm:inline-block px-2 py-0.5 rounded-full bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-[10px] font-mono text-neutral-500">
-                  Developer Network
+                <span className="text-xs font-semibold text-neutral-500 dark:text-neutral-400 truncate">
+                  · {activeProfile.fullName}
                 </span>
               </div>
               <p className="text-[11px] font-mono text-neutral-500 dark:text-neutral-400 truncate">
@@ -804,8 +832,8 @@ export default function App() {
             </div>
           </a>
 
-          {/* Center: Community Developer Switcher (if multiple devs exist) or Quick Nav */}
-          <nav className="hidden md:flex items-center gap-5 text-xs font-semibold text-neutral-500 dark:text-neutral-400">
+          {/* Center: Quick Nav */}
+          <nav className="hidden md:flex items-center gap-6 text-xs font-semibold text-neutral-500 dark:text-neutral-400">
             <a
               href="#inicio"
               className="hover:text-black dark:hover:text-white transition-colors"
@@ -823,11 +851,11 @@ export default function App() {
               onClick={() => setIsCVPreviewOpen(true)}
               className="hover:text-black dark:hover:text-white transition-colors cursor-pointer"
             >
-              Currículum (CV)
+              Ver CV
             </button>
           </nav>
 
-          {/* Right: PWA Install + Theme Toggle + Create My Profile / Panel */}
+          {/* Right: PWA Install + Theme Toggle + Admin Button (when logged in) */}
           <div className="flex items-center gap-2 shrink-0">
             <PWAInstallButton variant="navbar" />
 
@@ -847,7 +875,7 @@ export default function App() {
               )}
             </button>
 
-            {currentUser ? (
+            {canEditActiveProfile && (
               <button
                 type="button"
                 onClick={() => {
@@ -858,58 +886,11 @@ export default function App() {
                 className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-full bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 transition-colors whitespace-nowrap"
               >
                 <Edit3 className="w-3.5 h-3.5" />
-                <span>Mi Panel I&apos;m.Dev</span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => {
-                  setProjectToEditInAdmin(null);
-                  setAdminInitialTab('profile');
-                  setIsAdminModalOpen(true);
-                }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-full bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-900 dark:hover:bg-neutral-800 border border-neutral-300 dark:border-neutral-800 text-black dark:text-white transition-colors whitespace-nowrap"
-                title="Crea tu propio perfil de portafolio en I'm.Dev"
-              >
-                <UserPlus className="w-3.5 h-3.5" />
-                <span>Crear mi Perfil</span>
+                <span>Panel Admin</span>
               </button>
             )}
           </div>
         </div>
-
-        {/* Multi-Developer Switcher Strip (shows when more than 1 developer profile exists or user is signed in) */}
-        {(allProfiles.length > 1 || (currentUser && !isSuperAdmin)) && (
-          <div className="border-t border-neutral-200 dark:border-neutral-900 bg-neutral-50/80 dark:bg-[#050505]/80 px-4 sm:px-6 py-2">
-            <div className="max-w-5xl mx-auto flex items-center gap-2 overflow-x-auto text-xs">
-              <span className="inline-flex items-center gap-1 font-mono text-[11px] text-neutral-500 shrink-0 mr-1">
-                <Users className="w-3.5 h-3.5" />
-                <span>Comunidad I&apos;m.Dev:</span>
-              </span>
-              {allProfiles.map((devProf) => {
-                const profId = devProf.id || 'main';
-                const isSelected = profId === (activeProfile.id || 'main');
-                return (
-                  <button
-                    key={profId}
-                    type="button"
-                    onClick={() => setSelectedProfileId(profId)}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium transition-colors shrink-0 ${
-                      isSelected
-                        ? 'bg-black text-white dark:bg-white dark:text-black font-semibold'
-                        : 'bg-white dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400 border border-neutral-200 dark:border-neutral-800 hover:text-black dark:hover:text-white'
-                    }`}
-                  >
-                    <span>{devProf.fullName}</span>
-                    <span className="opacity-70 font-mono text-[10px]">
-                      @{devProf.username || (profId === 'main' ? 'nilxrl7' : 'dev')}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
       </header>
 
       <main
@@ -918,8 +899,8 @@ export default function App() {
       >
         {/* 2. SOCIAL NETWORK PROFILE HEADER:
             - Foto de portada al fondo
-            - Foto de perfil al canto + Nombre AL COSTADO de la foto
-            - Biografía + Redes de contacto reales y botones de CV ABAJO */}
+            - Foto de perfil al canto (izquierda) y AL COSTADO JUSTO ABAJO DE LA FOTO DE PORTADA los iconos de redes y CV
+            - EL NOMBRE ABAJO de la foto de perfil y la DESCRIPCIÓN ABAJO */}
         <section className="rounded-3xl bg-neutral-50 dark:bg-[#0A0A0A] border border-neutral-200 dark:border-neutral-800 overflow-hidden shadow-sm">
           {/* Background Cover Photo ("Foto de portada al fondo") */}
           <div className="relative h-44 sm:h-60 md:h-68 w-full bg-neutral-200 dark:bg-neutral-900 overflow-hidden">
@@ -934,15 +915,13 @@ export default function App() {
               <div className="w-full h-full bg-gradient-to-br from-neutral-200 via-neutral-100 to-neutral-300 dark:from-neutral-900 dark:via-[#050505] dark:to-neutral-950" />
             )}
 
-            {/* Bottom gradient so avatar & side name contrast cleanly */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent pointer-events-none" />
+            {/* Subtle bottom gradient so avatar border contrasts cleanly */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
 
             {/* Top-Right Cover Badge / Edit Cover Button */}
             <div className="absolute top-3.5 right-3.5 flex items-center gap-2">
               <span className="px-3 py-1 rounded-full bg-black/75 text-white backdrop-blur-md border border-white/15 text-[11px] font-mono">
-                {(activeProfile.id || 'main') === 'main'
-                  ? 'Fundador de </I\'m.Dev>'
-                  : activeProfile.availabilityLabel || 'Developer Profile'}
+                {activeProfile.availabilityLabel}
               </span>
 
               {canEditActiveProfile && (
@@ -964,90 +943,18 @@ export default function App() {
 
           {/* Profile Body Container */}
           <div className="px-5 sm:px-8 pb-7">
-            {/* AVATAR AL CANTO + NOMBRE Y ESPECIALIDAD AL COSTADO DE LA FOTO */}
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 -mt-12 sm:-mt-14 mb-5 relative z-10">
-              <div className="flex flex-row items-end sm:items-center gap-4 sm:gap-6">
-                {/* Foto de Perfil Al Canto */}
-                <div className="relative shrink-0">
-                  <div className="w-24 h-24 sm:w-32 sm:h-32 rounded-full overflow-hidden border-4 border-white dark:border-[#0A0A0A] bg-neutral-200 dark:bg-[#000000] shadow-xl">
-                    <ResilientImage
-                      src={activeProfile.avatarUrl}
-                      alt={activeProfile.fullName}
-                      fallbackTitle={activeProfile.fullName}
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-
-                  {canEditActiveProfile && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setProjectToEditInAdmin(null);
-                        setAdminInitialTab('profile');
-                        setIsAdminModalOpen(true);
-                      }}
-                      className="absolute bottom-1 right-1 w-8 h-8 rounded-full bg-black text-white dark:bg-white dark:text-black border-2 border-white dark:border-[#0A0A0A] flex items-center justify-center shadow-md hover:scale-105 transition-transform"
-                      title="Cambiar foto de perfil"
-                    >
-                      <Camera className="w-3.5 h-3.5" />
-                    </button>
-                  )}
+            {/* FILA 1: FOTO DE PERFIL AL CANTO (IZQUIERDA) + ICONOS DE REDES Y CONTACTO AL COSTADO JUSTO ABAJO DE LA FOTO DE PORTADA (DERECHA) */}
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 -mt-14 sm:-mt-16 mb-5 relative z-10">
+              {/* Foto de Perfil Al Canto */}
+              <div className="relative inline-block self-start">
+                <div className="w-28 h-28 sm:w-36 sm:h-36 rounded-full overflow-hidden border-4 border-white dark:border-[#0A0A0A] bg-neutral-200 dark:bg-[#000000] shadow-xl">
+                  <ResilientImage
+                    src={activeProfile.avatarUrl}
+                    alt={activeProfile.fullName}
+                    fallbackTitle={activeProfile.fullName}
+                    className="w-full h-full object-cover"
+                  />
                 </div>
-
-                {/* Nombre AL COSTADO de la Foto de Perfil */}
-                <div className="pt-10 sm:pt-12 space-y-1 min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h1 className="font-display text-2xl sm:text-3xl md:text-4xl font-extrabold text-black dark:text-white tracking-tight">
-                      {activeProfile.fullName}
-                    </h1>
-                    <BadgeCheck
-                      className="w-5 h-5 sm:w-6 sm:h-6 text-black dark:text-white shrink-0"
-                      aria-label="Perfil Verificado en I'm.Dev"
-                    />
-                  </div>
-
-                  <p className="text-xs sm:text-sm font-mono text-neutral-500 dark:text-neutral-400">
-                    @{activeProfile.username || 'nilxrl7'} · {activeProfile.careerTitle}
-                  </p>
-
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-neutral-500 dark:text-neutral-400 pt-0.5">
-                    <span className="inline-flex items-center gap-1">
-                      <MapPin className="w-3.5 h-3.5 text-black dark:text-white" />
-                      <span>{activeProfile.location}</span>
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <FolderGit2 className="w-3.5 h-3.5 text-black dark:text-white" />
-                      <span>
-                        <strong className="text-black dark:text-white font-semibold">
-                          {activeProfileProjects.length}
-                        </strong>{' '}
-                        Proyectos
-                      </span>
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Quick Edit / Share button on top right of profile body */}
-              <div className="flex items-center gap-2 self-start sm:self-end">
-                <button
-                  type="button"
-                  onClick={handleShareProfile}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-neutral-200/70 hover:bg-neutral-200 dark:bg-neutral-900 dark:hover:bg-neutral-800 border border-neutral-300 dark:border-neutral-800 text-xs font-semibold text-black dark:text-white transition-colors"
-                  title="Copiar link de este perfil"
-                >
-                  {copiedProfileLink ? (
-                    <>
-                      <Check className="w-3.5 h-3.5" />
-                      <span>Link Copiado</span>
-                    </>
-                  ) : (
-                    <>
-                      <Share2 className="w-3.5 h-3.5" />
-                      <span>Compartir</span>
-                    </>
-                  )}
-                </button>
 
                 {canEditActiveProfile && (
                   <button
@@ -1057,41 +964,23 @@ export default function App() {
                       setAdminInitialTab('profile');
                       setIsAdminModalOpen(true);
                     }}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-neutral-400 dark:border-neutral-700 text-black dark:text-white hover:bg-neutral-200 dark:hover:bg-neutral-900 text-xs font-semibold transition-colors"
+                    className="absolute bottom-1 right-1 w-8 h-8 rounded-full bg-black text-white dark:bg-white dark:text-black border-2 border-white dark:border-[#0A0A0A] flex items-center justify-center shadow-md hover:scale-105 transition-transform"
+                    title="Cambiar foto de perfil"
                   >
-                    <Edit3 className="w-3.5 h-3.5" />
-                    <span>Editar Perfil / CV</span>
+                    <Camera className="w-3.5 h-3.5" />
                   </button>
                 )}
               </div>
-            </div>
 
-            {/* Bio & Stack */}
-            <div className="space-y-3 pt-1">
-              <p className="text-sm sm:text-[15px] text-neutral-700 dark:text-neutral-300 leading-relaxed max-w-3xl">
-                {activeProfile.bio}
-              </p>
-
-              {activeProfile.specialties && (
-                <div className="flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400">
-                  <Sparkles className="w-3.5 h-3.5 text-black dark:text-white shrink-0" />
-                  <span className="font-mono text-[11px] text-neutral-600 dark:text-neutral-300">
-                    {activeProfile.specialties}
-                  </span>
-                </div>
-              )}
-            </div>
-
-            {/* ABAJO: REDES DE CONTACTO CON ICONOS REALES + VISTA PREVIA CV & DESCARGAR CV */}
-            <div className="mt-6 pt-5 border-t border-neutral-200 dark:border-neutral-800 flex flex-wrap items-center justify-between gap-3">
-              {/* Left Group: Official Brand Social & Contact Icons */}
-              <div className="flex flex-wrap items-center gap-2.5">
+              {/* Al costado justo abajo de la foto de portada: Iconos Reales de Redes/Contacto + CV */}
+              <div className="flex flex-wrap items-center gap-2 sm:pt-16">
                 {activeProfile.githubUrl && (
                   <a
                     href={activeProfile.githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-neutral-200/80 hover:bg-neutral-300 dark:bg-neutral-900 dark:hover:bg-neutral-800 border border-neutral-300 dark:border-neutral-800 text-xs font-semibold text-black dark:text-white transition-colors"
+                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-neutral-200/80 hover:bg-neutral-300 dark:bg-neutral-900 dark:hover:bg-neutral-800 border border-neutral-300 dark:border-neutral-800 text-xs font-semibold text-black dark:text-white transition-colors"
+                    title="GitHub Oficial"
                   >
                     <GitHubBrandIcon className="w-4 h-4 shrink-0" />
                     <span>GitHub</span>
@@ -1103,7 +992,8 @@ export default function App() {
                     href={activeProfile.whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-neutral-200/80 hover:bg-neutral-300 dark:bg-neutral-900 dark:hover:bg-neutral-800 border border-neutral-300 dark:border-neutral-800 text-xs font-semibold text-black dark:text-white transition-colors"
+                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-neutral-200/80 hover:bg-neutral-300 dark:bg-neutral-900 dark:hover:bg-neutral-800 border border-neutral-300 dark:border-neutral-800 text-xs font-semibold text-black dark:text-white transition-colors"
+                    title="WhatsApp Directo"
                   >
                     <WhatsAppBrandIcon className="w-4 h-4 shrink-0" />
                     <span>WhatsApp</span>
@@ -1115,7 +1005,8 @@ export default function App() {
                     href={activeProfile.linkedinUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-neutral-200/80 hover:bg-neutral-300 dark:bg-neutral-900 dark:hover:bg-neutral-800 border border-neutral-300 dark:border-neutral-800 text-xs font-semibold text-black dark:text-white transition-colors"
+                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-neutral-200/80 hover:bg-neutral-300 dark:bg-neutral-900 dark:hover:bg-neutral-800 border border-neutral-300 dark:border-neutral-800 text-xs font-semibold text-black dark:text-white transition-colors"
+                    title="LinkedIn Oficial"
                   >
                     <LinkedInBrandIcon className="w-4 h-4 shrink-0" />
                     <span>LinkedIn</span>
@@ -1125,33 +1016,104 @@ export default function App() {
                 {activeProfile.publicEmail && (
                   <a
                     href={`mailto:${activeProfile.publicEmail}`}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-neutral-200/80 hover:bg-neutral-300 dark:bg-neutral-900 dark:hover:bg-neutral-800 border border-neutral-300 dark:border-neutral-800 text-xs font-semibold text-black dark:text-white transition-colors"
+                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-neutral-200/80 hover:bg-neutral-300 dark:bg-neutral-900 dark:hover:bg-neutral-800 border border-neutral-300 dark:border-neutral-800 text-xs font-semibold text-black dark:text-white transition-colors"
+                    title={activeProfile.publicEmail}
                   >
                     <EmailBrandIcon className="w-4 h-4 shrink-0" />
                     <span>Email</span>
                   </a>
                 )}
-              </div>
 
-              {/* Right Group: Interactive CV Preview & Direct CV Download */}
-              <div className="flex flex-wrap items-center gap-2.5">
                 <button
                   type="button"
                   onClick={() => setIsCVPreviewOpen(true)}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-neutral-200/80 hover:bg-neutral-300 dark:bg-neutral-900 dark:hover:bg-neutral-800 border border-neutral-300 dark:border-neutral-800 text-xs font-semibold text-black dark:text-white transition-colors"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 text-xs font-semibold transition-colors shadow-sm"
+                  title="Ver Currículum Vitae (incluye opción de descarga adentro)"
                 >
-                  <Eye className="w-4 h-4 shrink-0" />
-                  <span>Vista Previa CV</span>
+                  <FileText className="w-3.5 h-3.5 shrink-0" />
+                  <span>Ver CV</span>
                 </button>
 
-                <button
-                  type="button"
-                  onClick={handleDirectDownloadCV}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 text-xs font-semibold transition-colors shadow-sm"
-                >
-                  <FileText className="w-4 h-4 shrink-0" />
-                  <span>Descargar CV</span>
-                </button>
+                {canEditActiveProfile && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setProjectToEditInAdmin(null);
+                      setAdminInitialTab('profile');
+                      setIsAdminModalOpen(true);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-neutral-400 dark:border-neutral-700 text-black dark:text-white hover:bg-neutral-200 dark:hover:bg-neutral-900 text-xs font-semibold transition-colors"
+                  >
+                    <Edit3 className="w-3.5 h-3.5" />
+                    <span>Editar Perfil</span>
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* FILA 2: EL NOMBRE ABAJO DE MI FOTO DE PERFIL, Y DESCRIPCIÓN ABAJO */}
+            <div className="space-y-3">
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-black dark:text-white tracking-tight">
+                    {activeProfile.fullName}
+                  </h1>
+                  <BadgeCheck
+                    className="w-5 h-5 text-black dark:text-white shrink-0"
+                    aria-label="Perfil Verificado"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleShareProfile}
+                    className="ml-1 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-neutral-200/70 hover:bg-neutral-200 dark:bg-neutral-900 dark:hover:bg-neutral-800 border border-neutral-300 dark:border-neutral-800 text-[11px] font-medium text-neutral-600 dark:text-neutral-300 transition-colors"
+                    title="Copiar link de perfil"
+                  >
+                    {copiedProfileLink ? (
+                      <>
+                        <Check className="w-3 h-3" />
+                        <span>Copiado</span>
+                      </>
+                    ) : (
+                      <>
+                        <Share2 className="w-3 h-3" />
+                        <span>Compartir</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+                <p className="text-xs sm:text-sm font-mono text-neutral-500 dark:text-neutral-400 mt-0.5">
+                  @{activeProfile.username || 'nilxrl7'} · {activeProfile.careerTitle}
+                </p>
+              </div>
+
+              {/* Descripción / Biografía abajo */}
+              <p className="text-sm sm:text-[15px] text-neutral-700 dark:text-neutral-300 leading-relaxed max-w-3xl">
+                {activeProfile.bio}
+              </p>
+
+              {/* Metadata & Stack Row */}
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs text-neutral-500 dark:text-neutral-400">
+                <div className="inline-flex items-center gap-1.5">
+                  <MapPin className="w-3.5 h-3.5 text-black dark:text-white" />
+                  <span>{activeProfile.location}</span>
+                </div>
+
+                <div className="inline-flex items-center gap-1.5">
+                  <FolderGit2 className="w-3.5 h-3.5 text-black dark:text-white" />
+                  <span>
+                    <strong className="text-black dark:text-white font-semibold">
+                      {activeProfileProjects.length}
+                    </strong>{' '}
+                    Proyectos Publicados
+                  </span>
+                </div>
+
+                <div className="inline-flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-black dark:text-white" />
+                  <span className="font-mono text-[11px] text-neutral-600 dark:text-neutral-300">
+                    {activeProfile.specialties}
+                  </span>
+                </div>
               </div>
             </div>
           </div>
@@ -1379,7 +1341,7 @@ export default function App() {
           )}
         </section>
 
-        {/* 4. COMPACT 3-PILLAR SPECIALTIES & JOIN I'M.DEV BANNER */}
+        {/* 4. COMPACT 3-PILLAR SPECIALTIES */}
         <section id="especialidad" className="space-y-6 scroll-mt-20">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             <div className="p-5 rounded-2xl bg-neutral-50 dark:bg-[#0A0A0A] border border-neutral-200 dark:border-neutral-800 space-y-2.5">
@@ -1415,39 +1377,6 @@ export default function App() {
               </p>
             </div>
           </div>
-
-          {/* Join I'm.Dev Banner for Visitors */}
-          {!currentUser && (
-            <div className="p-6 sm:p-7 rounded-3xl bg-neutral-50 dark:bg-[#0A0A0A] border border-neutral-200 dark:border-neutral-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs font-bold text-black dark:text-white">
-                    &lt;/I&apos;m.Dev&gt;
-                  </span>
-                  <span className="text-xs text-neutral-500">· Plataforma para Developers</span>
-                </div>
-                <h3 className="font-display text-base sm:text-lg font-bold text-black dark:text-white">
-                  ¿Eres desarrollador? Crea tu propio perfil portafolio gratis
-                </h3>
-                <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                  Personaliza tu foto, portada, biografía, sube las capturas de tus apps, enlaces APK/Web y tu CV con vista previa.
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setProjectToEditInAdmin(null);
-                  setAdminInitialTab('profile');
-                  setIsAdminModalOpen(true);
-                }}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 text-xs font-semibold transition-colors shrink-0"
-              >
-                <UserPlus className="w-4 h-4" />
-                <span>Crear mi Perfil en I&apos;m.Dev</span>
-              </button>
-            </div>
-          )}
         </section>
       </main>
 
@@ -1459,7 +1388,7 @@ export default function App() {
               onClick={handleSecretFooterClick}
               className="select-none cursor-default"
             >
-              © {new Date().getFullYear()} &lt;/I&apos;m.Dev&gt; · Creado por Nilo Rosales (@nilxrl7)
+              © {new Date().getFullYear()} &lt;/Nil.Dev&gt; · {activeProfile.fullName} (@{activeProfile.username || 'nilxrl7'})
             </p>
             <button
               type="button"
@@ -1469,8 +1398,8 @@ export default function App() {
                 setIsAdminModalOpen(true);
               }}
               className="p-2 rounded-lg text-neutral-400 dark:text-neutral-700 hover:text-black dark:hover:text-white active:scale-95 transition-all"
-              aria-label="Panel de Developer"
-              title="Abrir Panel I'm.Dev"
+              aria-label="Panel Admin"
+              title="Abrir Panel Admin Nil.Dev"
             >
               <LockIcon className="w-3.5 h-3.5" />
             </button>
@@ -1494,17 +1423,17 @@ export default function App() {
               onClick={() => setIsCVPreviewOpen(true)}
               className="hover:text-black dark:hover:text-white transition-colors cursor-pointer"
             >
-              Vista Previa CV
+              Ver CV
             </button>
           </div>
         </div>
       </footer>
 
-      {/* FLOATING BAR WHEN LOGGED IN */}
-      {currentUser && (
+      {/* FLOATING ADMIN BAR WHEN LOGGED IN */}
+      {canEditActiveProfile && (
         <div className="fixed bottom-4 right-4 z-40 flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/95 dark:bg-[#0A0A0A]/95 border border-neutral-300 dark:border-neutral-700 shadow-2xl backdrop-blur-md">
           <span className="text-xs font-mono text-black dark:text-white">
-            {isSuperAdmin ? 'Fundador I\'m.Dev' : 'Mi Cuenta I\'m.Dev'}
+            Admin &lt;/Nil.Dev&gt;
           </span>
           <button
             type="button"

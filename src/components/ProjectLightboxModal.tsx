@@ -54,7 +54,8 @@ export const ProjectLightboxModal: React.FC<ProjectLightboxModalProps> = ({
   const isNilView =
     project.id === 'nilview-streaming-flutter' ||
     project.slug === 'nilview-streaming-flutter' ||
-    project.title.toLowerCase().includes('nilview');
+    project.title.toLowerCase().includes('nilview') ||
+    project.title.toLowerCase().includes('nituv');
 
   const extraScreenshots = Array.isArray(project.screenshots)
     ? project.screenshots.filter((s) => typeof s === 'string' && s.trim().length > 0)
@@ -171,7 +172,7 @@ export const ProjectLightboxModal: React.FC<ProjectLightboxModalProps> = ({
                     <Globe className="w-4 h-4" />
                     <span>
                       {isNilView
-                        ? 'Abrir Plataforma en Vivo (nilview.vercel.app)'
+                        ? 'Abrir Plataforma NiTuv en Vivo'
                         : 'Abrir App Web'}
                     </span>
                     <ExternalLink className="w-3.5 h-3.5" />

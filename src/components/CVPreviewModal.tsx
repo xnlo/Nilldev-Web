@@ -102,7 +102,7 @@ export const CVPreviewModal: React.FC<CVPreviewModalProps> = ({
                 Currículum Vitae — {profile.fullName}
               </h3>
               <p className="text-[11px] font-mono text-neutral-500">
-                Vista Previa Interactiva &amp; Descarga Directa · I&apos;m.Dev
+                Vista Previa Interactiva &amp; Descarga Directa · &lt;/Nil.Dev&gt;
               </p>
             </div>
           </div>
@@ -215,7 +215,7 @@ export const CVPreviewModal: React.FC<CVPreviewModalProps> = ({
                       onClick={() => setViewMode('generated')}
                       className="px-4 py-2.5 rounded-full border border-neutral-300 dark:border-neutral-700 text-xs font-semibold"
                     >
-                      Ver Hoja Ejecutiva I&apos;m.Dev
+                      Ver Hoja Ejecutiva Nil.Dev
                     </button>
                   </div>
                 </div>
@@ -358,7 +358,7 @@ export const CVPreviewModal: React.FC<CVPreviewModalProps> = ({
               {/* Bottom Print/Download Bar */}
               <div className="pt-4 border-t border-neutral-200 dark:border-neutral-800 flex flex-wrap items-center justify-between gap-3">
                 <span className="text-[11px] font-mono text-neutral-500">
-                  Verificado en &lt;/I&apos;m.Dev&gt; · @{profile.username || 'nilxrl7'}
+                  Portafolio Oficial &lt;/Nil.Dev&gt; · @{profile.username || 'nilxrl7'}
                 </span>
                 <button
                   type="button"

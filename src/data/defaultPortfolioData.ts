@@ -11,6 +11,11 @@ import nilviewShot5 from '../assets/images/nilview/nilview_5.jpeg';
 import nilviewShot6 from '../assets/images/nilview/nilview_6.jpeg';
 import nilviewShot7 from '../assets/images/nilview/nilview_7.jpeg';
 import nilviewShot8 from '../assets/images/nilview/nilview_8.jpeg';
+import qomeryBannerSvg from '../assets/images/qomery/qomery_banner.svg';
+import qomeryLogoSvg from '../assets/images/qomery/qomery_logo_clean.svg';
+import qomeryFreefireImg from '../assets/images/qomery/qomery_freefire.webp';
+import qomeryRobloxImg from '../assets/images/qomery/qomery_roblox.webp';
+import qomeryMlbbImg from '../assets/images/qomery/qomery_mlbb.webp';
 
 export const NILVIEW_DEFAULT_PHOTOS: string[] = [
   nilviewShot1,
@@ -21,6 +26,14 @@ export const NILVIEW_DEFAULT_PHOTOS: string[] = [
   nilviewShot6,
   nilviewShot7,
   nilviewShot8,
+];
+
+export const QOMERY_DEFAULT_PHOTOS: string[] = [
+  qomeryBannerSvg,
+  qomeryLogoSvg,
+  qomeryFreefireImg,
+  qomeryRobloxImg,
+  qomeryMlbbImg,
 ];
 
 export interface EngineeringChallenge {
@@ -152,14 +165,14 @@ export const NILVIEW_CASE_STUDY: CaseStudyDeepDive = {
   role: 'Fundador, Diseñador de Producto & Lead Software Engineer (Nilo Rosales / nilxrl7)',
   projectType:
     'Ecosistema Completo: Plataforma Web PWA (Next.js 15) + App Nativa Android (Flutter Dart 3) + App Híbrida (Capacitor) + Backend Serverless (Supabase)',
-  statusLabel: 'Producción activa con despliegue web (nilview.lat) y distribución de APK móvil nativa',
-  liveDomain: 'https://nilview.lat',
+  statusLabel: 'Producción activa con despliegue web y distribución de APK móvil nativa',
+  liveDomain: 'https://nilview.vercel.app',
   subtitle:
     'Diseño y desarrollo end-to-end de un ecosistema compuesto por una aplicación web moderna (Next.js 15) y una aplicación móvil nativa (Flutter Dart 3) sincronizadas en tiempo real mediante WebSockets, WebRTC y Push Notifications.',
   impactStatement:
     'Capacidad de reproducir contenido multimedia en sincronía para múltiples usuarios simultáneos con latencia inferior a 200ms, audio/pantalla compartida WebRTC (<150ms), chat enriquecido con IA (@nilai / @nilbot) y notificaciones push en segundo plano (FCM HTTP v1 + VAPID).',
   elevatorPitch: [
-    'NilView es una plataforma de entretenimiento y streaming colaborativo en vivo que permite a grupos de amigos ver películas, series y videos de YouTube sincronizados al milisegundo, interactuar mediante chat interactivo con stickers animados, reacciones flotantes en pantalla y comunicarse por voz y pantalla compartida con latencia ultra baja.',
+    'NiTuv es una plataforma de entretenimiento y streaming colaborativo en vivo que permite a grupos de amigos ver películas, series y videos de YouTube sincronizados al milisegundo, interactuar mediante chat interactivo con stickers animados, reacciones flotantes en pantalla y comunicarse por voz y pantalla compartida con latencia ultra baja.',
     'El proyecto destaca por su ecosistema multiplataforma unificado, donde usuarios en navegadores de escritorio/móvil (Next.js 15 + React 19) y usuarios en teléfonos móviles (Flutter 3 Nativo a 60/120 FPS) comparten las mismas salas, sincronizan la reproducción de video en tiempo real, intercambian solicitudes de amistad y reciben notificaciones del sistema instantáneas sin necesidad de recargar pantallas.',
   ],
   architectureLayers: [
@@ -169,7 +182,7 @@ export const NILVIEW_CASE_STUDY: CaseStudyDeepDive = {
       subtitle: 'Next.js 15 (App Router + React 19) · TypeScript · Tailwind OLED · LiveKit SFU',
       highlights: [
         'Arquitectura híbrida: Server Components para SEO/rendimiento + Client Components para reproductores y canales WebSockets.',
-        'Diseño cinemático OLED True Black (#000000), acentos cian/dorado, backdrop-blur y animaciones fluidas con Framer Motion.',
+        'Diseño cinemático OLED True Black (#000000), acentos de alto contraste, backdrop-blur y animaciones fluidas con Framer Motion.',
         'Video Players Integrados: HTML5 nativo para streams directos HLS (.m3u8), MP4 y WebM + YouTube IFrame API sincronizado + proxies seguros embebidos (VidSrc, SuperEmbed, Seekee) con sandboxing y bloqueo de publicidad invasiva.',
         'Voz y Pantalla Compartida (WebRTC): Integración con LiveKit Cloud / SFU mediante API Routes en /api/livekit para audio grupal y screen sharing con latencia < 150 ms.',
       ],
@@ -181,7 +194,7 @@ export const NILVIEW_CASE_STUDY: CaseStudyDeepDive = {
       highlights: [
         'UX adaptada a pantallas AMOLED: doble toque para adelantar/retroceder 10s y modo cine inmersivo horizontal con rotación automática.',
         'Animaciones de insignias VIP y coronas imperiales con Shimmer dorado en tiempo real (ShaderMask) e iconos adaptativos Android vectorizados.',
-        'Notificaciones nativas con flutter_local_notifications (Heads-Up con sonido y vibración en canal de alta prioridad nilview_default_channel) e integración de Deep Linking para abrir directamente la sala.',
+        'Notificaciones nativas con flutter_local_notifications (Heads-Up con sonido y vibración en canal de alta prioridad) e integración de Deep Linking para abrir directamente la sala.',
       ],
     },
     {
@@ -272,7 +285,7 @@ export const NILVIEW_CASE_STUDY: CaseStudyDeepDive = {
     {
       challenge: 'Notificaciones en Android 13+ con App Cerrada',
       solution:
-        'Implementación de Firebase Cloud Messaging HTTP v1 con OAuth2 Server-to-Server en Next.js, guardando el token como fcm:<token> y registrando el canal nativo nilview_default_channel con prioridad máxima (Importance.max).',
+        'Implementación de Firebase Cloud Messaging HTTP v1 con OAuth2 Server-to-Server en Next.js, guardando el token como fcm:<token> y registrando el canal nativo de notificaciones con prioridad máxima (Importance.max).',
     },
     {
       challenge: 'Diseño OLED & Rendimiento sin Lag en Móviles',
@@ -310,7 +323,7 @@ export const DEFAULT_PORTFOLIO_PROFILE: PortfolioProfileData = {
   fullName: 'Nilo Rosales',
   careerTitle: 'Ingeniería de Software con Inteligencia Artificial · Lead Full-Stack & Mobile Engineer (nilxrl7)',
   roleHeadline: 'Arquitectura Full-Stack, Ecosistemas Nativos Flutter 3 / Next.js 15 y Sistemas con IA en Tiempo Real',
-  bio: 'Ingeniero de Software con Inteligencia Artificial (nilxrl7), fundador de NilView (nilview.vercel.app) y creador de productos digitales multiplataforma de extremo a extremo. Especializado en ecosistemas de streaming sincronizado en tiempo real (WebSockets, WebRTC LiveKit, HLS), aplicaciones móviles nativas en Flutter 3 / Dart 3 (60/120 FPS), sistemas de mensajería con Google Gemini AI y plataformas biométricas de reconocimiento facial en Laravel 12.',
+  bio: 'Ingeniero de Software con Inteligencia Artificial (nilxrl7), fundador de NiTuv y Qomery (qomery.com), y creador de productos digitales multiplataforma de extremo a extremo. Especializado en ecosistemas de streaming sincronizado en tiempo real (WebSockets, WebRTC LiveKit, HLS), comercio digital automatizado, aplicaciones móviles nativas en Flutter 3 / Dart 3 (60/120 FPS), sistemas de mensajería con Google Gemini AI y plataformas biométricas en Laravel 12.',
   avatarUrl: avatarNiloImg,
   coverUrl: defaultCoverBannerImg,
   location: 'Perú · Disponible para Proyectos Remotos y Freelance',
@@ -320,7 +333,7 @@ export const DEFAULT_PORTFOLIO_PROFILE: PortfolioProfileData = {
   linkedinUrl: 'https://linkedin.com/in/nilorosales',
   whatsappUrl: 'https://wa.me/51999999999',
   cvUrl: '#descargar-cv',
-  specialties: 'Next.js 15 & React 19 · Flutter 3 & Dart 3 (60/120 FPS) · TypeScript & Node.js · Supabase & PostgreSQL RLS · WebRTC LiveKit SFU · Google Gemini AI & Nil-AI · Laravel 12 & Face API · FCM HTTP v1 & WebPush VAPID',
+  specialties: 'Next.js 15 & React 19 · Flutter 3 & Dart 3 (60/120 FPS) · TypeScript & Node.js · Supabase & PostgreSQL RLS · WebRTC LiveKit SFU · Google Gemini AI & Nil-AI · Laravel 12 & Face API · E-Commerce Digital (Qomery)',
   isPublic: true,
   ownerUid: 'seed-owner',
 };
@@ -328,14 +341,14 @@ export const DEFAULT_PORTFOLIO_PROFILE: PortfolioProfileData = {
 export const DEFAULT_PORTFOLIO_PROJECTS: PortfolioProjectData[] = [
   {
     id: 'nilview-streaming-flutter',
-    title: 'NilView — Plataforma Multiplataforma de Streaming Sincronizado y Cine Social en Vivo',
+    title: 'NiTuv — Plataforma Multiplataforma de Streaming Sincronizado y Cine Social en Vivo',
     slug: 'nilview-streaming-flutter',
     category: 'streaming_mobile',
     platformType: 'App Móvil Flutter + Web',
     shortSummary:
-      'Diseño y desarrollo end-to-end de un ecosistema compuesto por una web moderna (Next.js 15) y una app móvil nativa (Flutter Dart 3) sincronizadas en tiempo real (<200ms) con WebSockets, WebRTC LiveKit, IA (@nilai) y Push FCM v1.',
+      'Diseño y desarrollo end-to-end de NiTuv: ecosistema compuesto por una web moderna (Next.js 15) y una app móvil nativa (Flutter Dart 3) sincronizadas en tiempo real (<200ms) con WebSockets, WebRTC LiveKit, IA (@nilai) y Push FCM v1.',
     description:
-      'NilView (nilview.lat) es una plataforma en producción activa de entretenimiento y streaming colaborativo en vivo que permite a grupos de amigos ver películas, series y videos de YouTube sincronizados al milisegundo (<200ms drift correction), interactuar mediante chat con stickers animados (Noto Emoji), reacciones flotantes y comunicarse por voz y pantalla compartida vía WebRTC (LiveKit SFU <150ms). Su arquitectura unifica usuarios en navegadores (Next.js 15 App Router + React 19 + reproductores HLS .m3u8, MP4, WebM, YouTube IFrame API y proxies con sandboxing) y usuarios en dispositivos Android con una App 100% Nativa en Flutter 3 / Dart 3 Pro Edition optimizada a 60/120 FPS (gestos AMOLED, ShaderMask VIP, Deep Linking y notificaciones Heads-Up en nilview_default_channel), respaldada por Supabase PostgreSQL 15+ (RLS, CDC, Broadcast P2P 0ms y Presence), un motor Server-Push híbrido (FCM HTTP v1 OAuth2 + WebPush VAPID) y motores de recomendación semántica Nil-AI / Seekee-AI junto al asistente en sala @nilai / @nilbot.',
+      'NiTuv es una plataforma en producción activa de entretenimiento y streaming colaborativo en vivo que permite a grupos de amigos ver películas, series y videos de YouTube sincronizados al milisegundo (<200ms drift correction), interactuar mediante chat con stickers animados (Noto Emoji), reacciones flotantes y comunicarse por voz y pantalla compartida vía WebRTC (LiveKit SFU <150ms). Su arquitectura unifica usuarios en navegadores (Next.js 15 App Router + React 19 + reproductores HLS .m3u8, MP4, WebM, YouTube IFrame API y proxies con sandboxing) y usuarios en dispositivos Android con una App 100% Nativa en Flutter 3 / Dart 3 Pro Edition optimizada a 60/120 FPS (gestos AMOLED, ShaderMask VIP, Deep Linking y notificaciones Heads-Up), respaldada por Supabase PostgreSQL 15+ (RLS, CDC, Broadcast P2P 0ms y Presence), un motor Server-Push híbrido (FCM HTTP v1 OAuth2 + WebPush VAPID) y motores de recomendación semántica Nil-AI / Seekee-AI junto al asistente en sala @nilai / @nilbot.',
     techStack:
       'Next.js 15 · React 19 · Flutter 3 & Dart 3 · TypeScript · Supabase PostgreSQL · LiveKit WebRTC · FCM HTTP v1 & VAPID · Nil-AI (@nilai)',
     featuresList:
@@ -363,56 +376,35 @@ export const DEFAULT_PORTFOLIO_PROJECTS: PortfolioProjectData[] = [
     ownerUid: 'seed-owner',
   },
   {
-    id: 'zynlo-social-cinema',
-    title: 'Zynlo — Red Social Interactiva & Salas de Cine Watch-Party',
-    slug: 'zynlo-social-cinema',
-    category: 'social_media',
-    platformType: 'Web + APK Móvil',
+    id: 'qomery-digital-commerce',
+    title: 'Qomery — Plataforma de Ventas Digitales, Recargas de Juegos, IA, Cuentas & Software',
+    slug: 'qomery-digital-commerce',
+    category: 'fullstack_web',
+    platformType: 'Full-Stack Web',
     shortSummary:
-      'Mini red social estilo Facebook con mensajería instantánea tipo Messenger y salas sincronizadas para ver películas con amigos mediante YouTube.',
+      'Marketplace y tienda digital todo-en-uno (qomery.com) para recargas instantáneas de Free Fire, Roblox, Mobile Legends y juegos por ID, herramientas de Inteligencia Artificial, cuentas de streaming, Windows 10/11 Pro y licencias de software.',
     description:
-      'Zynlo es una plataforma social completa diseñada para conectar comunidades y amigos en tiempo real. Combina un feed interactivo de publicaciones, reacciones y perfiles sociales estilo Facebook con un motor de mensajería privada y grupal inspirado en Messenger. Su diferencial principal es el módulo de Salas de Cine (Watch-Party), donde los usuarios crean salas públicas o privadas para reproducir películas y contenido de YouTube de forma perfectamente sincronizada mientras conversan en vivo.',
-    techStack: 'React · Node.js · TypeScript · WebSockets · YouTube IFrame API · Tailwind CSS',
+      'Qomery (qomery.com — "Tu mundo digital. En un solo lugar.") es una plataforma de comercio electrónico digital diseñada y desarrollada para la venta y entrega rápida de productos digitales verificados. Integra un catálogo especializado en recargas oficiales de videojuegos por ID (Free Fire, Roblox, Mobile Legends, Blood Strike, Delta Force, Honor of Kings, Arena Breakout), suscripciones y herramientas de Inteligencia Artificial, cuentas premium de streaming y cine, claves y activaciones de software (Windows 10 Pro, Windows 11 Pro, suites de productividad y VPNs), además de un sistema de Tiendas Afiliadas y programa de Mini Influencers con carrito interactivo, soporte directo y panel de pedidos.',
+    techStack:
+      'Next.js · React · TypeScript · Tailwind CSS · Pasarela de Pagos & Pedidos · Sistema de Afiliados · PWA',
     featuresList:
-      'Feed social interactivo con publicaciones, fotos, comentarios y reacciones en tiempo real|Sistema de mensajería instantánea estilo Messenger con indicadores de escritura y estado online|Salas de cine colaborativas con sincronización de reproducción YouTube para ver películas con amigos|Gestión de amistades, notificaciones instantáneas y perfiles personalizables',
-    imageUrl: projectZynloImg,
-    screenshots: [],
-    webUrl: 'https://zynlo.nilorosales.dev',
-    apkDownloadUrl: 'https://releases.nilorosales.dev/apk/zynlo-v1.8.0-release.apk',
-    apkVersion: 'v1.8.0-release',
-    apkSizeMb: '34.6 MB',
-    repoUrl: 'https://github.com/nilxrl7',
-    releaseYear: '2025 - 2026',
-    clientOrRole: 'Arquitecto & Desarrollador Full-Stack Freelance',
-    featured: false,
-    displayOrder: 2,
-    isPublic: true,
-    ownerUid: 'seed-owner',
-  },
-  {
-    id: 'control-asistencia-docente-ia',
-    title: 'Sistema de Control de Asistencia Docente con Reconocimiento Facial',
-    slug: 'control-asistencia-docente-ia',
-    category: 'biometric_ai',
-    platformType: 'Sistema Web + IA',
-    shortSummary:
-      'Plataforma institucional en Laravel 12 con biometría facial mediante Face API, panel directivo completo, gestión de horarios y portal docente.',
-    description:
-      'Sistema integral de control de asistencia biométrico desarrollado con Laravel 12 e inteligencia artificial de visión computacional (Face API). Permite validar la identidad de los docentes en segundos mediante cámara en vivo evitando suplantaciones. Incluye un Panel Administrativo para el Director con capacidad de registrar, editar y eliminar personal docente, configurar horarios académicos y publicar noticias institucionales. Los docentes cuentan con su propio portal privado para consultar comunicados, historial de asistencias, puntualidad y turnos asignados.',
-    techStack: 'Laravel 12 · PHP 8.3 · Face API (Reconocimiento Facial IA) · MySQL · Tailwind CSS · JavaScript',
-    featuresList:
-      'Reconocimiento facial biométrico en tiempo real con detección de descriptores faciales vía Face API|Panel de Director: alta, edición y baja de docentes, asignación de turnos y auditoría de asistencias|Módulo de publicación de noticias y comunicados institucionales en tiempo real|Portal exclusivo para docentes: visualización de horarios, historial de marcaciones y noticias',
-    imageUrl: projectAttendanceImg,
-    screenshots: [],
-    webUrl: 'https://asistencia-facial.nilorosales.dev',
+      'Centro de Recargas Oficiales de Juegos por ID: Free Fire, Roblox, Mobile Legends, Blood Strike, Delta Force y Honor of Kings con entrega rápida|Catálogo de Inteligencia Artificial & Software: venta de herramientas IA Pro, licencias originales de Windows 10/11 Pro, VPNs y programas|Cuentas Digitales & Entretenimiento: gestión automatizada de cuentas de streaming, cine, música y paquetes digitales verificados|Ecosistema de Tiendas Afiliadas & Mini Influencers: módulo para socios comerciales, seguimiento de órdenes en vivo y atención integrada',
+    imageUrl: qomeryBannerSvg,
+    screenshots: [
+      qomeryLogoSvg,
+      qomeryFreefireImg,
+      qomeryRobloxImg,
+      qomeryMlbbImg,
+    ],
+    webUrl: 'https://qomery.com',
     apkDownloadUrl: '',
-    apkVersion: 'Web Cloud v2.1',
-    apkSizeMb: 'PWA / Web',
+    apkVersion: 'Web Store v2.4',
+    apkSizeMb: 'qomery.com',
     repoUrl: 'https://github.com/nilxrl7',
     releaseYear: '2025 - 2026',
-    clientOrRole: 'Ingeniero de Software & IA — Proyecto Institucional Freelance',
-    featured: false,
-    displayOrder: 3,
+    clientOrRole: 'Fundador & Lead Full-Stack Software Engineer (nilxrl7)',
+    featured: true,
+    displayOrder: 2,
     isPublic: true,
     ownerUid: 'seed-owner',
   },
@@ -439,7 +431,61 @@ export const DEFAULT_PORTFOLIO_PROJECTS: PortfolioProjectData[] = [
     releaseYear: '2026',
     clientOrRole: 'Creador & Arquitecto Full-Stack / IA',
     featured: true,
+    displayOrder: 3,
+    isPublic: true,
+    ownerUid: 'seed-owner',
+  },
+  {
+    id: 'zynlo-social-cinema',
+    title: 'Zynlo — Red Social Interactiva & Salas de Cine Watch-Party',
+    slug: 'zynlo-social-cinema',
+    category: 'social_media',
+    platformType: 'Web + APK Móvil',
+    shortSummary:
+      'Mini red social estilo Facebook con mensajería instantánea tipo Messenger y salas sincronizadas para ver películas con amigos mediante YouTube.',
+    description:
+      'Zynlo es una plataforma social completa diseñada para conectar comunidades y amigos en tiempo real. Combina un feed interactivo de publicaciones, reacciones y perfiles sociales estilo Facebook con un motor de mensajería privada y grupal inspirado en Messenger. Su diferencial principal es el módulo de Salas de Cine (Watch-Party), donde los usuarios crean salas públicas o privadas para reproducir películas y contenido de YouTube de forma perfectamente sincronizada mientras conversan en vivo.',
+    techStack: 'React · Node.js · TypeScript · WebSockets · YouTube IFrame API · Tailwind CSS',
+    featuresList:
+      'Feed social interactivo con publicaciones, fotos, comentarios y reacciones en tiempo real|Sistema de mensajería instantánea estilo Messenger con indicadores de escritura y estado online|Salas de cine colaborativas con sincronización de reproducción YouTube para ver películas con amigos|Gestión de amistades, notificaciones instantáneas y perfiles personalizables',
+    imageUrl: projectZynloImg,
+    screenshots: [],
+    webUrl: 'https://zynlo.nilorosales.dev',
+    apkDownloadUrl: 'https://releases.nilorosales.dev/apk/zynlo-v1.8.0-release.apk',
+    apkVersion: 'v1.8.0-release',
+    apkSizeMb: '34.6 MB',
+    repoUrl: 'https://github.com/nilxrl7',
+    releaseYear: '2025 - 2026',
+    clientOrRole: 'Arquitecto & Desarrollador Full-Stack Freelance',
+    featured: false,
     displayOrder: 4,
+    isPublic: true,
+    ownerUid: 'seed-owner',
+  },
+  {
+    id: 'control-asistencia-docente-ia',
+    title: 'Sistema de Control de Asistencia Docente con Reconocimiento Facial',
+    slug: 'control-asistencia-docente-ia',
+    category: 'biometric_ai',
+    platformType: 'Sistema Web + IA',
+    shortSummary:
+      'Plataforma institucional en Laravel 12 con biometría facial mediante Face API, panel directivo completo, gestión de horarios y portal docente.',
+    description:
+      'Sistema integral de control de asistencia biométrico desarrollado con Laravel 12 e inteligencia artificial de visión computacional (Face API). Permite validar la identidad de los docentes en segundos mediante cámara en vivo evitando suplantaciones. Incluye un Panel Administrativo para el Director con capacidad de registrar, editar y eliminar personal docente, configurar horarios académicos y publicar noticias institucionales. Los docentes cuentan con su propio portal privado para consultar comunicados, historial de asistencias, puntualidad y turnos asignados.',
+    techStack: 'Laravel 12 · PHP 8.3 · Face API (Reconocimiento Facial IA) · MySQL · Tailwind CSS · JavaScript',
+    featuresList:
+      'Reconocimiento facial biométrico en tiempo real con detección de descriptores faciales vía Face API|Panel de Director: alta, edición y baja de docentes, asignación de turnos y auditoría de asistencias|Módulo de publicación de noticias y comunicados institucionales en tiempo real|Portal exclusivo para docentes: visualización de horarios, historial de marcaciones y noticias',
+    imageUrl: projectAttendanceImg,
+    screenshots: [],
+    webUrl: 'https://asistencia-facial.nilorosales.dev',
+    apkDownloadUrl: '',
+    apkVersion: 'Web Cloud v2.1',
+    apkSizeMb: 'PWA / Web',
+    repoUrl: 'https://github.com/nilxrl7',
+    releaseYear: '2025 - 2026',
+    clientOrRole: 'Ingeniero de Software & IA — Proyecto Institucional Freelance',
+    featured: false,
+    displayOrder: 5,
     isPublic: true,
     ownerUid: 'seed-owner',
   },
