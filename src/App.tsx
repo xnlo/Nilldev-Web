@@ -63,6 +63,7 @@ import {
   DEFAULT_PORTFOLIO_PROJECTS,
   NILVIEW_DEFAULT_PHOTOS,
   QOMERY_DEFAULT_PHOTOS,
+  CANONICAL_PROJECT_ORDER,
   PortfolioProfileData,
   PortfolioProjectData,
   ProjectCategory,
@@ -430,7 +431,8 @@ export default function App() {
               if (!imageUrl) {
                 imageUrl = QOMERY_DEFAULT_PHOTOS[0];
               }
-              if (!screenshots || screenshots.length === 0) {
+              if (!screenshots || screenshots.length < 10) {
+                imageUrl = QOMERY_DEFAULT_PHOTOS[0];
                 screenshots = QOMERY_DEFAULT_PHOTOS.slice(1);
               }
             }
@@ -440,6 +442,10 @@ export default function App() {
                 webUrl = 'https://nillink.vercel.app';
               }
             }
+
+            const canonicalOrder = CANONICAL_PROJECT_ORDER[docSnap.id];
+            const displayOrder =
+              canonicalOrder !== undefined ? canonicalOrder : d.displayOrder || 99;
 
             return {
               ...d,
@@ -451,6 +457,7 @@ export default function App() {
               screenshots,
               webUrl,
               apkDownloadUrl,
+              displayOrder,
             };
           });
 

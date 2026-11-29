@@ -13,9 +13,16 @@ import nilviewShot7 from '../assets/images/nilview/nilview_7.jpeg';
 import nilviewShot8 from '../assets/images/nilview/nilview_8.jpeg';
 import qomeryBannerSvg from '../assets/images/qomery/qomery_banner.svg';
 import qomeryLogoSvg from '../assets/images/qomery/qomery_logo_clean.svg';
-import qomeryFreefireImg from '../assets/images/qomery/qomery_freefire.webp';
-import qomeryRobloxImg from '../assets/images/qomery/qomery_roblox.webp';
-import qomeryMlbbImg from '../assets/images/qomery/qomery_mlbb.webp';
+import qomeryShot1 from '../assets/images/qomery/qomery_shot_1.jpg';
+import qomeryShot2 from '../assets/images/qomery/qomery_shot_2.jpg';
+import qomeryShot3 from '../assets/images/qomery/qomery_shot_3.jpg';
+import qomeryShot4 from '../assets/images/qomery/qomery_shot_4.jpg';
+import qomeryShot5 from '../assets/images/qomery/qomery_shot_5.jpg';
+import qomeryShot6 from '../assets/images/qomery/qomery_shot_6.jpg';
+import qomeryShot7 from '../assets/images/qomery/qomery_shot_7.jpg';
+import qomeryShot8 from '../assets/images/qomery/qomery_shot_8.jpg';
+import qomeryShot9 from '../assets/images/qomery/qomery_shot_9.jpg';
+import qomeryShot10 from '../assets/images/qomery/qomery_shot_10.jpg';
 
 export const NILVIEW_DEFAULT_PHOTOS: string[] = [
   nilviewShot1,
@@ -28,13 +35,29 @@ export const NILVIEW_DEFAULT_PHOTOS: string[] = [
   nilviewShot8,
 ];
 
+// First image is the Qomery logo & "Tu mundo digital" banner, followed by the 10 real app screenshots + clean <Q> icon
 export const QOMERY_DEFAULT_PHOTOS: string[] = [
   qomeryBannerSvg,
+  qomeryShot1,
+  qomeryShot2,
+  qomeryShot3,
+  qomeryShot4,
+  qomeryShot5,
+  qomeryShot6,
+  qomeryShot7,
+  qomeryShot8,
+  qomeryShot9,
+  qomeryShot10,
   qomeryLogoSvg,
-  qomeryFreefireImg,
-  qomeryRobloxImg,
-  qomeryMlbbImg,
 ];
+
+export const CANONICAL_PROJECT_ORDER: Record<string, number> = {
+  'nilview-streaming-flutter': 1,
+  'qomery-digital-commerce': 2,
+  'nillink-realtime-messenger': 3,
+  'zynlo-social-cinema': 4,
+  'control-asistencia-docente-ia': 5,
+};
 
 export interface EngineeringChallenge {
   challenge: string;
@@ -338,6 +361,12 @@ export const DEFAULT_PORTFOLIO_PROFILE: PortfolioProfileData = {
   ownerUid: 'seed-owner',
 };
 
+// EXACT REQUESTED ORDER:
+// 1. NiTuv
+// 2. Qomery
+// 3. NilLink
+// 4. Zynlo
+// 5. Sistema de Control de Asistencia Docente
 export const DEFAULT_PORTFOLIO_PROJECTS: PortfolioProjectData[] = [
   {
     id: 'nilview-streaming-flutter',
@@ -382,19 +411,26 @@ export const DEFAULT_PORTFOLIO_PROJECTS: PortfolioProjectData[] = [
     category: 'fullstack_web',
     platformType: 'Full-Stack Web',
     shortSummary:
-      'Marketplace y tienda digital todo-en-uno (qomery.com) para recargas instantáneas de Free Fire, Roblox, Mobile Legends y juegos por ID, herramientas de Inteligencia Artificial, cuentas de streaming, Windows 10/11 Pro y licencias de software.',
+      'Marketplace y tienda digital todo-en-uno (qomery.com) para recargas instantáneas de Free Fire, Roblox, Mobile Legends y juegos por ID, herramientas de Inteligencia Artificial, cuentas de streaming, Windows 10/11 Pro y Tiendas Aliadas con puntos.',
     description:
-      'Qomery (qomery.com — "Tu mundo digital. En un solo lugar.") es una plataforma de comercio electrónico digital diseñada y desarrollada para la venta y entrega rápida de productos digitales verificados. Integra un catálogo especializado en recargas oficiales de videojuegos por ID (Free Fire, Roblox, Mobile Legends, Blood Strike, Delta Force, Honor of Kings, Arena Breakout), suscripciones y herramientas de Inteligencia Artificial, cuentas premium de streaming y cine, claves y activaciones de software (Windows 10 Pro, Windows 11 Pro, suites de productividad y VPNs), además de un sistema de Tiendas Afiliadas y programa de Mini Influencers con carrito interactivo, soporte directo y panel de pedidos.',
+      'Qomery (qomery.com — "Tu mundo digital. En un solo lugar.") es una plataforma de comercio electrónico digital diseñada y desarrollada para la venta y entrega rápida de productos digitales verificados. Integra un catálogo especializado en recargas oficiales de videojuegos por ID con validación automática (Free Fire LATAM/Brasil, Roblox, Mobile Legends, Blood Strike, Delta Force, Honor of Kings), suscripciones y APIs de Inteligencia Artificial (DeepSeek & Qwen AI API, Muse AI, ChatGPT Plus), cuentas premium de streaming y diseño (Prime Video, Spotify, Crunchyroll, Apple Music, CapCut Teams, Picsart Pro, Canva Pro), licencias y software original (Windows 10/11 Pro, Microsoft 365 Enterprise, Adobe Express, GitHub Student Developer Pack), además de un módulo de Tiendas Aliadas (AliExpress, Amazon, Temu) con acumulación de Puntos Qomery y programa de Mini Influencers.',
     techStack:
-      'Next.js · React · TypeScript · Tailwind CSS · Pasarela de Pagos & Pedidos · Sistema de Afiliados · PWA',
+      'Next.js · React · TypeScript · Tailwind CSS · Pasarela de Pagos & Pedidos · Centro de Puntos & Afiliados · PWA',
     featuresList:
-      'Centro de Recargas Oficiales de Juegos por ID: Free Fire, Roblox, Mobile Legends, Blood Strike, Delta Force y Honor of Kings con entrega rápida|Catálogo de Inteligencia Artificial & Software: venta de herramientas IA Pro, licencias originales de Windows 10/11 Pro, VPNs y programas|Cuentas Digitales & Entretenimiento: gestión automatizada de cuentas de streaming, cine, música y paquetes digitales verificados|Ecosistema de Tiendas Afiliadas & Mini Influencers: módulo para socios comerciales, seguimiento de órdenes en vivo y atención integrada',
+      'Centro de Recargas Oficiales de Juegos por ID: Free Fire LATAM, Roblox y Mobile Legends con validación automática de UID, packs de diamantes y pases semanales/mensuales|Catálogo Digital de IA, Diseño & Software: APIs de DeepSeek/Qwen, Muse AI, Microsoft 365 Enterprise, Windows 10/11 Pro, GitHub Student Pack, CapCut Teams y Picsart Pro|Cuentas de Streaming & Entretenimiento: Amazon Prime Video, Spotify Premium, Crunchyroll, Apple Music y Super Duolingo con carrito directo y garantía|Tiendas Aliadas & Centro de Puntos Qomery: catálogo integrado con AliExpress, Amazon y Temu donde cada compra acumula puntos canjeables + programa Mini Influencer',
     imageUrl: qomeryBannerSvg,
     screenshots: [
+      qomeryShot1,
+      qomeryShot2,
+      qomeryShot3,
+      qomeryShot4,
+      qomeryShot5,
+      qomeryShot6,
+      qomeryShot7,
+      qomeryShot8,
+      qomeryShot9,
+      qomeryShot10,
       qomeryLogoSvg,
-      qomeryFreefireImg,
-      qomeryRobloxImg,
-      qomeryMlbbImg,
     ],
     webUrl: 'https://qomery.com',
     apkDownloadUrl: '',
