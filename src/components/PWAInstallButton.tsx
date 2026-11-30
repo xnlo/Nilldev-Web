@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Download, Smartphone, Share, PlusSquare, X, WifiOff } from 'lucide-react';
 import { usePWAInstall, useOnlineStatus } from '../hooks/usePWAInstall';
-import nilDevLogoImg from '../assets/images/nil_dev_pwa_logo_1795987928690.jpg';
+import nilDevLogoImg from '../assets/images/nill_dev_app_icon_1796070246536.jpg';
 
 interface PWAInstallButtonProps {
   variant?: 'navbar' | 'profile';
@@ -30,7 +30,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ variant = 'n
           type="button"
           onClick={handleInstallClick}
           className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 shadow-sm"
-          title="Instalar aplicación </Nil.Dev> en tu celular o PC"
+          title="Instalar aplicación </Nill.Dev> en tu celular o PC"
         >
           <Smartphone className="w-3.5 h-3.5" />
           <span>Instalar App</span>
@@ -40,7 +40,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ variant = 'n
           type="button"
           onClick={handleInstallClick}
           className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
-          title="Instalar </Nil.Dev> en tu pantalla de inicio"
+          title="Instalar </Nill.Dev> en tu pantalla de inicio"
         >
           <Download className="w-3.5 h-3.5" />
           <span>Instalar App PWA</span>
@@ -70,16 +70,16 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ variant = 'n
             <div className="flex items-center gap-3.5">
               <img
                 src={nilDevLogoImg}
-                alt="</Nil.Dev> Logo"
+                alt="</Nill.Dev> Logo"
                 referrerPolicy="no-referrer"
-                className="w-14 h-14 rounded-2xl border border-neutral-300 dark:border-neutral-800 object-cover shrink-0 bg-black"
+                className="w-14 h-14 rounded-2xl border border-cyan-500/40 shadow-[0_0_18px_rgba(6,182,212,0.28)] object-cover shrink-0 bg-black"
               />
               <div>
-                <span className="text-[11px] font-mono text-neutral-500 dark:text-neutral-400">
+                <span className="text-[11px] font-mono text-cyan-600 dark:text-cyan-400 font-semibold">
                   PWA INSTALABLE
                 </span>
                 <h3 className="font-display text-lg font-bold text-black dark:text-white">
-                  Instalar &lt;/Nil.Dev&gt;
+                  Instalar &lt;/Nill.Dev&gt;
                 </h3>
                 <p className="text-xs text-neutral-500 dark:text-neutral-400">
                   Acceso directo en la pantalla de tu celular

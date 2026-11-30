@@ -310,7 +310,7 @@ export const CVPreviewModal: React.FC<CVPreviewModalProps> = ({
     </div>
 
     <div class="footer">
-      <span>Portafolio Oficial &lt;/Nil.Dev&gt; · ${escapeHtml(profile.fullName)}</span>
+      <span>Portafolio Oficial &lt;/Nill.Dev&gt; · ${escapeHtml(profile.fullName)}</span>
       <span>Documento CV Ejecutivo (1 Hoja A4)</span>
     </div>
   </div>
@@ -371,7 +371,7 @@ export const CVPreviewModal: React.FC<CVPreviewModalProps> = ({
                 Currículum Vitae — {profile.fullName}
               </h3>
               <p className="text-[11px] font-mono text-neutral-500">
-                Vista Previa &amp; Descarga en 1 Sola Hoja PDF · &lt;/Nil.Dev&gt;
+                Vista Previa &amp; Descarga en 1 Sola Hoja PDF · &lt;/Nill.Dev&gt;
               </p>
             </div>
           </div>
@@ -484,7 +484,7 @@ export const CVPreviewModal: React.FC<CVPreviewModalProps> = ({
                       onClick={() => setViewMode('generated')}
                       className="px-4 py-2.5 rounded-full border border-neutral-300 dark:border-neutral-700 text-xs font-semibold"
                     >
-                      Ver Hoja Ejecutiva Nil.Dev
+                      Ver Hoja Ejecutiva Nill.Dev
                     </button>
                   </div>
                 </div>
@@ -627,7 +627,7 @@ export const CVPreviewModal: React.FC<CVPreviewModalProps> = ({
               {/* Bottom Print/Download Bar */}
               <div className="pt-4 border-t border-neutral-200 dark:border-neutral-800 flex flex-wrap items-center justify-between gap-3">
                 <span className="text-[11px] font-mono text-neutral-500">
-                  Portafolio Oficial &lt;/Nil.Dev&gt; · @{displayHandle}
+                  Portafolio Oficial &lt;/Nill.Dev&gt; · @{displayHandle}
                 </span>
                 <button
                   type="button"

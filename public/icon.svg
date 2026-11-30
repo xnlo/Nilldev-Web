@@ -1,14 +1,75 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <rect width="512" height="512" rx="96" fill="#000000" />
-  <rect x="16" y="16" width="480" height="480" rx="84" fill="none" stroke="#262626" stroke-width="4" />
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#0C1938" />
+      <stop offset="55%" stop-color="#050814" />
+      <stop offset="100%" stop-color="#020308" />
+    </radialGradient>
+    <linearGradient id="frameGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#94A3B8" />
+      <stop offset="30%" stop-color="#38BDF8" />
+      <stop offset="70%" stop-color="#818CF8" />
+      <stop offset="100%" stop-color="#475569" />
+    </linearGradient>
+    <linearGradient id="cyanNeon" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#67E8F9" />
+      <stop offset="50%" stop-color="#06B6D4" />
+      <stop offset="100%" stop-color="#3B82F6" />
+    </linearGradient>
+    <linearGradient id="violetAmber" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#C084FC" />
+      <stop offset="55%" stop-color="#A855F7" />
+      <stop offset="100%" stop-color="#F59E0B" />
+    </linearGradient>
+    <linearGradient id="textGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#60A5FA" />
+      <stop offset="45%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#22D3EE" />
+    </linearGradient>
+    <filter id="neonGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="8" result="blur1" />
+      <feGaussianBlur stdDeviation="18" result="blur2" />
+      <feMerge>
+        <feMergeNode in="blur2" />
+        <feMergeNode in="blur1" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Outer Titanium Bezel -->
+  <rect width="512" height="512" rx="108" fill="url(#frameGrad)" />
+  <rect x="12" y="12" width="488" height="488" rx="98" fill="url(#bgGlow)" />
+  <rect x="26" y="26" width="460" height="460" rx="86" fill="none" stroke="#38BDF8" stroke-opacity="0.28" stroke-width="3" />
+
+  <!-- Ambient Neon Backlight Orbs -->
+  <circle cx="140" cy="256" r="95" fill="#06B6D4" opacity="0.18" filter="url(#neonGlow)" />
+  <circle cx="372" cy="256" r="95" fill="#A855F7" opacity="0.16" filter="url(#neonGlow)" />
+
+  <!-- 3D Shadow Layer -->
   <text
     x="256"
-    y="278"
+    y="282"
     text-anchor="middle"
-    fill="#FFFFFF"
+    fill="#F59E0B"
+    opacity="0.45"
     font-family="'JetBrains Mono', 'Fira Code', monospace"
-    font-weight="700"
+    font-weight="800"
     font-size="68"
-    letter-spacing="-1.5"
-  >&lt;/Nil.Dev&gt;</text>
+    letter-spacing="-2"
+  >&lt;/Nill.Dev&gt;</text>
+
+  <!-- Main Neon Typography: </Nill.Dev> -->
+  <text
+    x="256"
+    y="276"
+    text-anchor="middle"
+    font-family="'JetBrains Mono', 'Fira Code', monospace"
+    font-weight="800"
+    font-size="68"
+    letter-spacing="-2"
+    filter="url(#neonGlow)"
+  >
+    <tspan fill="url(#cyanNeon)">&lt;/</tspan><tspan fill="url(#textGrad)">Nill.Dev</tspan><tspan fill="url(#violetAmber)">&gt;</tspan>
+  </text>
 </svg>

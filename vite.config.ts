@@ -23,8 +23,8 @@ export default defineConfig(() => {
         ],
         manifest: {
           id: '/',
-          name: 'NilDev - Nilo Rosales Portafolio',
-          short_name: 'NilDev',
+          name: 'Nill.Dev - Nilo Rosales Portafolio',
+          short_name: 'Nill.Dev',
           description:
             'Portafolio oficial, proyectos de software, aplicaciones web, Qomery, Nituv, NilLink y descargas APK de Nilo Rosales (Nill.Dev).',
           lang: 'es',

@@ -14,7 +14,7 @@ export const ProjectImageSlider: React.FC<ProjectImageSliderProps> = ({
   images,
   title,
   variant = 'card',
-  autoPlayIntervalMs = 3400,
+  autoPlayIntervalMs = 5800,
   onImageClick,
 }) => {
   const validImages = images.filter(
@@ -34,11 +34,14 @@ export const ProjectImageSlider: React.FC<ProjectImageSliderProps> = ({
 
   useEffect(() => {
     if (total <= 1 || isPaused) return;
-    const timer = window.setInterval(() => {
+    // Keep the first banner slide (index 0) visible longer so visitors can read the logo & description
+    const delayMs =
+      currentIndex === 0 ? Math.max(7500, autoPlayIntervalMs) : autoPlayIntervalMs;
+    const timer = window.setTimeout(() => {
       setCurrentIndex((prev) => (prev + 1) % total);
-    }, autoPlayIntervalMs);
-    return () => window.clearInterval(timer);
-  }, [total, isPaused, autoPlayIntervalMs]);
+    }, delayMs);
+    return () => window.clearTimeout(timer);
+  }, [total, isPaused, autoPlayIntervalMs, currentIndex]);
 
   if (total === 0) {
     return (

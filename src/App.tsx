@@ -81,10 +81,10 @@ import {
   LinkedInBrandIcon,
   EmailBrandIcon,
 } from './components/BrandIcons';
-import nilDevLogoImg from './assets/images/nil_dev_pwa_logo_1795987928690.jpg';
+import nilDevLogoImg from './assets/images/nill_dev_app_icon_1796070246536.jpg';
 
-const PROFILE_CACHE_KEY = 'nil_dev_profiles_cache_v3';
-const PROJECTS_CACHE_KEY = 'nil_dev_projects_cache_v4';
+const PROFILE_CACHE_KEY = 'nil_dev_profiles_cache_v4';
+const PROJECTS_CACHE_KEY = 'nil_dev_projects_cache_v5';
 
 function loadCachedProfiles(): { profiles: PortfolioProfileData[]; hasCache: boolean } {
   try {
@@ -384,7 +384,10 @@ export default function App() {
               bio: (data.bio || DEFAULT_PORTFOLIO_PROFILE.bio)
                 .replace(/NilView|NiTuv/gi, 'Nituv')
                 .replace(/nilxrl7/gi, 'Nill.Dev'),
-              avatarUrl: data.avatarUrl || DEFAULT_PORTFOLIO_PROFILE.avatarUrl,
+              avatarUrl:
+                !data.avatarUrl || data.avatarUrl.includes('nil_dev_pwa_logo')
+                  ? DEFAULT_PORTFOLIO_PROFILE.avatarUrl
+                  : data.avatarUrl,
               coverUrl:
                 data.coverUrl !== undefined
                   ? data.coverUrl
@@ -479,33 +482,24 @@ export default function App() {
               if (apkDownloadUrl === 'https://nilview.lat') {
                 apkDownloadUrl = 'https://nilview.vercel.app';
               }
-              if (!imageUrl || !screenshots || screenshots.length < 25) {
-                imageUrl = NILVIEW_DEFAULT_PHOTOS[0];
-                screenshots = NILVIEW_DEFAULT_PHOTOS.slice(1);
-              }
+              imageUrl = NILVIEW_DEFAULT_PHOTOS[0];
+              screenshots = NILVIEW_DEFAULT_PHOTOS.slice(1);
             }
 
             if (docSnap.id === 'qomery-digital-commerce') {
               if (!webUrl) {
                 webUrl = 'https://qomery.com';
               }
-              if (!imageUrl) {
-                imageUrl = QOMERY_DEFAULT_PHOTOS[0];
-              }
-              if (!screenshots || screenshots.length < 10) {
-                imageUrl = QOMERY_DEFAULT_PHOTOS[0];
-                screenshots = QOMERY_DEFAULT_PHOTOS.slice(1);
-              }
+              imageUrl = QOMERY_DEFAULT_PHOTOS[0];
+              screenshots = QOMERY_DEFAULT_PHOTOS.slice(1);
             }
 
             if (docSnap.id === 'nillink-realtime-messenger') {
               if (!webUrl || webUrl === 'https://nillink.nilorosales.dev') {
                 webUrl = 'https://nillink.vercel.app';
               }
-              if (!imageUrl || !screenshots || screenshots.length < 10) {
-                imageUrl = NILLINK_DEFAULT_PHOTOS[0];
-                screenshots = NILLINK_DEFAULT_PHOTOS.slice(1);
-              }
+              imageUrl = NILLINK_DEFAULT_PHOTOS[0];
+              screenshots = NILLINK_DEFAULT_PHOTOS.slice(1);
             }
 
             const canonicalOrder = CANONICAL_PROJECT_ORDER[docSnap.id];
@@ -878,19 +872,19 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-white dark:bg-[#000000] text-black dark:text-white transition-colors duration-200">
-      {/* 1. TOP BAR: </Nil.Dev> PERSONAL PORTFOLIO */}
+      {/* 1. TOP BAR: </Nill.Dev> PERSONAL PORTFOLIO */}
       <header className="sticky top-0 z-40 bg-white/85 dark:bg-[#000000]/85 backdrop-blur-xl border-b border-neutral-200 dark:border-neutral-900">
         <div className="max-w-5xl mx-auto flex items-center justify-between gap-2.5 px-3 sm:px-6 py-2.5 sm:py-3">
-          {/* Left: </Nil.Dev> Brand Identity */}
+          {/* Left: </Nill.Dev> Brand Identity */}
           <a
             href="#inicio"
             onClick={() => setSelectedProfileId('main')}
             className="flex items-center gap-3 group min-w-0"
           >
-            <div className="w-9 h-9 rounded-xl overflow-hidden border border-neutral-300 dark:border-neutral-800 bg-black shrink-0 shadow-sm flex items-center justify-center">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl overflow-hidden border border-cyan-500/40 dark:border-cyan-400/35 bg-black shrink-0 shadow-[0_0_14px_rgba(6,182,212,0.25)] group-hover:shadow-[0_0_20px_rgba(6,182,212,0.45)] transition-shadow flex items-center justify-center">
               <img
                 src={nilDevLogoImg}
-                alt="</Nil.Dev> Logo"
+                alt="</Nill.Dev> Logo"
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover"
               />
@@ -898,7 +892,9 @@ export default function App() {
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
                 <span className="font-mono text-sm font-extrabold tracking-tight text-black dark:text-white">
-                  &lt;/Nil.Dev&gt;
+                  <span className="text-cyan-600 dark:text-cyan-400">&lt;/</span>
+                  <span>Nill.Dev</span>
+                  <span className="text-purple-600 dark:text-purple-400">&gt;</span>
                 </span>
                 <span className="text-xs font-semibold text-neutral-500 dark:text-neutral-400 truncate">
                   · {activeProfile.fullName}
@@ -1474,7 +1470,7 @@ export default function App() {
               onClick={handleSecretFooterClick}
               className="select-none cursor-default"
             >
-              © {new Date().getFullYear()} &lt;/Nil.Dev&gt; · {activeProfile.fullName} (@{activeProfile.username || 'NillDev'})
+              © {new Date().getFullYear()} &lt;/Nill.Dev&gt; · {activeProfile.fullName} (@{activeProfile.username || 'NillDev'})
             </p>
             <button
               type="button"
@@ -1485,7 +1481,7 @@ export default function App() {
               }}
               className="p-2 rounded-lg text-neutral-400 dark:text-neutral-700 hover:text-black dark:hover:text-white active:scale-95 transition-all"
               aria-label="Panel Admin"
-              title="Abrir Panel Admin Nil.Dev"
+              title="Abrir Panel Admin Nill.Dev"
             >
               <LockIcon className="w-3.5 h-3.5" />
             </button>
@@ -1519,7 +1515,7 @@ export default function App() {
       {canEditActiveProfile && (
         <div className="fixed bottom-4 right-4 z-40 flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/95 dark:bg-[#0A0A0A]/95 border border-neutral-300 dark:border-neutral-700 shadow-2xl backdrop-blur-md">
           <span className="text-xs font-mono text-black dark:text-white">
-            Admin &lt;/Nil.Dev&gt;
+            Admin &lt;/Nill.Dev&gt;
           </span>
           <button
             type="button"

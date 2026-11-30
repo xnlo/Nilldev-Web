@@ -1,8 +1,7 @@
-import nilDevLogoImg from '../assets/images/nil_dev_pwa_logo_1795987928690.jpg';
+import nilDevLogoImg from '../assets/images/nill_dev_app_icon_1796070246536.jpg';
 import projectZynloImg from '../assets/images/project_zynlo_social_1794186904777.jpg';
 import projectAttendanceImg from '../assets/images/project_attendance_faceapi_1794186907197.jpg';
 import nituvBannerSvg from '../assets/images/nilview/nituv_banner.svg';
-import nituvLogoPng from '../assets/images/nilview/nituv_logo.png';
 import nituvShot1 from '../assets/images/nilview/nituv_shot_1.jpg';
 import nituvShot2 from '../assets/images/nilview/nituv_shot_2.jpg';
 import nituvShot3 from '../assets/images/nilview/nituv_shot_3.jpg';
@@ -29,7 +28,6 @@ import nituvShot23 from '../assets/images/nilview/nituv_shot_23.jpg';
 import nituvShot24 from '../assets/images/nilview/nituv_shot_24.jpg';
 import nituvShot25 from '../assets/images/nilview/nituv_shot_25.jpg';
 import qomeryBannerSvg from '../assets/images/qomery/qomery_banner.svg';
-import qomeryLogoSvg from '../assets/images/qomery/qomery_logo_clean.svg';
 import qomeryShot1 from '../assets/images/qomery/qomery_shot_1.jpg';
 import qomeryShot2 from '../assets/images/qomery/qomery_shot_2.jpg';
 import qomeryShot3 from '../assets/images/qomery/qomery_shot_3.jpg';
@@ -41,7 +39,6 @@ import qomeryShot8 from '../assets/images/qomery/qomery_shot_8.jpg';
 import qomeryShot9 from '../assets/images/qomery/qomery_shot_9.jpg';
 import qomeryShot10 from '../assets/images/qomery/qomery_shot_10.jpg';
 import nillinkBannerSvg from '../assets/images/nillink/nillink_banner.svg';
-import nillinkLogoPng from '../assets/images/nillink/nillink_logo.png';
 import nillinkShot1 from '../assets/images/nillink/nillink_shot_1.jpg';
 import nillinkShot2 from '../assets/images/nillink/nillink_shot_2.jpg';
 import nillinkShot3 from '../assets/images/nillink/nillink_shot_3.jpg';
@@ -53,7 +50,7 @@ import nillinkShot8 from '../assets/images/nillink/nillink_shot_8.jpg';
 import nillinkShot9 from '../assets/images/nillink/nillink_shot_9.jpg';
 import nillinkShot10 from '../assets/images/nillink/nillink_shot_10.jpg';
 
-// First image is the Nituv logo & showcase banner, followed by all 25 real app screenshots + official Nituv icon
+// First image is the Nituv logo & description banner, followed by all 25 real app screenshots
 export const NILVIEW_DEFAULT_PHOTOS: string[] = [
   nituvBannerSvg,
   nituvShot1,
@@ -81,10 +78,9 @@ export const NILVIEW_DEFAULT_PHOTOS: string[] = [
   nituvShot23,
   nituvShot24,
   nituvShot25,
-  nituvLogoPng,
 ];
 
-// First image is the Qomery logo & "Tu mundo digital" banner, followed by the 10 real app screenshots + clean <Q> icon
+// First image is the Qomery logo & description banner, followed by the 10 real app screenshots
 export const QOMERY_DEFAULT_PHOTOS: string[] = [
   qomeryBannerSvg,
   qomeryShot1,
@@ -97,10 +93,9 @@ export const QOMERY_DEFAULT_PHOTOS: string[] = [
   qomeryShot8,
   qomeryShot9,
   qomeryShot10,
-  qomeryLogoSvg,
 ];
 
-// First image is the Nillink logo & "Tu espacio, tus conversaciones" banner, followed by the 10 real app screenshots + official Nillink icon
+// First image is the Nillink logo & description banner, followed by the 10 real app screenshots
 export const NILLINK_DEFAULT_PHOTOS: string[] = [
   nillinkBannerSvg,
   nillinkShot1,
@@ -113,7 +108,6 @@ export const NILLINK_DEFAULT_PHOTOS: string[] = [
   nillinkShot8,
   nillinkShot9,
   nillinkShot10,
-  nillinkLogoPng,
 ];
 
 export const CANONICAL_PROJECT_ORDER: Record<string, number> = {
@@ -474,7 +468,6 @@ export const DEFAULT_PORTFOLIO_PROJECTS: PortfolioProjectData[] = [
       nituvShot23,
       nituvShot24,
       nituvShot25,
-      nituvLogoPng,
     ],
     webUrl: 'https://nilview.vercel.app',
     apkDownloadUrl: 'https://nilview.vercel.app',
@@ -514,7 +507,6 @@ export const DEFAULT_PORTFOLIO_PROJECTS: PortfolioProjectData[] = [
       qomeryShot8,
       qomeryShot9,
       qomeryShot10,
-      qomeryLogoSvg,
     ],
     webUrl: 'https://qomery.com',
     apkDownloadUrl: '',
@@ -553,7 +545,6 @@ export const DEFAULT_PORTFOLIO_PROJECTS: PortfolioProjectData[] = [
       nillinkShot8,
       nillinkShot9,
       nillinkShot10,
-      nillinkLogoPng,
     ],
     webUrl: 'https://nillink.vercel.app',
     apkDownloadUrl: 'https://nillink.vercel.app',

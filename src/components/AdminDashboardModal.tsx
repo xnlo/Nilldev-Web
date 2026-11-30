@@ -335,7 +335,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
             <ShieldCheck className="w-5 h-5 text-black dark:text-white" />
             <div>
               <span className="font-display text-base font-bold text-black dark:text-white tracking-tight">
-                Panel Admin — &lt;/Nil.Dev&gt;
+                Panel Admin — &lt;/Nill.Dev&gt;
               </span>
               {currentUser && (
                 <p className="text-[11px] font-mono text-neutral-500">
@@ -372,14 +372,14 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
 
         <div className="p-6 max-h-[82vh] overflow-y-auto space-y-6">
           {!currentUser ? (
-            /* Login Screen for Nil.Dev Owner */
+            /* Login Screen for Nill.Dev Owner */
             <div className="max-w-sm mx-auto py-8 text-center space-y-5">
               <div className="w-12 h-12 rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-800 flex items-center justify-center mx-auto">
                 <ShieldCheck className="w-6 h-6 text-black dark:text-white" />
               </div>
               <div className="space-y-1.5">
                 <h3 className="font-display text-xl font-bold text-black dark:text-white">
-                  Acceso Admin &lt;/Nil.Dev&gt;
+                  Acceso Admin &lt;/Nill.Dev&gt;
                 </h3>
                 <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
                   Tu sesión queda guardada automáticamente en tu navegador y PWA. Cuando termines de editar, pulsa <strong>&ldquo;Listo&rdquo;</strong> (no &ldquo;Cerrar Sesión&rdquo;) para entrar directo la próxima vez.
@@ -1261,7 +1261,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
 
                       <div>
                         <label className="block text-xs text-neutral-500 mb-1">
-                          Usuario @handle en Nil.Dev
+                          Usuario @handle en Nill.Dev
                         </label>
                         <div className="flex items-center rounded-lg bg-neutral-50 dark:bg-[#000000] border border-neutral-300 dark:border-neutral-800 px-3 py-2">
                           <span className="text-xs font-mono text-neutral-400 mr-1">@</span>
