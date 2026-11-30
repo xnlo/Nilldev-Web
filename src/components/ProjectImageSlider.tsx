@@ -207,7 +207,7 @@ export const ProjectImageSlider: React.FC<ProjectImageSliderProps> = ({
         {/* Bottom Interactive Dots */}
         {total > 1 && (
           <div
-            className="absolute bottom-2.5 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/75 border border-white/10 backdrop-blur-md"
+            className="absolute bottom-2.5 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/75 border border-white/10 backdrop-blur-md max-w-[90%] overflow-x-auto"
             onClick={(e) => e.stopPropagation()}
           >
             {validImages.map((_, idx) => (
@@ -215,10 +215,14 @@ export const ProjectImageSlider: React.FC<ProjectImageSliderProps> = ({
                 key={idx}
                 type="button"
                 onClick={() => setCurrentIndex(idx)}
-                className={`h-1.5 rounded-full transition-all ${
+                className={`h-1.5 shrink-0 rounded-full transition-all ${
                   idx === currentIndex
-                    ? 'w-5 bg-white'
-                    : 'w-1.5 bg-white/40 hover:bg-white/70'
+                    ? total > 14
+                      ? 'w-3.5 bg-white'
+                      : 'w-5 bg-white'
+                    : total > 14
+                      ? 'w-1 bg-white/40 hover:bg-white/70'
+                      : 'w-1.5 bg-white/40 hover:bg-white/70'
                 }`}
                 aria-label={`Ir a captura ${idx + 1}`}
               />

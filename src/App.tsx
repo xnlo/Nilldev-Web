@@ -84,7 +84,7 @@ import {
 import nilDevLogoImg from './assets/images/nil_dev_pwa_logo_1795987928690.jpg';
 
 const PROFILE_CACHE_KEY = 'nil_dev_profiles_cache_v3';
-const PROJECTS_CACHE_KEY = 'nil_dev_projects_cache_v3';
+const PROJECTS_CACHE_KEY = 'nil_dev_projects_cache_v4';
 
 function loadCachedProfiles(): { profiles: PortfolioProfileData[]; hasCache: boolean } {
   try {
@@ -479,7 +479,7 @@ export default function App() {
               if (apkDownloadUrl === 'https://nilview.lat') {
                 apkDownloadUrl = 'https://nilview.vercel.app';
               }
-              if (!screenshots || screenshots.length < 2) {
+              if (!imageUrl || !screenshots || screenshots.length < 25) {
                 imageUrl = NILVIEW_DEFAULT_PHOTOS[0];
                 screenshots = NILVIEW_DEFAULT_PHOTOS.slice(1);
               }

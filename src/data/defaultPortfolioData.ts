@@ -1,14 +1,33 @@
 import nilDevLogoImg from '../assets/images/nil_dev_pwa_logo_1795987928690.jpg';
 import projectZynloImg from '../assets/images/project_zynlo_social_1794186904777.jpg';
 import projectAttendanceImg from '../assets/images/project_attendance_faceapi_1794186907197.jpg';
-import nilviewShot1 from '../assets/images/nilview/nilview_1.jpeg';
-import nilviewShot2 from '../assets/images/nilview/nilview_2.jpeg';
-import nilviewShot3 from '../assets/images/nilview/nilview_3.jpeg';
-import nilviewShot4 from '../assets/images/nilview/nilview_4.jpeg';
-import nilviewShot5 from '../assets/images/nilview/nilview_5.jpeg';
-import nilviewShot6 from '../assets/images/nilview/nilview_6.jpeg';
-import nilviewShot7 from '../assets/images/nilview/nilview_7.jpeg';
-import nilviewShot8 from '../assets/images/nilview/nilview_8.jpeg';
+import nituvBannerSvg from '../assets/images/nilview/nituv_banner.svg';
+import nituvLogoPng from '../assets/images/nilview/nituv_logo.png';
+import nituvShot1 from '../assets/images/nilview/nituv_shot_1.jpg';
+import nituvShot2 from '../assets/images/nilview/nituv_shot_2.jpg';
+import nituvShot3 from '../assets/images/nilview/nituv_shot_3.jpg';
+import nituvShot4 from '../assets/images/nilview/nituv_shot_4.jpg';
+import nituvShot5 from '../assets/images/nilview/nituv_shot_5.jpg';
+import nituvShot6 from '../assets/images/nilview/nituv_shot_6.jpg';
+import nituvShot7 from '../assets/images/nilview/nituv_shot_7.jpg';
+import nituvShot8 from '../assets/images/nilview/nituv_shot_8.jpg';
+import nituvShot9 from '../assets/images/nilview/nituv_shot_9.jpg';
+import nituvShot10 from '../assets/images/nilview/nituv_shot_10.jpg';
+import nituvShot11 from '../assets/images/nilview/nituv_shot_11.jpg';
+import nituvShot12 from '../assets/images/nilview/nituv_shot_12.jpg';
+import nituvShot13 from '../assets/images/nilview/nituv_shot_13.jpg';
+import nituvShot14 from '../assets/images/nilview/nituv_shot_14.jpg';
+import nituvShot15 from '../assets/images/nilview/nituv_shot_15.jpg';
+import nituvShot16 from '../assets/images/nilview/nituv_shot_16.jpg';
+import nituvShot17 from '../assets/images/nilview/nituv_shot_17.jpg';
+import nituvShot18 from '../assets/images/nilview/nituv_shot_18.jpg';
+import nituvShot19 from '../assets/images/nilview/nituv_shot_19.jpg';
+import nituvShot20 from '../assets/images/nilview/nituv_shot_20.jpg';
+import nituvShot21 from '../assets/images/nilview/nituv_shot_21.jpg';
+import nituvShot22 from '../assets/images/nilview/nituv_shot_22.jpg';
+import nituvShot23 from '../assets/images/nilview/nituv_shot_23.jpg';
+import nituvShot24 from '../assets/images/nilview/nituv_shot_24.jpg';
+import nituvShot25 from '../assets/images/nilview/nituv_shot_25.jpg';
 import qomeryBannerSvg from '../assets/images/qomery/qomery_banner.svg';
 import qomeryLogoSvg from '../assets/images/qomery/qomery_logo_clean.svg';
 import qomeryShot1 from '../assets/images/qomery/qomery_shot_1.jpg';
@@ -34,15 +53,35 @@ import nillinkShot8 from '../assets/images/nillink/nillink_shot_8.jpg';
 import nillinkShot9 from '../assets/images/nillink/nillink_shot_9.jpg';
 import nillinkShot10 from '../assets/images/nillink/nillink_shot_10.jpg';
 
+// First image is the Nituv logo & showcase banner, followed by all 25 real app screenshots + official Nituv icon
 export const NILVIEW_DEFAULT_PHOTOS: string[] = [
-  nilviewShot1,
-  nilviewShot2,
-  nilviewShot3,
-  nilviewShot4,
-  nilviewShot5,
-  nilviewShot6,
-  nilviewShot7,
-  nilviewShot8,
+  nituvBannerSvg,
+  nituvShot1,
+  nituvShot2,
+  nituvShot3,
+  nituvShot4,
+  nituvShot5,
+  nituvShot6,
+  nituvShot7,
+  nituvShot8,
+  nituvShot9,
+  nituvShot10,
+  nituvShot11,
+  nituvShot12,
+  nituvShot13,
+  nituvShot14,
+  nituvShot15,
+  nituvShot16,
+  nituvShot17,
+  nituvShot18,
+  nituvShot19,
+  nituvShot20,
+  nituvShot21,
+  nituvShot22,
+  nituvShot23,
+  nituvShot24,
+  nituvShot25,
+  nituvLogoPng,
 ];
 
 // First image is the Qomery logo & "Tu mundo digital" banner, followed by the 10 real app screenshots + clean <Q> icon
@@ -408,19 +447,38 @@ export const DEFAULT_PORTFOLIO_PROJECTS: PortfolioProjectData[] = [
       'Next.js 15 · React 19 · Flutter 3 & Dart 3 · TypeScript · Supabase PostgreSQL · LiveKit WebRTC · FCM HTTP v1 & VAPID · Nil-AI (@nilai)',
     featuresList:
       'Sincronización multiplataforma en tiempo real (<200ms) entre Next.js 15 Web y App Nativa Flutter 3 (60/120 FPS) vía Supabase Broadcast P2P (0ms) y algoritmo smooth-seek|Reproductores integrados HTML5 HLS (.m3u8)/MP4/WebM, YouTube IFrame API y proxies con sandboxing + Voz grupal y Screen Sharing con LiveKit SFU (<150ms)|Motor Server-Push unificado: Firebase Cloud Messaging HTTP v1 (OAuth2 Service Account) para Android 13+ con app cerrada + Web Push RFC 8292 VAPID|Inteligencia Artificial integrada: motores de recomendación semántica Nil-AI & Seekee-AI, catálogo TMDB/YouTube v3 y bot asistente en sala (@nilai / @nilbot)|Ecosistema Social y Moderación Pro: amigos mutuos, invitaciones flotantes instantáneas, reacciones en vivo, Kick en caliente y difusión masiva de actualizaciones APK',
-    imageUrl: nilviewShot1,
+    imageUrl: nituvBannerSvg,
     screenshots: [
-      nilviewShot2,
-      nilviewShot3,
-      nilviewShot4,
-      nilviewShot5,
-      nilviewShot6,
-      nilviewShot7,
-      nilviewShot8,
+      nituvShot1,
+      nituvShot2,
+      nituvShot3,
+      nituvShot4,
+      nituvShot5,
+      nituvShot6,
+      nituvShot7,
+      nituvShot8,
+      nituvShot9,
+      nituvShot10,
+      nituvShot11,
+      nituvShot12,
+      nituvShot13,
+      nituvShot14,
+      nituvShot15,
+      nituvShot16,
+      nituvShot17,
+      nituvShot18,
+      nituvShot19,
+      nituvShot20,
+      nituvShot21,
+      nituvShot22,
+      nituvShot23,
+      nituvShot24,
+      nituvShot25,
+      nituvLogoPng,
     ],
     webUrl: 'https://nilview.vercel.app',
     apkDownloadUrl: 'https://nilview.vercel.app',
-    apkVersion: 'v4.2.0-pro-flutter3',
+    apkVersion: 'v3.1.97 (Build 128)',
     apkSizeMb: '61.4 MB',
     repoUrl: 'https://github.com/nilxrl7',
     releaseYear: '2025 - 2026',
