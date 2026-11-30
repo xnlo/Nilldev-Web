@@ -96,8 +96,8 @@ export const ProjectImageSlider: React.FC<ProjectImageSliderProps> = ({
       {/* Main Stage */}
       <div
         className={`relative w-full ${
-          variant === 'card' ? 'h-80 sm:h-96' : 'h-[380px] sm:h-[460px]'
-        } flex items-center justify-center overflow-hidden p-3 sm:p-4`}
+          variant === 'card' ? 'h-[340px] sm:h-96' : 'h-[390px] sm:h-[460px]'
+        } flex items-center justify-center overflow-hidden px-1.5 py-2 sm:p-4`}
         onClick={() => onImageClick?.(currentIndex)}
       >
         {/* Subtle Ambient Blurred Background so vertical 9:16 screenshots never have harsh empty bars */}

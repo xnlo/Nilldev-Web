@@ -1,5 +1,4 @@
-import avatarNiloImg from '../assets/images/avatar_nilo_rosales_1794186903996.jpg';
-import defaultCoverBannerImg from '../assets/images/project_nilview_streaming_1794186907349.jpg';
+import nilDevLogoImg from '../assets/images/nil_dev_pwa_logo_1795987928690.jpg';
 import projectZynloImg from '../assets/images/project_zynlo_social_1794186904777.jpg';
 import projectAttendanceImg from '../assets/images/project_attendance_faceapi_1794186907197.jpg';
 import nilviewShot1 from '../assets/images/nilview/nilview_1.jpeg';
@@ -374,8 +373,8 @@ export const DEFAULT_PORTFOLIO_PROFILE: PortfolioProfileData = {
   careerTitle: 'Ingeniería de Software con Inteligencia Artificial · Lead Full-Stack & Mobile Engineer (Nill.Dev)',
   roleHeadline: 'Arquitectura Full-Stack, Ecosistemas Nativos Flutter 3 / Next.js 15 y Sistemas con IA en Tiempo Real',
   bio: 'Ingeniero de Software con Inteligencia Artificial (Nill.Dev), fundador de Nituv, Qomery (qomery.com) y NilLink (nillink.vercel.app), y creador de productos digitales multiplataforma de extremo a extremo. Especializado en ecosistemas de streaming sincronizado en tiempo real (WebSockets, WebRTC LiveKit, HLS), comercio digital automatizado, aplicaciones móviles nativas en Flutter 3 / Dart 3 (60/120 FPS), sistemas de mensajería con Inteligencia Artificial (Nil AI) y plataformas biométricas en Laravel 12.',
-  avatarUrl: avatarNiloImg,
-  coverUrl: defaultCoverBannerImg,
+  avatarUrl: nilDevLogoImg,
+  coverUrl: '',
   location: 'Perú · Disponible para Proyectos Remotos y Freelance',
   availabilityLabel: 'Disponible para Proyectos Full-Stack, APKs Móviles Flutter e Integración IA',
   publicEmail: 'nilorosales.dev@gmail.com',

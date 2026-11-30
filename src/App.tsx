@@ -83,9 +83,42 @@ import {
 } from './components/BrandIcons';
 import nilDevLogoImg from './assets/images/nil_dev_pwa_logo_1795987928690.jpg';
 
+const PROFILE_CACHE_KEY = 'nil_dev_profiles_cache_v3';
+const PROJECTS_CACHE_KEY = 'nil_dev_projects_cache_v3';
+
+function loadCachedProfiles(): { profiles: PortfolioProfileData[]; hasCache: boolean } {
+  try {
+    const raw = localStorage.getItem(PROFILE_CACHE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        return { profiles: parsed, hasCache: true };
+      }
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return { profiles: [DEFAULT_PORTFOLIO_PROFILE], hasCache: false };
+}
+
+function loadCachedProjects(): PortfolioProjectData[] {
+  try {
+    const raw = localStorage.getItem(PROJECTS_CACHE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        return parsed;
+      }
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return DEFAULT_PORTFOLIO_PROJECTS;
+}
+
 export default function App() {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
-  const [authReady, setAuthReady] = useState(false);
+  const [, setAuthReady] = useState(false);
 
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     try {
@@ -97,13 +130,17 @@ export default function App() {
     return 'dark';
   });
 
-  // Multi-developer profiles map: 'main' is Nilo Rosales (Founder), plus any registered developer {uid}
-  const [allProfiles, setAllProfiles] = useState<PortfolioProfileData[]>([
-    DEFAULT_PORTFOLIO_PROFILE,
-  ]);
+  // Load cached profile & projects synchronously on frame 0 so custom avatar/cover appear immediately without flashing default images
+  const initialProfileState = useMemo(() => loadCachedProfiles(), []);
+  const [allProfiles, setAllProfiles] = useState<PortfolioProfileData[]>(
+    initialProfileState.profiles
+  );
+  const [isProfileHydrated, setIsProfileHydrated] = useState<boolean>(
+    initialProfileState.hasCache
+  );
   const [selectedProfileId, setSelectedProfileId] = useState<string>('main');
-  const [allProjects, setAllProjects] = useState<PortfolioProjectData[]>(
-    DEFAULT_PORTFOLIO_PROJECTS
+  const [allProjects, setAllProjects] = useState<PortfolioProjectData[]>(() =>
+    loadCachedProjects()
   );
   const [hasLoadedCloudProjects, setHasLoadedCloudProjects] = useState(false);
 
@@ -311,9 +348,12 @@ export default function App() {
     return () => unsubscribe();
   }, []);
 
-  // Listen to all public developer profiles on I'm.Dev
+  // Listen immediately to public developer profiles (no authReady wait so custom avatar/cover load at 0ms)
   useEffect(() => {
-    if (!authReady) return;
+    const fallbackTimer = window.setTimeout(() => {
+      setIsProfileHydrated(true);
+    }, 1200);
+
     const profilesQuery = query(
       collection(db, 'portfolio_profile'),
       where('isPublic', '==', true)
@@ -384,17 +424,27 @@ export default function App() {
         }
 
         setAllProfiles(loadedProfiles);
+        setIsProfileHydrated(true);
+        window.clearTimeout(fallbackTimer);
+        try {
+          localStorage.setItem(PROFILE_CACHE_KEY, JSON.stringify(loadedProfiles));
+        } catch {
+          // ignore quota errors
+        }
       },
       (error) => {
         console.debug('Profiles listener fallback:', error.message);
+        setIsProfileHydrated(true);
       }
     );
-    return () => unsubscribe();
-  }, [authReady]);
+    return () => {
+      window.clearTimeout(fallbackTimer);
+      unsubscribe();
+    };
+  }, []);
 
-  // Listen to all public projects across I'm.Dev
+  // Listen immediately to public projects (no authReady wait)
   useEffect(() => {
-    if (!authReady) return;
     const projectsQuery = query(
       collection(db, 'projects'),
       where('isPublic', '==', true)
@@ -492,6 +542,11 @@ export default function App() {
           );
           setAllProjects(loaded);
           setHasLoadedCloudProjects(true);
+          try {
+            localStorage.setItem(PROJECTS_CACHE_KEY, JSON.stringify(loaded));
+          } catch {
+            // ignore quota errors
+          }
         } else if (hasLoadedCloudProjects) {
           setAllProjects([]);
         }
@@ -501,7 +556,7 @@ export default function App() {
       }
     );
     return () => unsubscribe();
-  }, [authReady, hasLoadedCloudProjects]);
+  }, [hasLoadedCloudProjects]);
 
   const seedDefaultProjectsToFirestore = async (
     uid: string,
@@ -825,7 +880,7 @@ export default function App() {
     <div className="min-h-screen bg-white dark:bg-[#000000] text-black dark:text-white transition-colors duration-200">
       {/* 1. TOP BAR: </Nil.Dev> PERSONAL PORTFOLIO */}
       <header className="sticky top-0 z-40 bg-white/85 dark:bg-[#000000]/85 backdrop-blur-xl border-b border-neutral-200 dark:border-neutral-900">
-        <div className="max-w-5xl mx-auto flex items-center justify-between gap-3 px-4 sm:px-6 py-3">
+        <div className="max-w-5xl mx-auto flex items-center justify-between gap-2.5 px-3 sm:px-6 py-2.5 sm:py-3">
           {/* Left: </Nil.Dev> Brand Identity */}
           <a
             href="#inicio"
@@ -918,16 +973,18 @@ export default function App() {
 
       <main
         id="inicio"
-        className="relative max-w-5xl mx-auto px-4 sm:px-6 pt-4 pb-16 space-y-12"
+        className="relative max-w-5xl mx-auto px-2 sm:px-6 pt-2 sm:pt-4 pb-12 sm:pb-16 space-y-6 sm:space-y-12"
       >
         {/* 2. SOCIAL NETWORK PROFILE HEADER:
             - Foto de portada al fondo
             - Foto de perfil al canto (izquierda) y AL COSTADO JUSTO ABAJO DE LA FOTO DE PORTADA los iconos de redes y CV
             - EL NOMBRE ABAJO de la foto de perfil y la DESCRIPCIÓN ABAJO */}
-        <section className="rounded-3xl bg-neutral-50 dark:bg-[#0A0A0A] border border-neutral-200 dark:border-neutral-800 overflow-hidden shadow-sm">
+        <section className="rounded-2xl sm:rounded-3xl bg-neutral-50 dark:bg-[#0A0A0A] border border-neutral-200 dark:border-neutral-800 overflow-hidden shadow-sm">
           {/* Background Cover Photo ("Foto de portada al fondo") */}
           <div className="relative h-44 sm:h-60 md:h-68 w-full bg-neutral-200 dark:bg-neutral-900 overflow-hidden">
-            {activeProfile.coverUrl ? (
+            {!isProfileHydrated ? (
+              <div className="w-full h-full animate-pulse bg-neutral-200 dark:bg-neutral-900" />
+            ) : activeProfile.coverUrl ? (
               <ResilientImage
                 src={activeProfile.coverUrl}
                 alt="Portada de perfil"
@@ -942,8 +999,8 @@ export default function App() {
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
 
             {/* Top-Right Cover Badge / Edit Cover Button */}
-            <div className="absolute top-3.5 right-3.5 flex items-center gap-2">
-              <span className="px-3 py-1 rounded-full bg-black/75 text-white backdrop-blur-md border border-white/15 text-[11px] font-mono">
+            <div className="absolute top-3 right-3 sm:top-3.5 sm:right-3.5 flex items-center gap-2">
+              <span className="px-2.5 sm:px-3 py-1 rounded-full bg-black/75 text-white backdrop-blur-md border border-white/15 text-[10px] sm:text-[11px] font-mono max-w-[230px] sm:max-w-none truncate">
                 {activeProfile.availabilityLabel}
               </span>
 
@@ -965,18 +1022,22 @@ export default function App() {
           </div>
 
           {/* Profile Body Container */}
-          <div className="px-5 sm:px-8 pb-7">
+          <div className="px-3.5 sm:px-8 pb-5 sm:pb-7">
             {/* FILA 1: FOTO DE PERFIL AL CANTO (IZQUIERDA) + ICONOS DE REDES Y CONTACTO AL COSTADO JUSTO ABAJO DE LA FOTO DE PORTADA (DERECHA) */}
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 -mt-14 sm:-mt-16 mb-5 relative z-10">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3.5 sm:gap-4 -mt-14 sm:-mt-16 mb-4 sm:mb-5 relative z-10">
               {/* Foto de Perfil Al Canto */}
               <div className="relative inline-block self-start">
                 <div className="w-28 h-28 sm:w-36 sm:h-36 rounded-full overflow-hidden border-4 border-white dark:border-[#0A0A0A] bg-neutral-200 dark:bg-[#000000] shadow-xl">
-                  <ResilientImage
-                    src={activeProfile.avatarUrl}
-                    alt={activeProfile.fullName}
-                    fallbackTitle={activeProfile.fullName}
-                    className="w-full h-full object-cover"
-                  />
+                  {!isProfileHydrated ? (
+                    <div className="w-full h-full animate-pulse bg-neutral-300 dark:bg-neutral-900" />
+                  ) : (
+                    <ResilientImage
+                      src={activeProfile.avatarUrl}
+                      alt={activeProfile.fullName}
+                      fallbackTitle={activeProfile.fullName}
+                      className="w-full h-full object-cover"
+                    />
+                  )}
                 </div>
 
                 {canEditActiveProfile && (
@@ -1194,7 +1255,7 @@ export default function App() {
 
           {/* 2-Column Projects Feed Cards */}
           {filteredProjects.length === 0 ? (
-            <div className="p-12 rounded-3xl bg-neutral-50 dark:bg-[#0A0A0A] border border-neutral-200 dark:border-neutral-800 text-center space-y-4">
+            <div className="p-8 sm:p-12 rounded-2xl sm:rounded-3xl bg-neutral-50 dark:bg-[#0A0A0A] border border-neutral-200 dark:border-neutral-800 text-center space-y-4">
               <FolderGit2 className="w-10 h-10 mx-auto text-neutral-400" />
               <div className="space-y-1">
                 <h3 className="font-display text-base font-bold text-black dark:text-white">
@@ -1222,7 +1283,7 @@ export default function App() {
               )}
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
               {filteredProjects.map((project) => {
                 const hasApk = Boolean(
                   project.apkDownloadUrl &&
@@ -1242,18 +1303,20 @@ export default function App() {
                   <article
                     key={project.id}
                     onClick={() => setActiveLightboxProject(project)}
-                    className="group cursor-pointer rounded-3xl bg-neutral-50 dark:bg-[#0A0A0A] border border-neutral-200 dark:border-neutral-800 hover:border-black dark:hover:border-white transition-colors overflow-hidden flex flex-col justify-between"
+                    className="group cursor-pointer rounded-2xl sm:rounded-3xl bg-neutral-50 dark:bg-[#0A0A0A] border border-neutral-200 dark:border-neutral-800 hover:border-black dark:hover:border-white transition-colors overflow-hidden flex flex-col justify-between"
                   >
                     <div>
                       {/* PROMINENT PROJECT NAME HEADER AT TOP OF CARD */}
-                      <div className="px-5 py-4 flex items-center justify-between gap-3 border-b border-neutral-200 dark:border-neutral-800">
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-9 h-9 rounded-full overflow-hidden border border-neutral-300 dark:border-neutral-700 bg-neutral-200 dark:bg-neutral-900 shrink-0">
-                            <ResilientImage
-                              src={activeProfile.avatarUrl}
-                              alt={activeProfile.fullName}
-                              className="w-full h-full object-cover"
-                            />
+                      <div className="px-3.5 sm:px-5 py-3 sm:py-4 flex items-center justify-between gap-2.5 sm:gap-3 border-b border-neutral-200 dark:border-neutral-800">
+                        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full overflow-hidden border border-neutral-300 dark:border-neutral-700 bg-neutral-200 dark:bg-neutral-900 shrink-0">
+                            {isProfileHydrated && (
+                              <ResilientImage
+                                src={activeProfile.avatarUrl}
+                                alt={activeProfile.fullName}
+                                className="w-full h-full object-cover"
+                              />
+                            )}
                           </div>
                           <div className="min-w-0">
                             <h3 className="font-display text-base sm:text-lg font-bold text-black dark:text-white truncate">
@@ -1304,7 +1367,7 @@ export default function App() {
                       </div>
 
                       {/* Description & Tech Stack */}
-                      <div className="p-5 sm:p-6 space-y-3">
+                      <div className="p-3.5 sm:p-6 space-y-2.5 sm:space-y-3">
                         <p className="text-xs sm:text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed line-clamp-3">
                           {project.shortSummary}
                         </p>
@@ -1316,7 +1379,7 @@ export default function App() {
 
                     {/* Card Footer: Direct Download APK & Web Buttons */}
                     <div
-                      className="px-5 sm:px-6 pb-5 pt-3 border-t border-neutral-200 dark:border-neutral-800 flex flex-wrap items-center gap-2.5"
+                      className="px-3.5 sm:px-6 pb-3.5 sm:pb-5 pt-2.5 sm:pt-3 border-t border-neutral-200 dark:border-neutral-800 flex flex-wrap items-center gap-2"
                       onClick={(e) => e.stopPropagation()}
                     >
                       {hasApk && (
@@ -1324,7 +1387,7 @@ export default function App() {
                           href={project.apkDownloadUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 font-semibold text-xs transition-colors whitespace-nowrap shrink-0"
+                          className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 font-semibold text-xs transition-colors whitespace-nowrap shrink-0"
                         >
                           <Download className="w-3.5 h-3.5" />
                           <span>Descargar APK</span>
@@ -1336,7 +1399,7 @@ export default function App() {
                           href={project.webUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full font-semibold text-xs transition-colors whitespace-nowrap shrink-0 ${
+                          className={`inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full font-semibold text-xs transition-colors whitespace-nowrap shrink-0 ${
                             hasApk
                               ? 'bg-neutral-200/80 text-black hover:bg-neutral-300 dark:bg-neutral-900 dark:text-white dark:hover:bg-neutral-800 border border-neutral-300 dark:border-neutral-800'
                               : 'bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200'
@@ -1351,7 +1414,7 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => setActiveLightboxProject(project)}
-                        className="ml-auto inline-flex items-center gap-1 px-3.5 py-2 rounded-full bg-neutral-200/60 hover:bg-neutral-200 dark:bg-neutral-900 dark:hover:bg-neutral-800 text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
+                        className="ml-auto inline-flex items-center gap-1 px-3 sm:px-3.5 py-2 rounded-full bg-neutral-200/60 hover:bg-neutral-200 dark:bg-neutral-900 dark:hover:bg-neutral-800 text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
                       >
                         <span>Ver más</span>
                         <ArrowUpRight className="w-3.5 h-3.5" />
@@ -1365,9 +1428,9 @@ export default function App() {
         </section>
 
         {/* 4. COMPACT 3-PILLAR SPECIALTIES */}
-        <section id="especialidad" className="space-y-6 scroll-mt-20">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            <div className="p-5 rounded-2xl bg-neutral-50 dark:bg-[#0A0A0A] border border-neutral-200 dark:border-neutral-800 space-y-2.5">
+        <section id="especialidad" className="space-y-4 sm:space-y-6 scroll-mt-20">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-5">
+            <div className="p-4 sm:p-5 rounded-2xl bg-neutral-50 dark:bg-[#0A0A0A] border border-neutral-200 dark:border-neutral-800 space-y-2">
               <Smartphone className="w-5 h-5 text-black dark:text-white" />
               <h3 className="font-display text-base font-bold text-black dark:text-white">
                 Apps Móviles Nativas (Flutter &amp; APK)
