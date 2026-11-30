@@ -72,10 +72,10 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ variant = 'n
                 src={nilDevLogoImg}
                 alt="</Nill.Dev> Logo"
                 referrerPolicy="no-referrer"
-                className="w-14 h-14 rounded-2xl border border-cyan-500/40 shadow-[0_0_18px_rgba(6,182,212,0.28)] object-cover shrink-0 bg-black"
+                className="w-14 h-14 rounded-2xl border border-neutral-300 dark:border-neutral-800 object-cover shrink-0 bg-black"
               />
               <div>
-                <span className="text-[11px] font-mono text-cyan-600 dark:text-cyan-400 font-semibold">
+                <span className="text-[11px] font-mono text-neutral-500 dark:text-neutral-400">
                   PWA INSTALABLE
                 </span>
                 <h3 className="font-display text-lg font-bold text-black dark:text-white">

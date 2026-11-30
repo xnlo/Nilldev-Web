@@ -1,75 +1,105 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
-    <radialGradient id="bgGlow" cx="50%" cy="45%" r="65%">
-      <stop offset="0%" stop-color="#0C1938" />
-      <stop offset="55%" stop-color="#050814" />
-      <stop offset="100%" stop-color="#020308" />
-    </radialGradient>
-    <linearGradient id="frameGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#94A3B8" />
-      <stop offset="30%" stop-color="#38BDF8" />
-      <stop offset="70%" stop-color="#818CF8" />
-      <stop offset="100%" stop-color="#475569" />
+    <linearGradient id="silverWhite" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="60%" stop-color="#F1F5F9" />
+      <stop offset="100%" stop-color="#CBD5E1" />
     </linearGradient>
-    <linearGradient id="cyanNeon" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#67E8F9" />
-      <stop offset="50%" stop-color="#06B6D4" />
-      <stop offset="100%" stop-color="#3B82F6" />
-    </linearGradient>
-    <linearGradient id="violetAmber" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#C084FC" />
-      <stop offset="55%" stop-color="#A855F7" />
-      <stop offset="100%" stop-color="#F59E0B" />
-    </linearGradient>
-    <linearGradient id="textGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#60A5FA" />
-      <stop offset="45%" stop-color="#38BDF8" />
-      <stop offset="100%" stop-color="#22D3EE" />
-    </linearGradient>
-    <filter id="neonGlow" x="-25%" y="-25%" width="150%" height="150%">
-      <feGaussianBlur stdDeviation="8" result="blur1" />
-      <feGaussianBlur stdDeviation="18" result="blur2" />
-      <feMerge>
-        <feMergeNode in="blur2" />
-        <feMergeNode in="blur1" />
-        <feMergeNode in="SourceGraphic" />
-      </feMerge>
-    </filter>
+
+    <!-- Glitch horizontal slice clip paths -->
+    <clipPath id="sliceTop">
+      <rect x="0" y="190" width="512" height="36" />
+    </clipPath>
+    <clipPath id="sliceMid">
+      <rect x="0" y="226" width="512" height="34" />
+    </clipPath>
+    <clipPath id="sliceBot">
+      <rect x="0" y="260" width="512" height="50" />
+    </clipPath>
   </defs>
 
-  <!-- Outer Titanium Bezel -->
-  <rect width="512" height="512" rx="108" fill="url(#frameGrad)" />
-  <rect x="12" y="12" width="488" height="488" rx="98" fill="url(#bgGlow)" />
-  <rect x="26" y="26" width="460" height="460" rx="86" fill="none" stroke="#38BDF8" stroke-opacity="0.28" stroke-width="3" />
+  <!-- Pure Flat OLED Black Background -->
+  <rect width="512" height="512" fill="#000000" />
 
-  <!-- Ambient Neon Backlight Orbs -->
-  <circle cx="140" cy="256" r="95" fill="#06B6D4" opacity="0.18" filter="url(#neonGlow)" />
-  <circle cx="372" cy="256" r="95" fill="#A855F7" opacity="0.16" filter="url(#neonGlow)" />
+  <!-- Minimalist Flat Silver-Blue Corner & Frame Accents -->
+  <rect x="18" y="18" width="476" height="476" rx="76" fill="none" stroke="#1E293B" stroke-width="3" />
 
-  <!-- 3D Shadow Layer -->
+  <!-- Subtle Flat Glitch Micro-Bars -->
+  <rect x="54" y="218" width="38" height="3" fill="#00E5FF" opacity="0.9" />
+  <rect x="412" y="274" width="46" height="3" fill="#3B82F6" opacity="0.9" />
+  <rect x="82" y="286" width="26" height="2" fill="#94A3B8" opacity="0.75" />
+  <rect x="378" y="208" width="30" height="2" fill="#E2E8F0" opacity="0.75" />
+
+  <!-- Chromatic Glitch Layer 1: Electric Cyan-Blue Offset (Left) -->
   <text
-    x="256"
-    y="282"
+    x="251"
+    y="273"
     text-anchor="middle"
-    fill="#F59E0B"
-    opacity="0.45"
-    font-family="'JetBrains Mono', 'Fira Code', monospace"
+    fill="#00E5FF"
+    font-family="'JetBrains Mono', 'Fira Code', 'DejaVu Sans Mono', monospace"
     font-weight="800"
-    font-size="68"
+    font-size="64"
     letter-spacing="-2"
+    opacity="0.92"
   >&lt;/Nill.Dev&gt;</text>
 
-  <!-- Main Neon Typography: </Nill.Dev> -->
+  <!-- Chromatic Glitch Layer 2: Deep Royal Blue / Silver Offset (Right) -->
   <text
-    x="256"
-    y="276"
+    x="261"
+    y="277"
     text-anchor="middle"
-    font-family="'JetBrains Mono', 'Fira Code', monospace"
+    fill="#2563EB"
+    font-family="'JetBrains Mono', 'Fira Code', 'DejaVu Sans Mono', monospace"
     font-weight="800"
-    font-size="68"
+    font-size="64"
     letter-spacing="-2"
-    filter="url(#neonGlow)"
-  >
-    <tspan fill="url(#cyanNeon)">&lt;/</tspan><tspan fill="url(#textGrad)">Nill.Dev</tspan><tspan fill="url(#violetAmber)">&gt;</tspan>
-  </text>
+    opacity="0.92"
+  >&lt;/Nill.Dev&gt;</text>
+
+  <!-- Main Clean Flat White & Silver Typography (Sliced for Subtle Glitch Shift) -->
+  <!-- Top Slice (shifted +2px right) -->
+  <g clip-path="url(#sliceTop)">
+    <text
+      x="258"
+      y="275"
+      text-anchor="middle"
+      fill="#FFFFFF"
+      font-family="'JetBrains Mono', 'Fira Code', 'DejaVu Sans Mono', monospace"
+      font-weight="800"
+      font-size="64"
+      letter-spacing="-2"
+    >&lt;/Nill.Dev&gt;</text>
+  </g>
+
+  <!-- Middle Core Slice (centered) -->
+  <g clip-path="url(#sliceMid)">
+    <text
+      x="256"
+      y="275"
+      text-anchor="middle"
+      fill="url(#silverWhite)"
+      font-family="'JetBrains Mono', 'Fira Code', 'DejaVu Sans Mono', monospace"
+      font-weight="800"
+      font-size="64"
+      letter-spacing="-2"
+    >&lt;/Nill.Dev&gt;</text>
+  </g>
+
+  <!-- Bottom Slice (shifted -2px left, metallic silver-white) -->
+  <g clip-path="url(#sliceBot)">
+    <text
+      x="254"
+      y="275"
+      text-anchor="middle"
+      fill="#E2E8F0"
+      font-family="'JetBrains Mono', 'Fira Code', 'DejaVu Sans Mono', monospace"
+      font-weight="800"
+      font-size="64"
+      letter-spacing="-2"
+    >&lt;/Nill.Dev&gt;</text>
+  </g>
+
+  <!-- Clean Flat Scanline Cut Across Text for Authentic Glitch Look -->
+  <rect x="40" y="225" width="432" height="2" fill="#000000" />
+  <rect x="40" y="259" width="432" height="2" fill="#000000" />
 </svg>

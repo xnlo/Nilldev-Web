@@ -83,7 +83,7 @@ import {
 } from './components/BrandIcons';
 import nilDevLogoImg from './assets/images/nill_dev_app_icon_1796070246536.jpg';
 
-const PROFILE_CACHE_KEY = 'nil_dev_profiles_cache_v4';
+const PROFILE_CACHE_KEY = 'nil_dev_profiles_cache_v5';
 const PROJECTS_CACHE_KEY = 'nil_dev_projects_cache_v5';
 
 function loadCachedProfiles(): { profiles: PortfolioProfileData[]; hasCache: boolean } {
@@ -881,7 +881,7 @@ export default function App() {
             onClick={() => setSelectedProfileId('main')}
             className="flex items-center gap-3 group min-w-0"
           >
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl overflow-hidden border border-cyan-500/40 dark:border-cyan-400/35 bg-black shrink-0 shadow-[0_0_14px_rgba(6,182,212,0.25)] group-hover:shadow-[0_0_20px_rgba(6,182,212,0.45)] transition-shadow flex items-center justify-center">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl overflow-hidden border border-neutral-300 dark:border-neutral-800 bg-black shrink-0 shadow-sm flex items-center justify-center">
               <img
                 src={nilDevLogoImg}
                 alt="</Nill.Dev> Logo"
@@ -892,9 +892,7 @@ export default function App() {
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
                 <span className="font-mono text-sm font-extrabold tracking-tight text-black dark:text-white">
-                  <span className="text-cyan-600 dark:text-cyan-400">&lt;/</span>
-                  <span>Nill.Dev</span>
-                  <span className="text-purple-600 dark:text-purple-400">&gt;</span>
+                  &lt;/Nill.Dev&gt;
                 </span>
                 <span className="text-xs font-semibold text-neutral-500 dark:text-neutral-400 truncate">
                   · {activeProfile.fullName}
