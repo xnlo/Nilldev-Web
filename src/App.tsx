@@ -86,8 +86,8 @@ import {
 } from './components/BrandIcons';
 import nilDevLogoImg from './assets/images/nill_dev_app_icon_1796070246536.jpg';
 
-const PROFILE_CACHE_KEY = 'nil_dev_profiles_cache_v7';
-const PROJECTS_CACHE_KEY = 'nil_dev_projects_cache_v7';
+const PROFILE_CACHE_KEY = 'nil_dev_profiles_cache_v8';
+const PROJECTS_CACHE_KEY = 'nil_dev_projects_cache_v8';
 
 function stripParentheses(text: string): string {
   return text
@@ -320,7 +320,7 @@ export default function App() {
 
           const profileRef = doc(db, 'portfolio_profile', 'main');
           const profileSnap = await getDoc(profileRef);
-          if (!profileSnap.exists() && user.emailVerified) {
+          if (!profileSnap.exists()) {
             const { id: _unusedId, ...profileData } = DEFAULT_PORTFOLIO_PROFILE;
             await setDoc(profileRef, {
               ...profileData,
@@ -460,6 +460,8 @@ export default function App() {
             let screenshots = d.screenshots || [];
             let webUrl = d.webUrl;
             let apkDownloadUrl = d.apkDownloadUrl;
+            let apkVersion = d.apkVersion;
+            let apkSizeMb = d.apkSizeMb;
 
             let clientOrRole = (d.clientOrRole || '').replace(
               /\(?nilxrl7\)?/gi,
@@ -474,8 +476,15 @@ export default function App() {
               if (!webUrl || webUrl === 'https://nilview.lat') {
                 webUrl = 'https://nilview.vercel.app';
               }
-              if (apkDownloadUrl === 'https://nilview.lat') {
-                apkDownloadUrl = 'https://nilview.vercel.app';
+              if (
+                !apkDownloadUrl ||
+                apkDownloadUrl === 'https://nilview.lat' ||
+                apkDownloadUrl === 'https://nilview.vercel.app' ||
+                apkDownloadUrl.includes('releases.nilorosales.dev')
+              ) {
+                apkDownloadUrl =
+                  'https://github.com/xnlo/Nituv-Downloads/releases/download/v3.2.3/Nituv_v3.2.3.apk';
+                apkVersion = 'v3.2.3';
               }
               imageUrl = NILVIEW_DEFAULT_PHOTOS[0];
               screenshots = NILVIEW_DEFAULT_PHOTOS.slice(1);
@@ -496,9 +505,6 @@ export default function App() {
               imageUrl = NILLINK_DEFAULT_PHOTOS[0];
               screenshots = NILLINK_DEFAULT_PHOTOS.slice(1);
             }
-
-            let apkVersion = d.apkVersion;
-            let apkSizeMb = d.apkSizeMb;
 
             if (docSnap.id === 'droov-media-downloader') {
               if (!webUrl) {
@@ -702,43 +708,73 @@ export default function App() {
     if (!currentUser) return;
     const targetDocId = isSuperAdmin ? 'main' : currentUser.uid;
     const profileRef = doc(db, 'portfolio_profile', targetDocId);
-    const snap = await getDoc(profileRef);
     const payload = {
       username:
         (updated.username || '').trim() ||
         (isSuperAdmin ? 'NillDev' : `dev_${currentUser.uid.slice(0, 5)}`),
-      fullName: updated.fullName,
-      careerTitle: updated.careerTitle,
-      roleHeadline: updated.roleHeadline,
-      bio: updated.bio,
-      avatarUrl: updated.avatarUrl,
+      fullName: updated.fullName || DEFAULT_PORTFOLIO_PROFILE.fullName,
+      careerTitle:
+        updated.careerTitle || DEFAULT_PORTFOLIO_PROFILE.careerTitle,
+      roleHeadline:
+        updated.roleHeadline || DEFAULT_PORTFOLIO_PROFILE.roleHeadline,
+      bio: updated.bio || DEFAULT_PORTFOLIO_PROFILE.bio,
+      avatarUrl: updated.avatarUrl || DEFAULT_PORTFOLIO_PROFILE.avatarUrl,
       coverUrl: updated.coverUrl || '',
-      location: updated.location,
-      availabilityLabel: updated.availabilityLabel,
-      publicEmail: updated.publicEmail,
-      githubUrl: updated.githubUrl,
-      linkedinUrl: updated.linkedinUrl,
-      whatsappUrl: updated.whatsappUrl,
+      location: updated.location || DEFAULT_PORTFOLIO_PROFILE.location,
+      availabilityLabel:
+        updated.availabilityLabel ||
+        DEFAULT_PORTFOLIO_PROFILE.availabilityLabel,
+      publicEmail:
+        updated.publicEmail || DEFAULT_PORTFOLIO_PROFILE.publicEmail,
+      githubUrl: updated.githubUrl ?? DEFAULT_PORTFOLIO_PROFILE.githubUrl,
+      linkedinUrl:
+        updated.linkedinUrl ?? DEFAULT_PORTFOLIO_PROFILE.linkedinUrl,
+      whatsappUrl:
+        updated.whatsappUrl ?? DEFAULT_PORTFOLIO_PROFILE.whatsappUrl,
       cvUrl: updated.cvUrl || '#descargar-cv',
-      specialties: updated.specialties,
+      specialties:
+        updated.specialties || DEFAULT_PORTFOLIO_PROFILE.specialties,
       isPublic: true,
       ownerUid: currentUser.uid,
     };
 
-    try {
-      if (!snap.exists()) {
-        await setDoc(profileRef, {
-          ...payload,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        });
-      } else {
-        await updateDoc(profileRef, {
-          ...payload,
-          updatedAt: serverTimestamp(),
-        });
+    // Optimistically update local profile state and localStorage immediately so the user sees their new photo/cover at 0ms
+    const optimisticProfile: PortfolioProfileData = {
+      id: targetDocId,
+      ...payload,
+    };
+    setAllProfiles((prev) => {
+      const exists = prev.some((p) => (p.id || 'main') === targetDocId);
+      const next = exists
+        ? prev.map((p) =>
+            (p.id || 'main') === targetDocId ? optimisticProfile : p
+          )
+        : [optimisticProfile, ...prev];
+      try {
+        localStorage.setItem(PROFILE_CACHE_KEY, JSON.stringify(next));
+      } catch {
+        // ignore storage quota errors
       }
-      setSelectedProfileId(targetDocId);
+      return next;
+    });
+    setSelectedProfileId(targetDocId);
+
+    try {
+      let existingCreatedAt: unknown = null;
+      try {
+        const snap = await getDoc(profileRef);
+        if (snap.exists() && snap.data()?.createdAt) {
+          existingCreatedAt = snap.data()?.createdAt;
+        }
+      } catch {
+        // proceed with serverTimestamp() if getDoc fails
+      }
+
+      await setDoc(profileRef, {
+        ...payload,
+        createdAt: existingCreatedAt || serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
     } catch (error) {
       handleFirestoreError(
         error,
@@ -896,7 +932,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-white dark:bg-[#000000] text-black dark:text-white transition-colors duration-200">
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-white dark:bg-[#000000] text-black dark:text-white transition-colors duration-200">
       {/* 1. TOP BAR: </Nill.Dev> PERSONAL PORTFOLIO */}
       <header className="sticky top-0 z-40 bg-white/85 dark:bg-[#000000]/85 backdrop-blur-xl border-b border-neutral-200 dark:border-neutral-900">
         <div className="max-w-5xl mx-auto flex items-center justify-between gap-2.5 px-3 sm:px-6 py-2.5 sm:py-3">

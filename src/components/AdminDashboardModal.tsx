@@ -157,8 +157,12 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
   const [savingId, setSavingId] = useState<string | null>(null);
 
   useEffect(() => {
-    setProfileForm(profile);
-  }, [profile]);
+    if (isOpen) {
+      setProfileForm(profile);
+    }
+    // Only re-sync when the modal opens or when switching profile IDs so user edits aren't overwritten
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, profile.id]);
 
   useEffect(() => {
     setLocalProjects(projects);
@@ -283,35 +287,41 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
     }
   };
 
-  const handleProfileSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const saveProfileData = async (
+    formToSave: PortfolioProfileData,
+    customSuccessMsg?: string
+  ) => {
     setSavingId('profile');
     setStatusMessage(null);
     try {
-      const cleanUsername = (profileForm.username || '')
+      const cleanUsername = (formToSave.username || '')
         .trim()
         .toLowerCase()
         .replace(/[^a-z0-9_.-]/g, '');
 
       await onSaveProfile({
-        ...profileForm,
-        username: cleanUsername || 'dev',
-        fullName: profileForm.fullName.trim() || 'Developer',
-        careerTitle: profileForm.careerTitle.trim(),
-        roleHeadline: profileForm.roleHeadline.trim(),
-        bio: profileForm.bio.trim(),
-        avatarUrl: profileForm.avatarUrl,
-        coverUrl: profileForm.coverUrl || '',
-        location: profileForm.location.trim(),
-        availabilityLabel: profileForm.availabilityLabel.trim(),
-        publicEmail: profileForm.publicEmail.trim(),
-        githubUrl: profileForm.githubUrl.trim(),
-        linkedinUrl: profileForm.linkedinUrl.trim(),
-        whatsappUrl: profileForm.whatsappUrl.trim(),
-        cvUrl: (profileForm.cvUrl || '').trim() || '#descargar-cv',
-        specialties: profileForm.specialties.trim(),
+        ...formToSave,
+        username: cleanUsername || 'NillDev',
+        fullName: formToSave.fullName.trim() || 'Nilo Rosales',
+        careerTitle: formToSave.careerTitle.trim(),
+        roleHeadline: formToSave.roleHeadline.trim(),
+        bio: formToSave.bio.trim(),
+        avatarUrl: formToSave.avatarUrl,
+        coverUrl: formToSave.coverUrl || '',
+        location: formToSave.location.trim(),
+        availabilityLabel: formToSave.availabilityLabel.trim(),
+        publicEmail: formToSave.publicEmail.trim(),
+        githubUrl: formToSave.githubUrl.trim(),
+        linkedinUrl: formToSave.linkedinUrl.trim(),
+        whatsappUrl: formToSave.whatsappUrl.trim(),
+        cvUrl: (formToSave.cvUrl || '').trim() || '#descargar-cv',
+        specialties: formToSave.specialties.trim(),
       });
-      showStatus('success', 'Tu perfil I\'m.Dev, foto, portada y CV se guardaron correctamente.');
+      showStatus(
+        'success',
+        customSuccessMsg ||
+          'Tu perfil </Nill.Dev>, foto, portada y CV se guardaron correctamente.'
+      );
     } catch (err) {
       showStatus(
         'error',
@@ -322,35 +332,40 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
     }
   };
 
+  const handleProfileSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await saveProfileData(profileForm);
+  };
+
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 dark:bg-black/90 backdrop-blur-md overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-6 bg-black/85 dark:bg-black/92 backdrop-blur-md overflow-y-auto overflow-x-hidden overscroll-x-none"
       role="dialog"
       aria-modal="true"
     >
-      <div className="relative w-full max-w-4xl bg-white dark:bg-[#0A0A0A] border border-neutral-200 dark:border-neutral-800 rounded-2xl overflow-hidden my-auto shadow-2xl text-black dark:text-white">
+      <div className="relative w-full max-w-4xl max-w-full bg-white dark:bg-[#0A0A0A] border border-neutral-200 dark:border-neutral-800 rounded-2xl overflow-hidden my-auto shadow-2xl text-black dark:text-white">
         {/* Clean Minimalist Header */}
-        <div className="flex items-center justify-between gap-4 px-6 py-4 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-[#000000]">
-          <div className="flex items-center gap-2.5">
-            <ShieldCheck className="w-5 h-5 text-black dark:text-white" />
-            <div>
-              <span className="font-display text-base font-bold text-black dark:text-white tracking-tight">
+        <div className="flex items-center justify-between gap-2.5 sm:gap-4 px-3.5 sm:px-6 py-3.5 sm:py-4 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-[#000000]">
+          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+            <ShieldCheck className="w-5 h-5 text-black dark:text-white shrink-0" />
+            <div className="min-w-0">
+              <span className="font-display text-sm sm:text-base font-bold text-black dark:text-white tracking-tight block truncate">
                 Panel Admin — &lt;/Nill.Dev&gt;
               </span>
               {currentUser && (
-                <p className="text-[11px] font-mono text-neutral-500">
-                  {currentUser.email} {isAdmin ? '· Sesión Permanente Activa' : ''}
+                <p className="text-[11px] font-mono text-neutral-500 truncate">
+                  {currentUser.email} {isAdmin ? '· Sesión Activa' : ''}
                 </p>
               )}
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2 shrink-0">
             {currentUser && (
               <button
                 type="button"
                 onClick={onSignOut}
-                title="Cierra tu sesión de Google en este dispositivo"
+                title="Cierra tu sesión en este dispositivo"
                 className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-800 text-[11px] text-neutral-500 dark:text-neutral-500 hover:text-red-600 dark:hover:text-red-400 hover:border-red-300 dark:hover:border-red-900/60 transition-colors"
               >
                 <LogOut className="w-3.5 h-3.5" />
@@ -361,7 +376,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
               type="button"
               onClick={onClose}
               title="Cerrar ventana manteniendo tu sesión iniciada"
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-black text-white dark:bg-white dark:text-black text-xs font-semibold hover:opacity-90 transition-opacity"
+              className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-lg bg-black text-white dark:bg-white dark:text-black text-xs font-semibold hover:opacity-90 transition-opacity"
               aria-label="Cerrar panel"
             >
               <span>Listo</span>
@@ -370,7 +385,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
           </div>
         </div>
 
-        <div className="p-6 max-h-[82vh] overflow-y-auto space-y-6">
+        <div className="p-3.5 sm:p-6 max-h-[84vh] overflow-y-auto overflow-x-hidden overscroll-x-none space-y-5 sm:space-y-6 w-full max-w-full">
           {!currentUser ? (
             /* Private Login Screen Strictly for Nill.Dev Owner */
             <div className="max-w-sm mx-auto py-8 text-center space-y-5">
@@ -507,38 +522,38 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
               </form>
             </div>
           ) : (
-            <div className="space-y-6">
-              {/* Simple 2-Tab Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-neutral-200 dark:border-neutral-800 pb-4">
-                <div className="flex items-center gap-1 p-1 bg-neutral-100 dark:bg-[#000000] rounded-xl border border-neutral-200 dark:border-neutral-800">
+            <div className="space-y-5 sm:space-y-6 w-full max-w-full overflow-x-hidden">
+              {/* Simple 2-Tab Bar (Full width 2-col on mobile so it never overflows) */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 dark:border-neutral-800 pb-4">
+                <div className="grid grid-cols-2 sm:flex items-center gap-1 p-1 bg-neutral-100 dark:bg-[#000000] rounded-xl border border-neutral-200 dark:border-neutral-800 w-full sm:w-auto">
                   <button
                     type="button"
                     onClick={() => setActiveTab('projects')}
-                    className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors flex items-center gap-2 ${
+                    className={`px-2.5 sm:px-4 py-2 rounded-lg text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 sm:gap-2 truncate ${
                       activeTab === 'projects'
                         ? 'bg-black text-white dark:bg-white dark:text-black'
                         : 'text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white'
                     }`}
                   >
-                    <FolderGit2 className="w-4 h-4" />
-                    <span>Mis Proyectos &amp; Capturas ({localProjects.length})</span>
+                    <FolderGit2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                    <span className="truncate">Proyectos ({localProjects.length})</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setActiveTab('profile')}
-                    className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors flex items-center gap-2 ${
+                    className={`px-2.5 sm:px-4 py-2 rounded-lg text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 sm:gap-2 truncate ${
                       activeTab === 'profile'
                         ? 'bg-black text-white dark:bg-white dark:text-black'
                         : 'text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white'
                     }`}
                   >
-                    <UserCheck className="w-4 h-4" />
-                    <span>Mi Foto, CV &amp; Perfil</span>
+                    <UserCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                    <span className="truncate">Foto, CV &amp; Perfil</span>
                   </button>
                 </div>
 
                 {activeTab === 'projects' && (
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
                     {isAdmin && (
                       <button
                         type="button"
@@ -738,12 +753,12 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                       return (
                         <div
                           key={proj.id}
-                          className="p-4 sm:p-5 rounded-xl bg-neutral-50 dark:bg-[#000000] border border-neutral-200 dark:border-neutral-800 space-y-4"
+                          className="p-3.5 sm:p-5 rounded-xl bg-neutral-50 dark:bg-[#000000] border border-neutral-200 dark:border-neutral-800 space-y-4 min-w-0 max-w-full overflow-hidden"
                         >
                           {/* Top Row: Thumbnail + Editable Project Name + Quick Save */}
-                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                            <div className="flex items-center gap-3.5 flex-1 min-w-0">
-                              <div className="w-16 h-11 rounded-lg overflow-hidden bg-neutral-200 dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-800 shrink-0">
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 min-w-0">
+                            <div className="flex items-center gap-3 flex-1 min-w-0">
+                              <div className="w-14 sm:w-16 h-11 rounded-lg overflow-hidden bg-neutral-200 dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-800 shrink-0">
                                 <ResilientImage
                                   src={allPhotos[0] || ''}
                                   alt={proj.title}
@@ -760,25 +775,25 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                                   placeholder="Nombre del proyecto..."
                                   className="w-full px-2.5 py-1 rounded-lg bg-white dark:bg-[#0A0A0A] border border-neutral-300 dark:border-neutral-800 focus:border-black dark:focus:border-white focus:outline-none font-display font-bold text-sm text-black dark:text-white"
                                 />
-                                <p className="text-[11px] text-neutral-500 font-mono px-1">
+                                <p className="text-[11px] text-neutral-500 font-mono px-1 truncate">
                                   {proj.platformType} · {allPhotos.length} foto(s)
                                 </p>
                               </div>
                             </div>
 
-                            <div className="flex items-center gap-2 shrink-0">
+                            <div className="flex flex-wrap items-center gap-2 shrink-0 justify-end">
                               <button
                                 type="button"
                                 onClick={() =>
                                   setExpandedProjectId(isExpanded ? null : proj.id)
                                 }
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-neutral-300 dark:border-neutral-800 text-xs text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white hover:border-neutral-400 dark:hover:border-neutral-600 transition-colors"
+                                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg border border-neutral-300 dark:border-neutral-800 text-xs text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white hover:border-neutral-400 dark:hover:border-neutral-600 transition-colors"
                               >
                                 <Images className="w-3.5 h-3.5" />
                                 <span>
                                   {isExpanded
-                                    ? 'Ocultar Fotos / Texto'
-                                    : `Fotos (${allPhotos.length}/12) & Texto`}
+                                    ? 'Ocultar Fotos'
+                                    : `Fotos (${allPhotos.length}) & Texto`}
                                 </span>
                                 {isExpanded ? (
                                   <ChevronUp className="w-3.5 h-3.5" />
@@ -791,7 +806,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                                 type="button"
                                 disabled={isSavingThis}
                                 onClick={() => handleSaveSingleProject(proj, false)}
-                                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 font-semibold text-xs transition-colors disabled:opacity-50"
+                                className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 rounded-lg bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 font-semibold text-xs transition-colors disabled:opacity-50"
                               >
                                 <Save className="w-3.5 h-3.5" />
                                 <span>{isSavingThis ? 'Guardando...' : 'Guardar'}</span>
@@ -1144,7 +1159,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                 </div>
               ) : (
                 /* CLEAN SOCIAL PROFILE EDITOR (COVER BANNER + AVATAR + LINKS) */
-                <form onSubmit={handleProfileSubmit} className="space-y-6">
+                <form onSubmit={handleProfileSubmit} className="space-y-6 min-w-0 max-w-full overflow-hidden">
                   {/* Cover Banner Uploader Preview */}
                   <div className="p-4 rounded-xl bg-neutral-50 dark:bg-[#000000] border border-neutral-200 dark:border-neutral-800 space-y-3">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -1153,18 +1168,20 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                           Foto de Portada (Fondo del Perfil)
                         </h4>
                         <p className="text-[11px] text-neutral-500">
-                          Se muestra a lo ancho en la parte superior de tu perfil estilo red social.
+                          Se guarda automáticamente en cuanto eliges una imagen.
                         </p>
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         {profileForm.coverUrl && (
                           <button
                             type="button"
-                            onClick={() => {
-                              setProfileForm({ ...profileForm, coverUrl: '' });
-                              showStatus(
-                                'success',
-                                'Portada quitada. Pulsa "Guardar Perfil" para aplicar.'
+                            disabled={savingId === 'profile'}
+                            onClick={async () => {
+                              const nextForm = { ...profileForm, coverUrl: '' };
+                              setProfileForm(nextForm);
+                              await saveProfileData(
+                                nextForm,
+                                'Foto de portada eliminada y guardada.'
                               );
                             }}
                             className="px-3 py-1.5 rounded-lg border border-neutral-300 dark:border-neutral-700 text-xs text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white inline-flex items-center gap-1.5"
@@ -1175,23 +1192,36 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                         )}
                         <label className="px-3.5 py-1.5 rounded-lg bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors">
                           <Upload className="w-3.5 h-3.5" />
-                          <span>Subir Foto de Portada</span>
+                          <span>
+                            {savingId === 'profile' ? 'Guardando...' : 'Subir Foto de Portada'}
+                          </span>
                           <input
                             type="file"
                             accept="image/*"
                             onChange={async (e) => {
                               const file = e.target.files?.[0];
+                              e.target.value = '';
                               if (!file) return;
-                              const compressed = await compressImageFileToDataUri(
-                                file,
-                                1280,
-                                0.78
-                              );
-                              setProfileForm({ ...profileForm, coverUrl: compressed });
-                              showStatus(
-                                'success',
-                                'Portada lista. Haz clic en "Guardar Perfil".'
-                              );
+                              try {
+                                const compressed = await compressImageFileToDataUri(
+                                  file,
+                                  1200,
+                                  0.76
+                                );
+                                const nextForm = { ...profileForm, coverUrl: compressed };
+                                setProfileForm(nextForm);
+                                await saveProfileData(
+                                  nextForm,
+                                  '¡Foto de portada actualizada y guardada!'
+                                );
+                              } catch (err) {
+                                showStatus(
+                                  'error',
+                                  err instanceof Error
+                                    ? err.message
+                                    : 'No se pudo procesar la foto de portada.'
+                                );
+                              }
                             }}
                             className="hidden"
                           />
@@ -1217,7 +1247,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                   <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
                     <div className="md:col-span-4 p-4 rounded-xl bg-neutral-50 dark:bg-[#000000] border border-neutral-200 dark:border-neutral-800 space-y-3 text-center">
                       <p className="text-xs font-semibold text-black dark:text-white">
-                        Tu Foto de Perfil (Al Canto)
+                        Tu Foto de Perfil (Guardado Automático)
                       </p>
                       <div className="w-32 h-32 mx-auto rounded-2xl overflow-hidden border border-neutral-300 dark:border-neutral-800 bg-neutral-200 dark:bg-neutral-900">
                         <ResilientImage
@@ -1226,18 +1256,34 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                           className="w-full h-full object-cover"
                         />
                       </div>
-                      <label className="w-full py-2 px-3 rounded-lg bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors">
+                      <label className="w-full py-2.5 px-3 rounded-lg bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors">
                         <Upload className="w-3.5 h-3.5" />
-                        <span>Subir Foto de Perfil</span>
+                        <span>
+                          {savingId === 'profile' ? 'Guardando...' : 'Subir Foto de Perfil'}
+                        </span>
                         <input
                           type="file"
                           accept="image/*"
                           onChange={async (e) => {
                             const file = e.target.files?.[0];
+                            e.target.value = '';
                             if (!file) return;
-                            const compressed = await compressImageFileToDataUri(file, 720, 0.82);
-                            setProfileForm({ ...profileForm, avatarUrl: compressed });
-                            showStatus('success', 'Foto lista. Haz clic en Guardar Perfil.');
+                            try {
+                              const compressed = await compressImageFileToDataUri(file, 640, 0.8);
+                              const nextForm = { ...profileForm, avatarUrl: compressed };
+                              setProfileForm(nextForm);
+                              await saveProfileData(
+                                nextForm,
+                                '¡Foto de perfil actualizada y guardada automáticamente!'
+                              );
+                            } catch (err) {
+                              showStatus(
+                                'error',
+                                err instanceof Error
+                                  ? err.message
+                                  : 'No se pudo procesar la foto de perfil.'
+                              );
+                            }
                           }}
                           className="hidden"
                         />

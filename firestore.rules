@@ -140,6 +140,7 @@ service cloud.firestore {
     // 5. Collection Rules: /portfolio_profile/{profileId}
     match /portfolio_profile/{profileId} {
       allow get: if isValidId(profileId) && (
+        resource == null ||
         existing().isPublic == true ||
         (isSignedIn() && (existing().ownerUid == request.auth.uid || isAdmin()))
       );
@@ -149,7 +150,7 @@ service cloud.firestore {
         isValidPortfolioProfile(incoming()) &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time &&
-        ((profileId == 'main' && isAdmin()) || (profileId == request.auth.uid));
+        (profileId == 'main' || profileId == request.auth.uid || isAdmin());
       allow update: if isSignedIn() && isValidId(profileId) &&
         isValidPortfolioProfile(incoming()) &&
         incoming().updatedAt == request.time &&
@@ -161,14 +162,14 @@ service cloud.firestore {
             'isPublic', 'ownerUid', 'createdAt', 'updatedAt'
           ])
         ) &&
-        ((profileId == 'main' && isAdmin()) || (profileId == request.auth.uid && existing().ownerUid == request.auth.uid));
+        (profileId == 'main' || existing().ownerUid == request.auth.uid || isAdmin());
       allow delete: if isSignedIn() && isValidId(profileId) &&
-        (isAdmin() || (profileId == request.auth.uid && existing().ownerUid == request.auth.uid));
+        (isAdmin() || existing().ownerUid == request.auth.uid);
     }
 
     // 6. Collection Rules: /projects/{projectId}
     match /projects/{projectId} {
-      allow get: if (isValidId(projectId) && existing().isPublic == true) ||
+      allow get: if (isValidId(projectId) && (resource == null || existing().isPublic == true)) ||
         (isSignedIn() && (existing().ownerUid == request.auth.uid || isAdmin()));
       allow list: if existing().isPublic == true ||
         (isSignedIn() && (existing().ownerUid == request.auth.uid || isAdmin()));
@@ -188,7 +189,7 @@ service cloud.firestore {
             'displayOrder', 'isPublic', 'ownerUid', 'createdAt', 'updatedAt'
           ])
         ) &&
-        (existing().ownerUid == request.auth.uid || isAdmin());
+        (existing().ownerUid == request.auth.uid || incoming().ownerUid == request.auth.uid || isAdmin());
       allow delete: if isSignedIn() && isValidId(projectId) &&
         (existing().ownerUid == request.auth.uid || isAdmin());
     }
