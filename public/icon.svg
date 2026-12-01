@@ -1,105 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <defs>
-    <linearGradient id="silverWhite" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FFFFFF" />
-      <stop offset="60%" stop-color="#F1F5F9" />
-      <stop offset="100%" stop-color="#CBD5E1" />
-    </linearGradient>
-
-    <!-- Glitch horizontal slice clip paths -->
-    <clipPath id="sliceTop">
-      <rect x="0" y="190" width="512" height="36" />
-    </clipPath>
-    <clipPath id="sliceMid">
-      <rect x="0" y="226" width="512" height="34" />
-    </clipPath>
-    <clipPath id="sliceBot">
-      <rect x="0" y="260" width="512" height="50" />
-    </clipPath>
-  </defs>
-
-  <!-- Pure Flat OLED Black Background -->
-  <rect width="512" height="512" fill="#000000" />
-
-  <!-- Minimalist Flat Silver-Blue Corner & Frame Accents -->
-  <rect x="18" y="18" width="476" height="476" rx="76" fill="none" stroke="#1E293B" stroke-width="3" />
-
-  <!-- Subtle Flat Glitch Micro-Bars -->
-  <rect x="54" y="218" width="38" height="3" fill="#00E5FF" opacity="0.9" />
-  <rect x="412" y="274" width="46" height="3" fill="#3B82F6" opacity="0.9" />
-  <rect x="82" y="286" width="26" height="2" fill="#94A3B8" opacity="0.75" />
-  <rect x="378" y="208" width="30" height="2" fill="#E2E8F0" opacity="0.75" />
-
-  <!-- Chromatic Glitch Layer 1: Electric Cyan-Blue Offset (Left) -->
+  <rect width="512" height="512" rx="96" fill="#000000" />
+  <rect x="16" y="16" width="480" height="480" rx="84" fill="none" stroke="#1E1E1E" stroke-width="3" />
   <text
-    x="251"
-    y="273"
+    x="256"
+    y="276"
     text-anchor="middle"
-    fill="#00E5FF"
-    font-family="'JetBrains Mono', 'Fira Code', 'DejaVu Sans Mono', monospace"
-    font-weight="800"
-    font-size="64"
-    letter-spacing="-2"
-    opacity="0.92"
+    fill="#FFFFFF"
+    font-family="'JetBrains Mono', 'Fira Code', monospace"
+    font-weight="700"
+    font-size="66"
+    letter-spacing="-1.5"
   >&lt;/Nill.Dev&gt;</text>
-
-  <!-- Chromatic Glitch Layer 2: Deep Royal Blue / Silver Offset (Right) -->
-  <text
-    x="261"
-    y="277"
-    text-anchor="middle"
-    fill="#2563EB"
-    font-family="'JetBrains Mono', 'Fira Code', 'DejaVu Sans Mono', monospace"
-    font-weight="800"
-    font-size="64"
-    letter-spacing="-2"
-    opacity="0.92"
-  >&lt;/Nill.Dev&gt;</text>
-
-  <!-- Main Clean Flat White & Silver Typography (Sliced for Subtle Glitch Shift) -->
-  <!-- Top Slice (shifted +2px right) -->
-  <g clip-path="url(#sliceTop)">
-    <text
-      x="258"
-      y="275"
-      text-anchor="middle"
-      fill="#FFFFFF"
-      font-family="'JetBrains Mono', 'Fira Code', 'DejaVu Sans Mono', monospace"
-      font-weight="800"
-      font-size="64"
-      letter-spacing="-2"
-    >&lt;/Nill.Dev&gt;</text>
-  </g>
-
-  <!-- Middle Core Slice (centered) -->
-  <g clip-path="url(#sliceMid)">
-    <text
-      x="256"
-      y="275"
-      text-anchor="middle"
-      fill="url(#silverWhite)"
-      font-family="'JetBrains Mono', 'Fira Code', 'DejaVu Sans Mono', monospace"
-      font-weight="800"
-      font-size="64"
-      letter-spacing="-2"
-    >&lt;/Nill.Dev&gt;</text>
-  </g>
-
-  <!-- Bottom Slice (shifted -2px left, metallic silver-white) -->
-  <g clip-path="url(#sliceBot)">
-    <text
-      x="254"
-      y="275"
-      text-anchor="middle"
-      fill="#E2E8F0"
-      font-family="'JetBrains Mono', 'Fira Code', 'DejaVu Sans Mono', monospace"
-      font-weight="800"
-      font-size="64"
-      letter-spacing="-2"
-    >&lt;/Nill.Dev&gt;</text>
-  </g>
-
-  <!-- Clean Flat Scanline Cut Across Text for Authentic Glitch Look -->
-  <rect x="40" y="225" width="432" height="2" fill="#000000" />
-  <rect x="40" y="259" width="432" height="2" fill="#000000" />
 </svg>

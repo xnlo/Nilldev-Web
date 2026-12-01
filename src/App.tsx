@@ -64,6 +64,9 @@ import {
   NILVIEW_DEFAULT_PHOTOS,
   QOMERY_DEFAULT_PHOTOS,
   NILLINK_DEFAULT_PHOTOS,
+  DROOV_DEFAULT_PHOTOS,
+  zynlo404BannerSvg,
+  asistencia404BannerSvg,
   CANONICAL_PROJECT_ORDER,
   PortfolioProfileData,
   PortfolioProjectData,
@@ -83,8 +86,16 @@ import {
 } from './components/BrandIcons';
 import nilDevLogoImg from './assets/images/nill_dev_app_icon_1796070246536.jpg';
 
-const PROFILE_CACHE_KEY = 'nil_dev_profiles_cache_v5';
-const PROJECTS_CACHE_KEY = 'nil_dev_projects_cache_v5';
+const PROFILE_CACHE_KEY = 'nil_dev_profiles_cache_v7';
+const PROJECTS_CACHE_KEY = 'nil_dev_projects_cache_v7';
+
+function stripParentheses(text: string): string {
+  return text
+    .replace(/\s*\([^)]*\)/g, '')
+    .replace(/\s{2,}/g, ' ')
+    .replace(/\s+([,.;:])/g, '$1')
+    .trim();
+}
 
 function loadCachedProfiles(): { profiles: PortfolioProfileData[]; hasCache: boolean } {
   try {
@@ -92,7 +103,15 @@ function loadCachedProfiles(): { profiles: PortfolioProfileData[]; hasCache: boo
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed) && parsed.length > 0) {
-        return { profiles: parsed, hasCache: true };
+        return {
+          profiles: parsed.map((p: PortfolioProfileData) => ({
+            ...p,
+            careerTitle: stripParentheses(p.careerTitle || ''),
+            bio: stripParentheses(p.bio || ''),
+            specialties: stripParentheses(p.specialties || ''),
+          })),
+          hasCache: true,
+        };
       }
     }
   } catch {
@@ -161,9 +180,7 @@ export default function App() {
 
   // Super Admin check (Nilo Rosales)
   const isSuperAdmin = Boolean(
-    currentUser &&
-      currentUser.emailVerified &&
-      isAuthorizedAdminEmail(currentUser.email)
+    currentUser && isAuthorizedAdminEmail(currentUser.email)
   );
 
   // Active profile currently being viewed
@@ -269,32 +286,41 @@ export default function App() {
     };
   }, [allProfiles]);
 
-  // Bootstrap logged-in user (Super Admin OR New Developer joining I'm.Dev)
+  // Bootstrap logged-in user (Strictly Nill.Dev Owner Only)
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      if (user && !isAuthorizedAdminEmail(user.email)) {
+        // Block any non-owner account immediately
+        await signOut(auth);
+        setCurrentUser(null);
+        setAuthReady(true);
+        return;
+      }
+
       setCurrentUser(user);
       setAuthReady(true);
 
       if (!user) return;
 
-      const isFounder =
-        Boolean(user.emailVerified) && isAuthorizedAdminEmail(user.email);
+      const isFounder = isAuthorizedAdminEmail(user.email);
 
       if (isFounder) {
         try {
-          const adminRef = doc(db, 'admins', user.uid);
-          const adminSnap = await getDoc(adminRef);
-          if (!adminSnap.exists()) {
-            await setDoc(adminRef, {
-              uid: user.uid,
-              role: 'owner',
-              createdAt: serverTimestamp(),
-            });
+          if (user.emailVerified) {
+            const adminRef = doc(db, 'admins', user.uid);
+            const adminSnap = await getDoc(adminRef);
+            if (!adminSnap.exists()) {
+              await setDoc(adminRef, {
+                uid: user.uid,
+                role: 'owner',
+                createdAt: serverTimestamp(),
+              });
+            }
           }
 
           const profileRef = doc(db, 'portfolio_profile', 'main');
           const profileSnap = await getDoc(profileRef);
-          if (!profileSnap.exists()) {
+          if (!profileSnap.exists() && user.emailVerified) {
             const { id: _unusedId, ...profileData } = DEFAULT_PORTFOLIO_PROFILE;
             await setDoc(profileRef, {
               ...profileData,
@@ -306,42 +332,6 @@ export default function App() {
           }
         } catch (err) {
           console.warn('Founder bootstrap notice:', err);
-        }
-      } else {
-        // Any other developer joining I'm.Dev gets their own profile at portfolio_profile/{user.uid}
-        try {
-          const devProfileRef = doc(db, 'portfolio_profile', user.uid);
-          const devSnap = await getDoc(devProfileRef);
-          if (!devSnap.exists()) {
-            const emailPrefix = (user.email || 'developer')
-              .split('@')[0]
-              .toLowerCase()
-              .replace(/[^a-z0-9_.-]/g, '');
-            await setDoc(devProfileRef, {
-              username: emailPrefix || `dev_${user.uid.slice(0, 5)}`,
-              fullName: user.displayName || 'Nuevo Developer',
-              careerTitle: 'Software Engineer · Full-Stack Developer',
-              roleHeadline: 'Desarrollador de Software & Creador de Productos Digitales',
-              bio: 'Hola, bienvenido a mi portafolio oficial en I\'m.Dev. Aquí comparto mis proyectos en producción, aplicaciones desplegadas, stack tecnológico y mi CV actualizado.',
-              avatarUrl: user.photoURL || DEFAULT_PORTFOLIO_PROFILE.avatarUrl,
-              coverUrl: '',
-              location: 'Remoto · Disponible para Proyectos',
-              availabilityLabel: 'Disponible para Proyectos & Oportunidades',
-              publicEmail: user.email || '',
-              githubUrl: 'https://github.com/',
-              linkedinUrl: 'https://linkedin.com/',
-              whatsappUrl: '',
-              cvUrl: '#descargar-cv',
-              specialties: 'React · TypeScript · Node.js · Flutter · Python · AI',
-              isPublic: true,
-              ownerUid: user.uid,
-              createdAt: serverTimestamp(),
-              updatedAt: serverTimestamp(),
-            });
-          }
-          setSelectedProfileId(user.uid);
-        } catch (err) {
-          console.warn('Developer profile bootstrap notice:', err);
         }
       }
     });
@@ -376,14 +366,18 @@ export default function App() {
               id: 'main',
               username: cleanUsername,
               fullName: data.fullName || DEFAULT_PORTFOLIO_PROFILE.fullName,
-              careerTitle: (
-                data.careerTitle || DEFAULT_PORTFOLIO_PROFILE.careerTitle
-              ).replace(/nilxrl7/gi, 'Nill.Dev'),
+              careerTitle: stripParentheses(
+                (
+                  data.careerTitle || DEFAULT_PORTFOLIO_PROFILE.careerTitle
+                ).replace(/nilxrl7/gi, 'Nill.Dev')
+              ),
               roleHeadline:
                 data.roleHeadline || DEFAULT_PORTFOLIO_PROFILE.roleHeadline,
-              bio: (data.bio || DEFAULT_PORTFOLIO_PROFILE.bio)
-                .replace(/NilView|NiTuv/gi, 'Nituv')
-                .replace(/nilxrl7/gi, 'Nill.Dev'),
+              bio: stripParentheses(
+                (data.bio || DEFAULT_PORTFOLIO_PROFILE.bio)
+                  .replace(/NilView|NiTuv/gi, 'Nituv')
+                  .replace(/nilxrl7/gi, 'Nill.Dev')
+              ),
               avatarUrl:
                 !data.avatarUrl || data.avatarUrl.includes('nil_dev_pwa_logo')
                   ? DEFAULT_PORTFOLIO_PROFILE.avatarUrl
@@ -404,8 +398,9 @@ export default function App() {
               whatsappUrl:
                 data.whatsappUrl ?? DEFAULT_PORTFOLIO_PROFILE.whatsappUrl,
               cvUrl: data.cvUrl ?? DEFAULT_PORTFOLIO_PROFILE.cvUrl,
-              specialties:
-                data.specialties || DEFAULT_PORTFOLIO_PROFILE.specialties,
+              specialties: stripParentheses(
+                data.specialties || DEFAULT_PORTFOLIO_PROFILE.specialties
+              ),
               isPublic: data.isPublic ?? true,
               ownerUid: data.ownerUid || DEFAULT_PORTFOLIO_PROFILE.ownerUid,
             });
@@ -502,6 +497,35 @@ export default function App() {
               screenshots = NILLINK_DEFAULT_PHOTOS.slice(1);
             }
 
+            let apkVersion = d.apkVersion;
+            let apkSizeMb = d.apkSizeMb;
+
+            if (docSnap.id === 'droov-media-downloader') {
+              if (!webUrl) {
+                webUrl = 'https://droovx.web.app';
+              }
+              imageUrl = DROOV_DEFAULT_PHOTOS[0];
+              screenshots = DROOV_DEFAULT_PHOTOS.slice(1);
+            }
+
+            if (docSnap.id === 'zynlo-social-cinema') {
+              imageUrl = zynlo404BannerSvg;
+              screenshots = [];
+              webUrl = '';
+              apkDownloadUrl = '';
+              apkVersion = '404 · Fuera de línea';
+              apkSizeMb = 'No desplegado';
+            }
+
+            if (docSnap.id === 'control-asistencia-docente-ia') {
+              imageUrl = asistencia404BannerSvg;
+              screenshots = [];
+              webUrl = '';
+              apkDownloadUrl = '';
+              apkVersion = '404 · Fuera de línea';
+              apkSizeMb = 'No desplegado';
+            }
+
             const canonicalOrder = CANONICAL_PROJECT_ORDER[docSnap.id];
             const displayOrder =
               canonicalOrder !== undefined ? canonicalOrder : d.displayOrder || 99;
@@ -517,17 +541,16 @@ export default function App() {
               screenshots,
               webUrl,
               apkDownloadUrl,
+              apkVersion,
+              apkSizeMb,
               displayOrder,
             };
           });
 
-          // Ensure Qomery is present even if Firestore was seeded before Qomery was added
-          if (!loaded.some((p) => p.id === 'qomery-digital-commerce')) {
-            const qomeryDefault = DEFAULT_PORTFOLIO_PROJECTS.find(
-              (p) => p.id === 'qomery-digital-commerce'
-            );
-            if (qomeryDefault) {
-              loaded.push(qomeryDefault);
+          // Ensure all canonical default projects (like Qomery and Droov) are present even if Firestore was seeded earlier
+          for (const defProj of DEFAULT_PORTFOLIO_PROJECTS) {
+            if (!loaded.some((p) => p.id === defProj.id)) {
+              loaded.push(defProj);
             }
           }
 
@@ -617,14 +640,16 @@ export default function App() {
     try {
       const result = await signInWithPopup(auth, googleProvider);
       if (result.user) {
-        if (
-          result.user.emailVerified &&
-          isAuthorizedAdminEmail(result.user.email)
-        ) {
-          setSelectedProfileId('main');
+        if (!isAuthorizedAdminEmail(result.user.email)) {
+          await signOut(auth);
+          setCurrentUser(null);
+          throw new Error(
+            'Acceso denegado: Esta cuenta no está autorizada como propietaria de Nill.Dev.'
+          );
+        }
+        setSelectedProfileId('main');
+        if (result.user.emailVerified) {
           await seedDefaultProjectsToFirestore(result.user.uid);
-        } else {
-          setSelectedProfileId(result.user.uid);
         }
       }
     } catch (err: unknown) {
@@ -1130,47 +1155,47 @@ export default function App() {
             </div>
 
             {/* FILA 2: EL NOMBRE ABAJO DE MI FOTO DE PERFIL, Y DESCRIPCIÓN ABAJO */}
-            <div className="space-y-3">
+            <div className="space-y-3.5">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-black dark:text-white tracking-tight">
+                  <h1 className="font-display text-2xl sm:text-4xl font-extrabold text-black dark:text-white tracking-tight">
                     {activeProfile.fullName}
                   </h1>
                   <BadgeCheck
-                    className="w-5 h-5 text-black dark:text-white shrink-0"
+                    className="w-5 h-5 sm:w-6 sm:h-6 text-black dark:text-white shrink-0"
                     aria-label="Perfil Verificado"
                   />
                   <button
                     type="button"
                     onClick={handleShareProfile}
-                    className="ml-1 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-neutral-200/70 hover:bg-neutral-200 dark:bg-neutral-900 dark:hover:bg-neutral-800 border border-neutral-300 dark:border-neutral-800 text-[11px] font-medium text-neutral-600 dark:text-neutral-300 transition-colors"
+                    className="ml-1 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-neutral-200/70 hover:bg-neutral-200 dark:bg-neutral-900 dark:hover:bg-neutral-800 border border-neutral-300 dark:border-neutral-800 text-xs font-medium text-neutral-600 dark:text-neutral-300 transition-colors"
                     title="Copiar link de perfil"
                   >
                     {copiedProfileLink ? (
                       <>
-                        <Check className="w-3 h-3" />
+                        <Check className="w-3.5 h-3.5" />
                         <span>Copiado</span>
                       </>
                     ) : (
                       <>
-                        <Share2 className="w-3 h-3" />
+                        <Share2 className="w-3.5 h-3.5" />
                         <span>Compartir</span>
                       </>
                     )}
                   </button>
                 </div>
-                <p className="text-xs sm:text-sm font-mono text-neutral-500 dark:text-neutral-400 mt-0.5">
+                <p className="text-[13px] sm:text-sm font-mono text-neutral-500 dark:text-neutral-400 mt-1">
                   @{activeProfile.username || 'NillDev'} · {activeProfile.careerTitle}
                 </p>
               </div>
 
-              {/* Descripción / Biografía abajo */}
-              <p className="text-sm sm:text-[15px] text-neutral-700 dark:text-neutral-300 leading-relaxed max-w-3xl">
+              {/* Descripción / Biografía abajo con fuente más grande y legible */}
+              <p className="text-[15px] sm:text-base text-neutral-700 dark:text-neutral-200 leading-relaxed max-w-3xl">
                 {activeProfile.bio}
               </p>
 
               {/* Metadata & Stack Row */}
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs text-neutral-500 dark:text-neutral-400">
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs sm:text-[13px] text-neutral-500 dark:text-neutral-400">
                 <div className="inline-flex items-center gap-1.5">
                   <MapPin className="w-3.5 h-3.5 text-black dark:text-white" />
                   <span>{activeProfile.location}</span>
@@ -1188,7 +1213,7 @@ export default function App() {
 
                 <div className="inline-flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5 text-black dark:text-white" />
-                  <span className="font-mono text-[11px] text-neutral-600 dark:text-neutral-300">
+                  <span className="font-mono text-xs text-neutral-600 dark:text-neutral-300">
                     {activeProfile.specialties}
                   </span>
                 </div>
@@ -1198,7 +1223,7 @@ export default function App() {
         </section>
 
         {/* 3. BELOW PROFILE: PROJECTS FEED WITH EDITABLE NAMES & ANIMATED SCREENSHOT SLIDERS */}
-        <section id="proyectos" className="space-y-6 scroll-mt-20">
+        <section id="proyectos" className="space-y-5 sm:space-y-6 scroll-mt-20">
           {/* Social Profile Feed Filter Bar */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-neutral-200 dark:border-neutral-800">
             <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
@@ -1220,7 +1245,7 @@ export default function App() {
                       tab.id as 'all' | ProjectCategory | 'apk_only'
                     )
                   }
-                  className={`px-4 py-2 text-xs font-semibold rounded-full transition-colors whitespace-nowrap shrink-0 ${
+                  className={`px-4 py-2 text-xs sm:text-[13px] font-semibold rounded-full transition-colors whitespace-nowrap shrink-0 ${
                     selectedCategory === tab.id
                       ? 'bg-black text-white dark:bg-white dark:text-black'
                       : 'bg-neutral-100 dark:bg-[#0A0A0A] text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white border border-neutral-200 dark:border-neutral-800'
@@ -1247,7 +1272,7 @@ export default function App() {
             )}
           </div>
 
-          {/* 2-Column Projects Feed Cards */}
+          {/* 2-Column Projects Feed Cards (Also 2-columns on Mobile with larger readable fonts) */}
           {filteredProjects.length === 0 ? (
             <div className="p-8 sm:p-12 rounded-2xl sm:rounded-3xl bg-neutral-50 dark:bg-[#0A0A0A] border border-neutral-200 dark:border-neutral-800 text-center space-y-4">
               <FolderGit2 className="w-10 h-10 mx-auto text-neutral-400" />
@@ -1277,7 +1302,7 @@ export default function App() {
               )}
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-6">
               {filteredProjects.map((project) => {
                 const hasApk = Boolean(
                   project.apkDownloadUrl &&
@@ -1301,9 +1326,9 @@ export default function App() {
                   >
                     <div>
                       {/* PROMINENT PROJECT NAME HEADER AT TOP OF CARD */}
-                      <div className="px-3.5 sm:px-5 py-3 sm:py-4 flex items-center justify-between gap-2.5 sm:gap-3 border-b border-neutral-200 dark:border-neutral-800">
-                        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full overflow-hidden border border-neutral-300 dark:border-neutral-700 bg-neutral-200 dark:bg-neutral-900 shrink-0">
+                      <div className="px-2.5 sm:px-5 py-2.5 sm:py-4 flex items-start sm:items-center justify-between gap-2 sm:gap-3 border-b border-neutral-200 dark:border-neutral-800">
+                        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+                          <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-full overflow-hidden border border-neutral-300 dark:border-neutral-700 bg-neutral-200 dark:bg-neutral-900 shrink-0">
                             {isProfileHydrated && (
                               <ResilientImage
                                 src={activeProfile.avatarUrl}
@@ -1313,16 +1338,13 @@ export default function App() {
                             )}
                           </div>
                           <div className="min-w-0">
-                            <h3 className="font-display text-base sm:text-lg font-bold text-black dark:text-white truncate">
+                            <h3 className="font-display text-[13.5px] sm:text-lg font-bold text-black dark:text-white leading-tight line-clamp-2 sm:truncate">
                               {project.title}
                             </h3>
-                            <p className="text-[11px] font-mono text-neutral-500 dark:text-neutral-400 truncate">
+                            <p className="text-[11px] sm:text-xs font-mono text-neutral-500 dark:text-neutral-400 truncate mt-0.5">
                               {project.platformType}
                               {project.apkVersion
                                 ? ` · ${project.apkVersion}`
-                                : ''}
-                              {project.apkSizeMb
-                                ? ` · ${project.apkSizeMb}`
                                 : ''}
                             </p>
                           </div>
@@ -1337,14 +1359,14 @@ export default function App() {
                               setAdminInitialTab('projects');
                               setIsAdminModalOpen(true);
                             }}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-neutral-200 dark:bg-neutral-900 hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black text-xs font-semibold transition-colors shrink-0"
+                            className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-neutral-200 dark:bg-neutral-900 hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black text-[11px] sm:text-xs font-semibold transition-colors shrink-0"
                             title="Editar nombre, fotos o links de este proyecto"
                           >
                             <Edit3 className="w-3 h-3" />
-                            <span>Editar</span>
+                            <span className="hidden sm:inline">Editar</span>
                           </button>
                         ) : (
-                          <span className="px-2.5 py-1 rounded-full bg-neutral-200/70 dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-800 text-[11px] font-mono text-neutral-600 dark:text-neutral-400 shrink-0">
+                          <span className="hidden sm:inline-block px-2.5 py-1 rounded-full bg-neutral-200/70 dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-800 text-[11px] font-mono text-neutral-600 dark:text-neutral-400 shrink-0">
                             {project.releaseYear}
                           </span>
                         )}
@@ -1361,11 +1383,11 @@ export default function App() {
                       </div>
 
                       {/* Description & Tech Stack */}
-                      <div className="p-3.5 sm:p-6 space-y-2.5 sm:space-y-3">
-                        <p className="text-xs sm:text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed line-clamp-3">
+                      <div className="p-2.5 sm:p-6 space-y-2 sm:space-y-3">
+                        <p className="text-[13px] sm:text-sm text-neutral-700 dark:text-neutral-200 leading-snug sm:leading-relaxed line-clamp-3">
                           {project.shortSummary}
                         </p>
-                        <p className="text-xs font-mono text-neutral-500 dark:text-neutral-400 line-clamp-1">
+                        <p className="text-[11px] sm:text-xs font-mono text-neutral-500 dark:text-neutral-400 line-clamp-1">
                           {project.techStack}
                         </p>
                       </div>
@@ -1373,7 +1395,7 @@ export default function App() {
 
                     {/* Card Footer: Direct Download APK & Web Buttons */}
                     <div
-                      className="px-3.5 sm:px-6 pb-3.5 sm:pb-5 pt-2.5 sm:pt-3 border-t border-neutral-200 dark:border-neutral-800 flex flex-wrap items-center gap-2"
+                      className="px-2.5 sm:px-6 pb-3 sm:pb-5 pt-2 sm:pt-3 border-t border-neutral-200 dark:border-neutral-800 flex flex-wrap items-center gap-1.5 sm:gap-2"
                       onClick={(e) => e.stopPropagation()}
                     >
                       {hasApk && (
@@ -1381,10 +1403,10 @@ export default function App() {
                           href={project.apkDownloadUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 font-semibold text-xs transition-colors whitespace-nowrap shrink-0"
+                          className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-full bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 font-semibold text-xs transition-colors whitespace-nowrap shrink-0"
                         >
-                          <Download className="w-3.5 h-3.5" />
-                          <span>Descargar APK</span>
+                          <Download className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                          <span>APK</span>
                         </a>
                       )}
 
@@ -1393,25 +1415,31 @@ export default function App() {
                           href={project.webUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className={`inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full font-semibold text-xs transition-colors whitespace-nowrap shrink-0 ${
+                          className={`inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-full font-semibold text-xs transition-colors whitespace-nowrap shrink-0 ${
                             hasApk
                               ? 'bg-neutral-200/80 text-black hover:bg-neutral-300 dark:bg-neutral-900 dark:text-white dark:hover:bg-neutral-800 border border-neutral-300 dark:border-neutral-800'
                               : 'bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200'
                           }`}
                         >
-                          <Globe className="w-3.5 h-3.5" />
-                          <span>Abrir Web</span>
-                          <ExternalLink className="w-3 h-3" />
+                          <Globe className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                          <span>Web</span>
+                          <ExternalLink className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
                         </a>
+                      )}
+
+                      {!hasApk && !hasWeb && (
+                        <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-neutral-200/60 dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-800 text-[11px] font-mono text-neutral-500 dark:text-neutral-400">
+                          404 · Archivado
+                        </span>
                       )}
 
                       <button
                         type="button"
                         onClick={() => setActiveLightboxProject(project)}
-                        className="ml-auto inline-flex items-center gap-1 px-3 sm:px-3.5 py-2 rounded-full bg-neutral-200/60 hover:bg-neutral-200 dark:bg-neutral-900 dark:hover:bg-neutral-800 text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
+                        className="ml-auto inline-flex items-center gap-1 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-full bg-neutral-200/60 hover:bg-neutral-200 dark:bg-neutral-900 dark:hover:bg-neutral-800 text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
                       >
                         <span>Ver más</span>
-                        <ArrowUpRight className="w-3.5 h-3.5" />
+                        <ArrowUpRight className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                       </button>
                     </div>
                   </article>

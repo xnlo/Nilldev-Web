@@ -1,7 +1,9 @@
 import nilDevLogoImg from '../assets/images/nill_dev_app_icon_1796070246536.jpg';
-import projectZynloImg from '../assets/images/project_zynlo_social_1794186904777.jpg';
-import projectAttendanceImg from '../assets/images/project_attendance_faceapi_1794186907197.jpg';
+import zynlo404BannerSvg from '../assets/images/zynlo_404_banner.svg';
+import asistencia404BannerSvg from '../assets/images/asistencia_404_banner.svg';
 import nituvBannerSvg from '../assets/images/nilview/nituv_banner.svg';
+
+export { zynlo404BannerSvg, asistencia404BannerSvg };
 import nituvShot1 from '../assets/images/nilview/nituv_shot_1.jpg';
 import nituvShot2 from '../assets/images/nilview/nituv_shot_2.jpg';
 import nituvShot3 from '../assets/images/nilview/nituv_shot_3.jpg';
@@ -49,6 +51,8 @@ import nillinkShot7 from '../assets/images/nillink/nillink_shot_7.jpg';
 import nillinkShot8 from '../assets/images/nillink/nillink_shot_8.jpg';
 import nillinkShot9 from '../assets/images/nillink/nillink_shot_9.jpg';
 import nillinkShot10 from '../assets/images/nillink/nillink_shot_10.jpg';
+import droovBannerSvg from '../assets/images/droov/droov_banner.svg';
+import droovShot1 from '../assets/images/droov/droov_shot_1.png';
 
 // First image is the Nituv logo & description banner, followed by all 25 real app screenshots
 export const NILVIEW_DEFAULT_PHOTOS: string[] = [
@@ -110,12 +114,19 @@ export const NILLINK_DEFAULT_PHOTOS: string[] = [
   nillinkShot10,
 ];
 
+// First image is the Droov logo & description banner, followed by the real app screenshot
+export const DROOV_DEFAULT_PHOTOS: string[] = [
+  droovBannerSvg,
+  droovShot1,
+];
+
 export const CANONICAL_PROJECT_ORDER: Record<string, number> = {
   'nilview-streaming-flutter': 1,
   'qomery-digital-commerce': 2,
   'nillink-realtime-messenger': 3,
-  'zynlo-social-cinema': 4,
-  'control-asistencia-docente-ia': 5,
+  'droov-media-downloader': 4,
+  'zynlo-social-cinema': 5,
+  'control-asistencia-docente-ia': 6,
 };
 
 export interface EngineeringChallenge {
@@ -403,9 +414,9 @@ export const DEFAULT_PORTFOLIO_PROFILE: PortfolioProfileData = {
   id: 'main',
   username: 'NillDev',
   fullName: 'Nilo Rosales',
-  careerTitle: 'Ingeniería de Software con Inteligencia Artificial · Lead Full-Stack & Mobile Engineer (Nill.Dev)',
+  careerTitle: 'Ingeniería de Software con Inteligencia Artificial · Lead Full-Stack & Mobile Engineer',
   roleHeadline: 'Arquitectura Full-Stack, Ecosistemas Nativos Flutter 3 / Next.js 15 y Sistemas con IA en Tiempo Real',
-  bio: 'Ingeniero de Software con Inteligencia Artificial (Nill.Dev), fundador de Nituv, Qomery (qomery.com) y NilLink (nillink.vercel.app), y creador de productos digitales multiplataforma de extremo a extremo. Especializado en ecosistemas de streaming sincronizado en tiempo real (WebSockets, WebRTC LiveKit, HLS), comercio digital automatizado, aplicaciones móviles nativas en Flutter 3 / Dart 3 (60/120 FPS), sistemas de mensajería con Inteligencia Artificial (Nil AI) y plataformas biométricas en Laravel 12.',
+  bio: 'Ingeniero de Software con Inteligencia Artificial, fundador de Nituv, Qomery, NilLink y Droov, y creador de productos digitales multiplataforma de extremo a extremo. Especializado en ecosistemas de streaming sincronizado en tiempo real, comercio digital automatizado, aplicaciones móviles nativas en Flutter 3 / Dart 3, sistemas de mensajería con Inteligencia Artificial y plataformas biométricas de reconocimiento facial en Laravel 12.',
   avatarUrl: nilDevLogoImg,
   coverUrl: '',
   location: 'Perú · Disponible para Proyectos Remotos y Freelance',
@@ -415,7 +426,7 @@ export const DEFAULT_PORTFOLIO_PROFILE: PortfolioProfileData = {
   linkedinUrl: 'https://linkedin.com/in/nilorosales',
   whatsappUrl: 'https://wa.me/51999999999',
   cvUrl: '#descargar-cv',
-  specialties: 'Next.js 15 & React 19 · Flutter 3 & Dart 3 (60/120 FPS) · TypeScript & Node.js · Supabase & PostgreSQL RLS · WebRTC LiveKit SFU · Google Gemini AI & Nil-AI · Laravel 12 & Face API · E-Commerce Digital (Qomery)',
+  specialties: 'Next.js 15 & React 19 · Flutter 3 & Dart 3 · TypeScript & Node.js · Supabase & PostgreSQL RLS · WebRTC LiveKit SFU · Google Gemini AI & Nil-AI · Laravel 12 & Face API · E-Commerce Digital',
   isPublic: true,
   ownerUid: 'seed-owner',
 };
@@ -559,6 +570,35 @@ export const DEFAULT_PORTFOLIO_PROJECTS: PortfolioProjectData[] = [
     ownerUid: 'seed-owner',
   },
   {
+    id: 'droov-media-downloader',
+    title: 'Droov — Descargador Multimedia Universal Sin Marca de Agua (droovx.web.app)',
+    slug: 'droov-media-downloader',
+    category: 'fullstack_web',
+    platformType: 'Full-Stack Web',
+    shortSummary:
+      'Web App ultrarrápida para descargar todo tipo de videos en HD sin marca de agua, audio MP3 y carruseles desde TikTok, Instagram, YouTube, X, Facebook, Reddit, Pinterest, Threads y Bluesky.',
+    description:
+      'Droov (droovx.web.app) es una aplicación web multimedia desarrollada por Nill.Dev que permite analizar enlaces y descargar videos en alta definición (HD) sin marca de agua, extraer pistas de audio en formato MP3 y guardar carruseles de imágenes con un solo clic. Cuenta con detección inteligente de enlaces desde el portapapeles, soporte multiplataforma para las 9 principales redes sociales (TikTok, Instagram, YouTube, X/Twitter, Facebook, Reddit, Pinterest, Threads y Bluesky), interfaz oscura OLED optimizada para móvil y escritorio, e historial automático de descargas recientes persistido localmente en el navegador.',
+    techStack: 'React · TypeScript · Tailwind CSS · Media Extraction API · Firebase Hosting · PWA',
+    featuresList:
+      'Descarga directa de videos en HD sin marca de agua, extracción de audio MP3 e imágenes de carruseles|Soporte nativo para 9 plataformas: TikTok, Instagram, YouTube, X, Facebook, Reddit, Pinterest, Threads y Bluesky|Pegado inteligente desde portapapeles con análisis instantáneo de metadatos y calidades disponibles|Historial automático de descargas recientes almacenado en el navegador con diseño OLED mobile-first',
+    imageUrl: droovBannerSvg,
+    screenshots: [
+      droovShot1,
+    ],
+    webUrl: 'https://droovx.web.app',
+    apkDownloadUrl: '',
+    apkVersion: 'Web App v1.0',
+    apkSizeMb: 'PWA / Web',
+    repoUrl: 'https://github.com/nilxrl7',
+    releaseYear: '2026',
+    clientOrRole: 'Creador & Desarrollador Full-Stack (Nill.Dev)',
+    featured: true,
+    displayOrder: 4,
+    isPublic: true,
+    ownerUid: 'seed-owner',
+  },
+  {
     id: 'zynlo-social-cinema',
     title: 'Zynlo — Red Social Interactiva & Salas de Cine Watch-Party',
     slug: 'zynlo-social-cinema',
@@ -571,17 +611,17 @@ export const DEFAULT_PORTFOLIO_PROJECTS: PortfolioProjectData[] = [
     techStack: 'React · Node.js · TypeScript · WebSockets · YouTube IFrame API · Tailwind CSS',
     featuresList:
       'Feed social interactivo con publicaciones, fotos, comentarios y reacciones en tiempo real|Sistema de mensajería instantánea estilo Messenger con indicadores de escritura y estado online|Salas de cine colaborativas con sincronización de reproducción YouTube para ver películas con amigos|Gestión de amistades, notificaciones instantáneas y perfiles personalizables',
-    imageUrl: projectZynloImg,
+    imageUrl: zynlo404BannerSvg,
     screenshots: [],
-    webUrl: 'https://zynlo.nilorosales.dev',
-    apkDownloadUrl: 'https://releases.nilorosales.dev/apk/zynlo-v1.8.0-release.apk',
-    apkVersion: 'v1.8.0-release',
-    apkSizeMb: '34.6 MB',
+    webUrl: '',
+    apkDownloadUrl: '',
+    apkVersion: '404 · Fuera de línea',
+    apkSizeMb: 'No desplegado',
     repoUrl: 'https://github.com/nilxrl7',
     releaseYear: '2025 - 2026',
     clientOrRole: 'Arquitecto & Desarrollador Full-Stack Freelance',
     featured: false,
-    displayOrder: 4,
+    displayOrder: 5,
     isPublic: true,
     ownerUid: 'seed-owner',
   },
@@ -598,17 +638,17 @@ export const DEFAULT_PORTFOLIO_PROJECTS: PortfolioProjectData[] = [
     techStack: 'Laravel 12 · PHP 8.3 · Face API (Reconocimiento Facial IA) · MySQL · Tailwind CSS · JavaScript',
     featuresList:
       'Reconocimiento facial biométrico en tiempo real con detección de descriptores faciales vía Face API|Panel de Director: alta, edición y baja de docentes, asignación de turnos y auditoría de asistencias|Módulo de publicación de noticias y comunicados institucionales en tiempo real|Portal exclusivo para docentes: visualización de horarios, historial de marcaciones y noticias',
-    imageUrl: projectAttendanceImg,
+    imageUrl: asistencia404BannerSvg,
     screenshots: [],
-    webUrl: 'https://asistencia-facial.nilorosales.dev',
+    webUrl: '',
     apkDownloadUrl: '',
-    apkVersion: 'Web Cloud v2.1',
-    apkSizeMb: 'PWA / Web',
+    apkVersion: '404 · Fuera de línea',
+    apkSizeMb: 'No desplegado',
     repoUrl: 'https://github.com/nilxrl7',
     releaseYear: '2025 - 2026',
     clientOrRole: 'Ingeniero de Software & IA — Proyecto Institucional Freelance',
     featured: false,
-    displayOrder: 5,
+    displayOrder: 6,
     isPublic: true,
     ownerUid: 'seed-owner',
   },

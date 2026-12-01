@@ -23,16 +23,16 @@ export default defineConfig(() => {
         ],
         manifest: {
           id: '/',
-          name: 'Nill.Dev - Nilo Rosales Portafolio',
+          name: 'Nill.Dev — Nilo Rosales',
           short_name: 'Nill.Dev',
           description:
-            'Portafolio oficial, proyectos de software, aplicaciones web, Qomery, Nituv, NilLink y descargas APK de Nilo Rosales (Nill.Dev).',
+            'Portafolio oficial y ecosistema de proyectos de software de Nilo Rosales.',
           lang: 'es',
           dir: 'ltr',
           theme_color: '#000000',
           background_color: '#000000',
           display: 'standalone',
-          orientation: 'portrait',
+          orientation: 'any',
           start_url: '/',
           scope: '/',
           prefer_related_applications: false,
@@ -62,8 +62,9 @@ export default defineConfig(() => {
           cleanupOutdatedCaches: true,
           clientsClaim: true,
           skipWaiting: true,
+          navigateFallback: '/index.html',
           // Keep precache lightweight so Android WebAPK & Service Worker install completes in <1s without timing out
-          globPatterns: ['**/*.{js,css,html,ico,svg,woff2}'],
+          globPatterns: ['**/*.{js,css,html,ico,woff2}'],
           runtimeCaching: [
             {
               urlPattern: /\.(?:png|jpg|jpeg|webp|gif)$/i,

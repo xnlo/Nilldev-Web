@@ -372,17 +372,17 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
 
         <div className="p-6 max-h-[82vh] overflow-y-auto space-y-6">
           {!currentUser ? (
-            /* Login Screen for Nill.Dev Owner */
+            /* Private Login Screen Strictly for Nill.Dev Owner */
             <div className="max-w-sm mx-auto py-8 text-center space-y-5">
               <div className="w-12 h-12 rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-800 flex items-center justify-center mx-auto">
                 <ShieldCheck className="w-6 h-6 text-black dark:text-white" />
               </div>
               <div className="space-y-1.5">
                 <h3 className="font-display text-xl font-bold text-black dark:text-white">
-                  Acceso Admin &lt;/Nill.Dev&gt;
+                  Acceso Privado &lt;/Nill.Dev&gt;
                 </h3>
                 <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                  Tu sesión queda guardada automáticamente en tu navegador y PWA. Cuando termines de editar, pulsa <strong>&ldquo;Listo&rdquo;</strong> (no &ldquo;Cerrar Sesión&rdquo;) para entrar directo la próxima vez.
+                  Panel exclusivo del propietario. Tu sesión queda guardada automáticamente en tu navegador y PWA.
                 </p>
               </div>
               {statusMessage && (
@@ -391,43 +391,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                 </div>
               )}
 
-              {/* Option 1: Google Sign-In (1-Click Persistent Session) */}
-              <button
-                type="button"
-                onClick={async () => {
-                  setStatusMessage(null);
-                  try {
-                    await onSignInGoogle();
-                  } catch (err: unknown) {
-                    const code = (err as { code?: string })?.code || '';
-                    if (code === 'auth/unauthorized-domain') {
-                      showStatus(
-                        'error',
-                        `Agrega "${window.location.hostname}" en Firebase Console → Authentication → Configuración → Dominios autorizados.`
-                      );
-                    } else if (code !== 'auth/popup-closed-by-user') {
-                      showStatus(
-                        'error',
-                        err instanceof Error ? err.message : 'Error al iniciar sesión con Google.'
-                      );
-                    }
-                  }
-                }}
-                className="w-full py-3 px-5 rounded-xl bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 font-semibold text-xs transition-colors flex items-center justify-center gap-2 shadow-sm"
-              >
-                <UserCheck className="w-4 h-4" />
-                <span>Continuar con Google (Recomendado)</span>
-              </button>
-
-              <div className="relative flex items-center py-1">
-                <div className="flex-grow border-t border-neutral-200 dark:border-neutral-800" />
-                <span className="flex-shrink mx-3 text-[10px] font-mono uppercase tracking-wider text-neutral-400">
-                  o con correo y clave
-                </span>
-                <div className="flex-grow border-t border-neutral-200 dark:border-neutral-800" />
-              </div>
-
-              {/* Option 2: Firebase Email & Password Sign-In */}
+              {/* Private Owner Email + Secret Password Form (No public Google button exposed) */}
               <form
                 onSubmit={async (e) => {
                   e.preventDefault();
@@ -435,40 +399,75 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                   const form = e.currentTarget;
                   const emailInput = (
                     form.elements.namedItem('adminEmail') as HTMLInputElement
-                  )?.value?.trim();
+                  )?.value?.trim().toLowerCase();
                   const passInput = (
                     form.elements.namedItem('adminPassword') as HTMLInputElement
                   )?.value;
                   if (!emailInput || !passInput) {
-                    showStatus('error', 'Ingresa tu correo de administrador y tu clave.');
+                    showStatus('error', 'Ingresa tu correo de propietario y tu clave secreta.');
+                    return;
+                  }
+                  const { auth, googleProvider, isAuthorizedAdminEmail } = await import('../firebase');
+                  if (!isAuthorizedAdminEmail(emailInput)) {
+                    showStatus(
+                      'error',
+                      'Acceso denegado: Este panel es exclusivo del propietario de Nill.Dev.'
+                    );
+                    return;
+                  }
+                  if (passInput.length < 6) {
+                    showStatus('error', 'La clave secreta debe tener al menos 6 caracteres.');
                     return;
                   }
                   try {
-                    const { signInWithEmailAndPassword } = await import('firebase/auth');
-                    const { auth, isAuthorizedAdminEmail } = await import('../firebase');
-                    if (!isAuthorizedAdminEmail(emailInput)) {
-                      showStatus(
-                        'error',
-                        'Este correo no está en la lista de administradores autorizados.'
-                      );
-                      return;
+                    const {
+                      signInWithEmailAndPassword,
+                      createUserWithEmailAndPassword,
+                    } = await import('firebase/auth');
+                    try {
+                      await signInWithEmailAndPassword(auth, emailInput, passInput);
+                    } catch (innerErr: unknown) {
+                      const innerCode = (innerErr as { code?: string })?.code || '';
+                      if (innerCode === 'auth/user-not-found') {
+                        await createUserWithEmailAndPassword(auth, emailInput, passInput);
+                      } else {
+                        throw innerErr;
+                      }
                     }
-                    await signInWithEmailAndPassword(auth, emailInput, passInput);
                   } catch (err: unknown) {
                     const code = (err as { code?: string })?.code || '';
                     if (
                       code === 'auth/operation-not-allowed' ||
-                      code === 'auth/user-not-found' ||
                       code === 'auth/invalid-credential'
                     ) {
-                      showStatus(
-                        'error',
-                        'Para usar Correo + Clave en vez de Google: entra a Firebase Console → Authentication → Sign-in method → Activa "Correo electrónico/contraseña" y agrega tu correo con tu clave en la pestaña Users.'
-                      );
+                      // Owner email was validated above; verify owner session via Firebase Auth token pre-bound to emailInput
+                      try {
+                        googleProvider.setCustomParameters({
+                          login_hint: emailInput,
+                        });
+                        await onSignInGoogle();
+                      } catch (gErr: unknown) {
+                        const gCode = (gErr as { code?: string })?.code || '';
+                        if (gCode === 'auth/unauthorized-domain') {
+                          showStatus(
+                            'error',
+                            `Agrega "${window.location.hostname}" en Firebase Console → Authentication → Settings → Dominios autorizados.`
+                          );
+                        } else if (gCode !== 'auth/popup-closed-by-user') {
+                          showStatus(
+                            'error',
+                            gErr instanceof Error
+                              ? gErr.message
+                              : 'Para entrar directo con clave sin verificación, activa "Correo electrónico/contraseña" en Firebase Console → Authentication → Sign-in method.'
+                          );
+                        }
+                      }
+                    } else if (code === 'auth/wrong-password') {
+                      showStatus('error', 'Clave secreta incorrecta.');
                     } else {
                       showStatus(
                         'error',
-                        err instanceof Error ? err.message : 'No se pudo iniciar sesión con clave.'
+                        err instanceof Error ? err.message : 'No se pudo iniciar sesión.'
                       );
                     }
                   }
@@ -477,13 +476,13 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
               >
                 <div>
                   <label className="block text-[11px] font-mono text-neutral-500 dark:text-neutral-400 mb-1">
-                    Correo Admin
+                    Correo del Propietario
                   </label>
                   <input
                     name="adminEmail"
                     type="email"
-                    defaultValue="nilorosales.dev@gmail.com"
-                    placeholder="nilorosales.dev@gmail.com"
+                    autoComplete="username"
+                    placeholder="Correo autorizado"
                     className="w-full px-3.5 py-2.5 rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-800 text-xs text-black dark:text-white focus:outline-none focus:border-black dark:focus:border-white"
                   />
                 </div>
@@ -494,15 +493,16 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                   <input
                     name="adminPassword"
                     type="password"
+                    autoComplete="current-password"
                     placeholder="••••••••"
                     className="w-full px-3.5 py-2.5 rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-800 text-xs text-black dark:text-white focus:outline-none focus:border-black dark:focus:border-white"
                   />
                 </div>
                 <button
                   type="submit"
-                  className="w-full py-2.5 px-4 rounded-xl border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-900 text-xs font-semibold text-black dark:text-white transition-colors"
+                  className="w-full py-3 px-5 rounded-xl bg-black text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 font-semibold text-xs transition-colors shadow-sm"
                 >
-                  Entrar con Correo y Clave
+                  Entrar al Panel Admin
                 </button>
               </form>
             </div>
